@@ -1,0 +1,265 @@
+{
+  "id": "TASK-CHORE-021",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Levar ao pacote as correcoes de campo do Eu Roteirizo (CHORE-044 a CHORE-073) e publicar a v0.17.0",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "G",
+    "ia": "XG"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "18/10/26 08:08",
+  "iniciada_em": "18/10/26 08:08",
+  "commit_base": "c6c51aa4a6f6b6859b4a490b8b70efa61076258a",
+  "concluida_em": "18/10/26 09:51",
+  "plano": {
+    "muda": [
+      ".mentor/ (43 arquivos) - recebe a copia dos arquivos do .mentor/ do eu-roteirizo registrados em docs-mentor/patches-do-pacote.json de la (base 0.16.0, identica a main deste repo): 35 alterados, 8 novos (scripts integracao, panorama, posse-de-execucao, revisao-geral, cmd-revisar; processo revisao-geral; skills observabilidade-logs e seguranca-privacidade)",
+      ".mentor/processos/revisao.md e .mentor/skills/revisao/SKILL.md - a regra do routing-lab (TASK-RF-099 do eu-roteirizo) sai e entra uma frase generica: o contexto do projeto pode classificar quais dados sao operacionais e quais sao pessoais",
+      "testes/correcoes-de-campo-0-17.test.ts - novo: os testes de docs-mentor/melhorias-do-pacote.test.ts do eu-roteirizo, com imports para testes/vitest-local.ts; saem os que conferem o proprio projeto piloto (versao instalada, contexto real, patches-do-pacote.json, skills de rota)",
+      "testes/vitest-local.ts - testes async, vi.spyOn com mockImplementation/mockRestore e os matchers toHaveLength, toMatch, toBeLessThan, toHaveBeenCalled(Times) que os testes portados usam",
+      "testes/cenarios/31-testes-de-unidade.ts e testes/executar.ts - aguardam os testes async",
+      ".mentor/manifesto.json, package.json, package-lock.json, docs/contexto.json, testes/cenarios/09-campo.ts, testes/cenarios/10-pacote.ts - versao 0.17.0, como na release 0.16.0",
+      "CHANGELOG.md e docs/melhorias-do-pacote.md - entrada da 0.17.0 com cada correcao e a tarefa de origem no eu-roteirizo",
+      ".mentor/scripts/posse-de-execucao.ts - registro por projeto (subpasta), migracao automatica no primeiro iniciar/retomar, fatias do mesmo epico numa vaga no limite do repositorio",
+      ".mentor/scripts/panorama.ts - teto do repositorio conta o epico como uma unidade",
+      ".mentor/scripts/cmd-tarefa.ts - epico da tarefa nas checagens de vaga; artefato local declarado fora da decisao de melhoria do Mentor",
+      ".mentor/scripts/cmd-doctor.ts - versionamento nao declarado ignora chaves com padrao; restricao resolvida por ADR mostrada como ok",
+      ".mentor/scripts/cmd-revisar.ts - diff da revisao de task com --relative",
+      ".mentor/processos/trabalho-paralelo.md - regra do limite (repositorio sem worktree_por_tarefa, worktree com ela) e epico numa vaga",
+      ".mentor/modelos/fichas.md - secao Restricoes consolidadas no registro de decisao",
+      "testes/apoio.ts - revisarTask e limpeza da posse do exemplo; dizQue mostra 4 linhas",
+      "testes/cenarios/*.ts (01, 03, 06, 09, 11, 12, 23 a 30, 32, 33) e testes/regressoes-de-campo.test.ts, testes/ui-e-test-design.test.ts - comportamentos novos e revisao de task antes do finalizar",
+      "README.md - v0.17.0 nos comandos e secao da versao",
+      "CHANGELOG.md - entrada da 0.17.0",
+      "testes/desvincular-fatia.test.ts - versao 0.17.0 no contexto de teste",
+      "testes/resolvedor-paralelo.test.ts e testes/worktrees-paralelas.test.ts - executarSuite devolve Promise (vitest-local async)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Cada arquivo de .mentor/ fica identico ao do eu-roteirizo, exceto revisao.md e skills/revisao/SKILL.md, que perdem so a regra do routing-lab",
+        "teste": "nao se aplica: conferido por diff -rq ao final, registrado no Desfecho"
+      },
+      {
+        "texto": "Nenhum arquivo do pacote cita routing-lab, roteirizacao do projeto ou OR-Tools fora de exemplos ja existentes na 0.16.0",
+        "teste": "testes/correcoes-de-campo-0-17.test.ts > o pacote nao carrega regra de um projeto"
+      },
+      {
+        "texto": "Os testes portados passam no executor do pacote",
+        "teste": "testes/correcoes-de-campo-0-17.test.ts (todos os grupos C044 a C073)"
+      },
+      {
+        "texto": "Gates tipos e testes do pacote verdes com os comandos declarados",
+        "teste": "task gates TASK-CHORE-021"
+      },
+      {
+        "texto": "Versao 0.17.0 em package.json, manifesto e cenarios; manifesto regenerado pelo comando manifesto",
+        "teste": "testes/cenarios/10-pacote.ts"
+      },
+      {
+        "texto": "Suite completa de cenarios verde (base 0.16.0: 32 de 33, a falha era de ambiente)",
+        "teste": "node testes/executar.ts"
+      },
+      {
+        "texto": "Fatias do mesmo epico ocupam uma vaga no limite do repositorio, na posse e no panorama",
+        "teste": "testes/correcoes-de-campo-0-17.test.ts > C021-1 e C021-2"
+      }
+    ],
+    "pedido_original": "preciso atualizar o mentor na pasta original dele, levando as melhorias que estão aqui para lá, dá pra fazer isso com fork de la , enviando os arquivos daqui?",
+    "solucao_sugerida": "fork do mentor-agent, enviando os arquivos do eu-roteirizo",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Ramo no clone do proprio repositorio (sem fork)",
+        "pegaria_o_caso": "sim: o repositorio e do mantenedor; fork so serve para quem nao tem escrita",
+        "custo": "nenhum"
+      },
+      {
+        "pratica": "git format-patch/am dos commits do eu-roteirizo filtrados por .mentor/",
+        "pegaria_o_caso": "em parte: os commits misturam .mentor/ com docs-mentor/ e codigo do produto, e o caminho difere",
+        "custo": "alto: reescrever ~25 commits; a base identica (0.16.0) torna a copia de arquivo equivalente e mais simples"
+      }
+    ],
+    "problema_canonico": "upstreaming de patches locais (vendor patches / patch-package)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar, alem de nao usar fork",
+      "o_que_preocupa": "Regra de um projeto vazando para o pacote (TASK-RF-099); testes acoplados ao projeto piloto",
+      "o_que_existe_pronto_80_porcento": "Nenhuma conhecida"
+    },
+    "impacto": "todo o .mentor/ distribuido; executor de testes do pacote",
+    "riscos": [
+      "Teste portado depender do projeto piloto e falhar aqui: adaptado ou retirado com motivo no Desfecho",
+      "Teste com processo/git (C049, C069, C070) se comportar diferente no executor local: mesma logica, so troca o runner"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram levar as melhorias ao pacote; proponho copiar os arquivos, portar os testes e publicar 0.17.0. O unico artefato novo de infraestrutura sao ~50 linhas no vitest-local, do tamanho do pedido porque sem elas os testes das correcoes nao rodam aqui, e adotar o Vitest seria dependencia nova. Na execucao, a suite completa revelou 19 cenarios quebrados; o mantenedor decidiu consertar aqui, e a tarefa passou de G para XG (decisao registrada em decisoes_do_mantenedor).",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_do_mantenedor": [
+      "Posse sem registro: migrar sozinho no primeiro iniciar/retomar (18/10/26).",
+      "Cenarios quebrados: consertar nesta tarefa antes da release (18/10/26).",
+      "Limite sem worktree_por_tarefa: continua no repositorio inteiro, para nao sobrar worktree esquecida aberta (18/10/26).",
+      "Epico: fatias do mesmo epico contam como uma no teto do repositorio (18/10/26)."
+    ],
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "patch-package / vendor patches (aplicar diffs locais sobre a dependencia)",
+        "git format-patch + git am dos commits do piloto"
+      ],
+      "motivo_descarte": "patch-package mantem o patch fora do pacote, que e o contrario do pedido (levar ao pacote); format-patch exigiria reescrever ~25 commits que misturam .mentor/ com docs-mentor/ e codigo do produto, e a base identica (0.16.0) torna a copia do arquivo equivalente",
+      "o_que_resta_construir": "copiar os arquivos, retirar a regra de projeto, portar os testes ao executor do pacote e corrigir o que so aparece fora do piloto"
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "nada que leve patches locais de volta ao pacote de origem; o proprio mentor ja rastreia os patches (patches-do-pacote.json)",
+      "custo_estimado": "zero: sem licenca nem servico",
+      "dependencias_ou_infra": "nenhuma; o Vitest foi evitado estendendo o vitest-local",
+      "tempo_substituido": "nao se aplica: e trabalho de integracao, nao construcao"
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npx tsc --noEmit",
+      "codigo_saida": 0,
+      "saida": "npm notice run mentor-agent@0.17.0 npx\nnpm notice run 'tsc' --noEmit",
+      "executado_em": "18/10/26 09:50",
+      "commit_execucao": "c6c51aa4a6f6b6859b4a490b8b70efa61076258a",
+      "arvore_hash": "1c3711e514dae42d9038393b76d4c24febdac440",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-CHORE-021-tipos-1792327854533.log",
+      "chave_cache": "48117cb2d43fb47c309e2de75bfcd81f935049a86bb8fb237da15c523d333818",
+      "digest_insumos": "1c3711e514dae42d9038393b76d4c24febdac440",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "node testes/executar.ts --unidade",
+      "codigo_saida": 0,
+      "saida": "REV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-002: APROVADO · TASK-CHORE-123 · 0 achado(s)\n... [401 linhas omitidas] ...\n\n✗ Resolucao finalizada com erro: ha falhas ou marcadores de conflito pendentes fora do Git.\n! Aviso: TASK-RF-003 mantem dependencias de ex-irmas (TASK-RF-002). Verifique se ainda fazem sentido.",
+      "executado_em": "18/10/26 09:51",
+      "commit_execucao": "c6c51aa4a6f6b6859b4a490b8b70efa61076258a",
+      "arvore_hash": "1c3711e514dae42d9038393b76d4c24febdac440",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-CHORE-021-testes-1792327905546.log",
+      "chave_cache": "616fabae1bbbbf9fd66f9a99bab0007108b2c2edbca23f534f579308a867218b",
+      "digest_insumos": "1c3711e514dae42d9038393b76d4c24febdac440",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-18--09h51--TASK-CHORE-021--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "18/10/26 09:43",
+    "commit_base": "c6c51aa4a6f6b6859b4a490b8b70efa61076258a",
+    "digest_do_codigo": "85a92553f426d4ec221eb9f1ed233ee475dbd132c5bff3e731c3b46fa3c28ccb",
+    "duracao_ms": 94,
+    "linhas_adicionadas": 1846,
+    "arquivos": [
+      "package-lock.json",
+      "package.json",
+      "testes/apoio.ts",
+      "testes/cenarios/01-ciclo-basico.ts",
+      "testes/cenarios/03-recusas.ts",
+      "testes/cenarios/06-doctor.ts",
+      "testes/cenarios/09-campo.ts",
+      "testes/cenarios/10-pacote.ts",
+      "testes/cenarios/11-rascunho.ts",
+      "testes/cenarios/12-auditoria.ts",
+      "testes/cenarios/22-cadencia-diff-e-validacao-manual.ts",
+      "testes/cenarios/23-merito-tecnico-e-discordancia.ts",
+      "testes/cenarios/24-pausa-e-retomada-de-tarefas.ts",
+      "testes/cenarios/25-auditoria-inteligente-e-validacao-concreta.ts",
+      "testes/cenarios/26-auditoria-por-tarefa.ts",
+      "testes/cenarios/27-travas-de-fechamento-e-entrega.ts",
+      "testes/cenarios/28-wip-e-merge.ts",
+      "testes/cenarios/29-laboratorio-e-hipotese.ts",
+      "testes/cenarios/30-governanca-fatiamento-e-concorrencia.ts",
+      "testes/cenarios/31-testes-de-unidade.ts",
+      "testes/cenarios/32-carregamento-nas-ferramentas.ts",
+      "testes/cenarios/33-trabalho-paralelo.ts",
+      "testes/correcoes-de-campo-0-17.test.ts",
+      "testes/desvincular-fatia.test.ts",
+      "testes/executar.ts",
+      "testes/regressoes-de-campo.test.ts",
+      "testes/resolvedor-paralelo.test.ts",
+      "testes/ui-e-test-design.test.ts",
+      "testes/vitest-local.ts",
+      "testes/worktrees-paralelas.test.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design"
+    ],
+    "mecanica": {
+      "declarada": false,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Pacote do task revisar (testes/ e package*.json) e, a mao, o diff de .mentor/scripts contra o .mentor/ do piloto (posse-de-execucao, panorama, cmd-tarefa, cmd-doctor, cmd-revisar), que o escopo automatico nao alcanca.",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": ".mentor/scripts/cmd-revisar.ts",
+        "linha": 87,
+        "problema": "entraNaRevisao usa o arquivoEhCodigo do hook, que trata .mentor/ como pacote; no repositorio do proprio mentor-agent, onde .mentor/ e' o produto, a revisao de task nao ve as mudancas nos scripts.",
+        "sugestao": "Deixar o contexto declarar que .mentor/ e' codigo do produto (ex.: revisao_de_task.incluir), usado so neste repositorio.",
+        "destino": "tarefa",
+        "motivo": null
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": ".mentor/scripts/posse-de-execucao.ts",
+        "linha": null,
+        "problema": "Reserva criada pelo posse migrar nao grava o epico (migrar nao le fatia_de); ate ser liberada, a fatia migrada conta como unidade propria no limite do repositorio.",
+        "sugestao": "Ler fatia_de do JSON do worktree dono na migracao.",
+        "destino": "descartar",
+        "motivo": "Efeito so na transicao: a migracao acontece uma vez, e a reserva seguinte ja grava o epico."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "testes/correcoes-de-campo-0-17.test.ts",
+        "linha": 1,
+        "problema": "O arquivo mantem aspas duplas e ponto e virgula do piloto, diferente do estilo dos testes do pacote.",
+        "sugestao": "Reformatar quando houver lint declarado no pacote.",
+        "destino": "descartar",
+        "motivo": "Portado igual de proposito, como o vitest-local documenta: reescrever tiraria a prova de que o teste e' o mesmo do piloto."
+      }
+    ]
+  }
+}

@@ -210,6 +210,6 @@ describe('Fatia C: Resolvedor de gerados com falhas verificáveis', () => {
   })
 })
 
-export function executarSuite(): { total: number; falhas: string[] } {
+export function executarSuite(): Promise<{ total: number; falhas: string[] }> {
   return executarSuites()
 }

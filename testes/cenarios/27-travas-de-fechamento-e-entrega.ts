@@ -1,9 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { cpSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  abrirCenarioTemporario, apagar, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, RAIZ_REPO,
-} from '../apoio.ts'
+import { abrirCenarioTemporario, apagar, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, RAIZ_REPO, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /**
@@ -61,6 +59,7 @@ export function rodar(): Cenario {
   abrir('TASK-RF-001', 'Ajustar a nota', ['src/nota.ts - ajusta a nota'])
   escrever(c, 'src/nota.ts', 'export const nota = 2\n')
   mentor(c, 'task', 'gate', 'TASK-RF-001', 'testes')
+  revisarTask(c, 'TASK-RF-001')
   const b1 = mentor(c, 'task', 'finalizar', 'TASK-RF-001')
   confere(c, b1.saida.includes('TASK-RF-001 concluida') && !b1.saida.includes('retroativa'),
     'B1: tarefa com mudanca nao commitada no arquivo declarado nao e retroativa, mesmo que a base o tenha tocado')
@@ -71,12 +70,14 @@ export function rodar(): Cenario {
   escrever(c, 'src/total.ts', 'export const total = 1\n')
   mentor(c, 'task', 'gate', 'TASK-RF-002', 'testes')
   escrever(c, 'src/total.ts', 'export const total = 2\n')
+  revisarTask(c, 'TASK-RF-002')
   const b2 = mentor(c, 'task', 'finalizar', 'TASK-RF-002')
   dizQue(c, b2, 'gate "testes" rodou antes de 1 arquivo(s) mudar(em): src/total.ts',
     'B2: arquivo declarado que mudou depois do gate recusa o fechamento')
   dizQue(c, b2, 'mentor task gate TASK-RF-002 testes', 'B2: a recusa diz o comando que resolve')
   mentor(c, 'task', 'gate', 'TASK-RF-002', 'testes')
   escrever(c, 'docs-mentor/rascunhos/anotacao.md', '# Anotacao depois do gate\n')
+  revisarTask(c, 'TASK-RF-002')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-RF-002'), 'TASK-RF-002 concluida',
     'B2: com o gate de novo, fecha; mudar a pasta de documentos depois do gate nao conta')
   commit('feat(TASK-RF-002): calcular total')

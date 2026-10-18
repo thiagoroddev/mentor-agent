@@ -15,6 +15,9 @@ import { prontoParaMerge } from './cmd-merge.ts'
 import { relatorioDeCampo } from './cmd-campo.ts'
 import { gerarManifesto, instalar } from './cmd-pacote.ts'
 import { anotar } from './cmd-anotar.ts'
+import { revisar } from './cmd-revisar.ts'
+import { liberarManualmente, migrar as migrarPosse, relatarPosse } from './posse-de-execucao.ts'
+import { caminhos } from './arquivos.ts'
 import { contextoIncremental, preparar as prepararAuditoria, registrar as registrarAuditoria, relatar as relatarAuditorias, resolver as resolverPendencia } from './cmd-auditar.ts'
 import { novaReferencia, relatarReferencias } from './cmd-referencia.ts'
 import { novaInvariante, relatarInvariantes } from './cmd-invariante.ts'
@@ -66,6 +69,8 @@ mentor <comando>
                                        registra evidencia em criterio do plano (n comeca em 0)
   task vincular-plano <ID> [<PLANO-ID> | --arquivo <path>] [--secao <id>]
                                        vincula plano a tarefa sem copiar narrativa
+  task revisar <ID> [--registrar <json>] revisao leve do codigo da tarefa antes do portao 2: lint nas linhas
+                                       novas, habilidades e padroes do que foi tocado, RNF e o que falta criar
   task finalizar <ID>                  fecha, vincula requisito, regenera as vistas
        [--artefatos-locais "a;b"]      dados nao rastreados no laboratorio, fora da tarefa e do commit
        [--motivo-artefatos-locais "..."] justificativa obrigatoria da exclusao explicita
@@ -83,7 +88,11 @@ mentor <comando>
   verificar                            marcadores, tetos de texto, integridade referencial
   resolver-gerados                     resolve conflitos em gerados e funde contexto.json
   anotar --sobre pacote|projeto "..."  onde a melhoria vai nao e decisao de memoria
+       [--tipo <pasta>]                rascunho do projeto na pasta do tipo (analises, planejamentos, ideias...)
   reserva                              lista a reserva (nao entra no contexto)
+  posse [listar]                       posse da vaga de execucao por worktree, fora do git versionado
+       migrar [--dono <ID>=<caminho>]  inicia o registro a partir das tarefas em execucao dos worktrees
+       liberar <ID> --motivo "..."     libera posse orfa ou de operacao interrompida
   gates                                roda todos os gates declarados pelo projeto
   hooks [--instalar|--pre-push]        barreira de pre-push: revisao do ref enviado, gates e marcas
                                        de tarefa; mostra o verificar. Envio so para wip/ passa direto
@@ -95,7 +104,7 @@ mentor <comando>
   relatorio-de-campo [--detalhado]     medicao do uso real, para levar ao repositorio do pacote
   doctor                               folha de saude com veredito binario. Nunca cria tarefa
   auditar preparar --tarefa TASK-ID    monta revisao incremental de uma tarefa
-       preparar --lote-legado          monta explicitamente lote historico AUD
+       preparar --lote-legado          lote historico AUD, so sob pedido (sem lembrete)
        contexto REV-ID --arquivo <path> --motivo "pergunta" inclui contexto adicional seguro
        registrar <REV-ID|AUD-ID>       valida parecer, partes e retrato atual
        resolver <REV-ID-Bxx|AUD-ID-Bxx> decide o destino do achado
@@ -183,7 +192,32 @@ function principal(argv: string[]): number {
     case 'entrada':
       if (posicionais[0] === 'migrar') return migrarEntrada()
       throw new Error('Use: mentor entrada migrar')
-    case 'anotar': anotar(posicionais[0], flags.sobre); return 0
+    case 'anotar': anotar(posicionais[0], flags.sobre, flags.tipo); return 0
+    case 'posse': {
+      const sub = posicionais[0]
+      const raiz = caminhos().raiz
+      if (!sub || sub === 'listar') return relatarPosse(raiz)
+      if (sub === 'migrar') {
+        const donos = Object.fromEntries((flags.dono ?? '').split(',').map((p) => p.trim()).filter(Boolean).map((p) => {
+          const i = p.indexOf('=')
+          if (i < 1) throw new Error(`--dono invalido: "${p}". Use --dono TASK-X=<caminho do worktree>[,TASK-Y=<caminho>]`)
+          return [p.slice(0, i), p.slice(i + 1)]
+        }))
+        const r = migrarPosse(raiz, donos)
+        if (r.jaIniciado) { console.log('Registro de posse ja migrado.'); return relatarPosse(raiz) }
+        console.log(`Registro de posse iniciado. ${r.reservadas.length} posse(s): ${r.reservadas.map((x) => `${x.tarefa} em ${x.caminho}`).join('; ') || 'nenhuma'}.`)
+        for (const c of r.copiasAntigas) console.log(`! copia antiga, sem posse: ${c.tarefa} em ${c.caminhos.join(', ')}`)
+        return 0
+      }
+      if (sub === 'liberar') {
+        const id = posicionais[1]
+        if (!id) throw new Error('Falta o ID. Use: mentor posse liberar <ID> --motivo "..."')
+        const r = liberarManualmente(raiz, id, flags.motivo ?? '')
+        console.log(`Posse de ${id} liberada (era de ${r.caminho}). Motivo no historico local.`)
+        return 0
+      }
+      throw new Error(`Subcomando de posse desconhecido: "${sub}". Use: mentor posse [listar|migrar|liberar <ID>]`)
+    }
     case 'reserva': listarReserva(); return 0
     case 'regras':
       if (flags.sincronizar) sincronizarRegras()
@@ -265,6 +299,7 @@ function principal(argv: string[]): number {
         if (!liberar && (!Number.isInteger(posicao) || posicao < 1)) throw new Error('Use: mentor task fila <ID> <posicao> | mentor task fila <ID> --soltar')
         fila(id, posicao, liberar); return 0
       }
+      if (sub === 'revisar') return revisar(id, flags)
       if (sub === 'finalizar') { finalizar(id, flags); return process.exitCode === 1 ? 1 : 0 }
       if (sub === 'gates') {
         return executarGatesDaTarefa(id, flags)

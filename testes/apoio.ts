@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { identidadeDoWorktree, pastaDePosse } from '../.mentor/scripts/posse-de-execucao.ts'
 
 export const RAIZ_REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -15,13 +16,18 @@ export interface Cenario {
   falhas: string[]
 }
 
-/** Apaga as duas geracoes de documentos: cada cenario precisa provar sozinho o que cria. */
+/**
+ * Apaga as duas geracoes de documentos: cada cenario precisa provar sozinho o que cria. A posse da
+ * vaga do exemplo (um projeto em subpasta deste repositorio, com registro proprio no .git) vai junto.
+ */
 export function abrirCenario(nome: string): Cenario {
   const pasta = join(RAIZ_REPO, 'testes', 'exemplos', nome)
   rmSync(join(pasta, 'docs'), { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
   rmSync(join(pasta, 'docs-mentor'), { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
   rmSync(join(pasta, 'arquivo-historico'), { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
   mkdirSync(pasta, { recursive: true })
+  const identidade = identidadeDoWorktree(pasta)
+  if (identidade?.projeto) rmSync(pastaDePosse(identidade), { recursive: true, force: true })
   return { nome, pasta, falhas: [] }
 }
 
@@ -51,6 +57,20 @@ export function mentor(c: Cenario, ...args: string[]): Resultado {
     ...(args[0] === 'hooks' && args.includes('--pre-push') ? { input: '', timeout: 30_000 } : {}),
   })
   return { codigo: r.status ?? 1, saida: `${r.stdout ?? ''}${r.stderr ?? ''}`.trim() }
+}
+
+/**
+ * Revisao de task sem achados (TASK-CHORE-051), o que a IA registra antes do Portao 2. No perfil
+ * estrito, que e' o dos exemplos, o finalizar de tarefa que toca codigo a exige.
+ */
+export function revisarTask(c: Cenario, id: string): Resultado {
+  const pasta = mkdtempSync(join(tmpdir(), 'mentor-revisao-'))
+  try {
+    writeFileSync(join(pasta, 'revisao.json'), JSON.stringify({ achados: [] }))
+    return mentor(c, 'task', 'revisar', id, '--registrar', join(pasta, 'revisao.json'))
+  } finally {
+    rmSync(pasta, { recursive: true, force: true })
+  }
 }
 
 function tentarLer(caminho: string): string {
@@ -111,6 +131,6 @@ export function confere(c: Cenario, condicao: boolean, oQue: string): void {
 /** A checagem mais usada: o comando disse o que devia dizer. */
 export function dizQue(c: Cenario, r: Resultado, trecho: string, oQue: string): void {
   if (!r.saida.includes(trecho)) {
-    c.falhas.push(`${oQue}\n      esperava conter: ${trecho}\n      saiu:            ${r.saida.split('\n')[0] ?? '(nada)'}`)
+    c.falhas.push(`${oQue}\n      esperava conter: ${trecho}\n      saiu:            ${r.saida.split('\n').slice(0, 4).join(' | ') || '(nada)'}`)
   }
 }

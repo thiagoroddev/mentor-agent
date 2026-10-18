@@ -71,9 +71,9 @@ export function rodar(): Cenario {
     escrever(c, `docs-mentor/tarefas/concluidas/x-${t.id}.json`, JSON.stringify(t, null, 2))
   }
   for (let i = 1; i <= 21; i++) escalar(i)
-  dizQue(c, mentor(c, 'doctor'), 'revisao geral pendente ha 21 tarefas', 'em 20 tarefas o doctor avisa')
+  dizQue(c, mentor(c, 'doctor'), 'revisao geral pendente: 21 tarefa(s) concluida(s)', 'em 20 tarefas o doctor avisa')
   for (let i = 22; i <= 41; i++) escalar(i)
-  dizQue(c, mentor(c, 'doctor'), '41 tarefas desde a ultima revisao geral', 'em 40 tarefas vira bloqueio')
+  dizQue(c, mentor(c, 'doctor'), 'revisao geral: 41 tarefa(s) concluida(s) sem revisao geral registrada', 'em 40 tarefas vira bloqueio')
 
   // O doctor so' le: os avisos vao para a tela. Gravar lembretes e perfil no contexto.json fazia todo
   // ramo que rodasse o doctor mudar o arquivo, e dois PRs abertos conflitavam sem mudanca real.

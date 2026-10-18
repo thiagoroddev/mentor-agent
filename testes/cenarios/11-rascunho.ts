@@ -7,7 +7,7 @@ export function rodar(): Cenario {
   mentor(c, 'init')
 
   const leiaMeRascunho = ler(c, 'docs-mentor/rascunhos/LEIA-ME.md')
-  confere(c, leiaMeRascunho.includes('Zona livre para exploracao'), 'init cria LEIA-ME.md na pasta de rascunhos')
+  confere(c, leiaMeRascunho.includes('Zona livre para ideias') && leiaMeRascunho.includes('`ideias/`'), 'init cria LEIA-ME.md na pasta de rascunhos, com as pastas por tipo')
 
   const leiaGeral = ler(c, 'docs-mentor/LEIA.md')
   confere(c, leiaGeral.includes('rascunhos/') && leiaGeral.includes('melhorias-do-pacote.md'),
@@ -25,7 +25,8 @@ export function rodar(): Cenario {
   const noProjeto = mentor(c, 'anotar', '--sobre', 'projeto', 'avaliar cache de sessao no login')
   dizQue(c, noProjeto, 'avaliar-cache-de-sessao-no-login', 'o nome do rascunho vem do texto, nao do valor da flag')
 
-  const rascunho = ler(c, 'docs-mentor/rascunhos/2026-08-29--avaliar-cache-de-sessao-no-login.md')
+  // Sem --tipo, o rascunho nasce em ideias/ (TASK-CHORE-052 do piloto).
+  const rascunho = ler(c, 'docs-mentor/rascunhos/ideias/2026-08-29--avaliar-cache-de-sessao-no-login.md')
   confere(c, rascunho.includes('Rascunho nao e tarefa'), 'o rascunho diz o que ele nao e')
   confere(c, rascunho.includes('(ainda em aberto)'), 'e nasce sem destino, que e o estado honesto')
 

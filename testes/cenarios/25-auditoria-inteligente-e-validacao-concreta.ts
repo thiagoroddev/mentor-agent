@@ -1,9 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor,
-} from '../apoio.ts'
+import { abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /**
@@ -118,6 +116,7 @@ export function rodar(): Cenario {
 
   // Finalizar a tarefa (os arquivos kebab-case e subpasta combinam com plano.muda)
   commit('implementa widget e modulos')
+  revisarTask(c, 'TASK-RF-001')
   const rFin1 = mentor(c, 'task', 'finalizar', 'TASK-RF-001')
   dizQue(c, rFin1, 'TASK-RF-001 concluida', 'finaliza sem falso positivo de arquivo fora de escopo')
 
@@ -183,11 +182,13 @@ export function rodar(): Cenario {
   mentor(c, 'task', 'gate', 'TASK-CHORE-001', 'testes')
 
   // Tenta finalizar sem --retroativa: bloqueia
+  revisarTask(c, 'TASK-CHORE-001')
   const rFinRetroBloq = mentor(c, 'task', 'finalizar', 'TASK-CHORE-001',
     '--validado-por-humano', 'Conferencia manual realizada em homologacao.')
   dizQue(c, rFinRetroBloq, 'Tarefa retroativa detectada', 'bloqueia conclusao de tarefa retroativa sem flag')
 
   // Finaliza com --retroativa: permite
+  revisarTask(c, 'TASK-CHORE-001')
   const rFinRetroOk = mentor(c, 'task', 'finalizar', 'TASK-CHORE-001',
     '--retroativa',
     '--validado-por-humano', 'Conferencia manual realizada em homologacao.')

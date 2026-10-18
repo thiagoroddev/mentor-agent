@@ -34,7 +34,7 @@ import { rodar as carregamento } from './cenarios/32-carregamento-nas-ferramenta
 import { rodar as trabalhoParalelo } from './cenarios/33-trabalho-paralelo.ts'
 import type { Cenario } from './apoio.ts'
 
-const CENARIOS: Array<() => Cenario> = [
+const CENARIOS: Array<() => Cenario | Promise<Cenario>> = [
   ciclo, epico, recusas, tdd, verificacao, saude, entrega, lanc, campo, pacote,
   rascunho, auditoria, referencias, offsets, invariantes, postura, requisitos,
   robustez, skills, evidencia, concorrencia, cadenciaEValidacao, meritoEDiscordancia,
@@ -43,13 +43,13 @@ const CENARIOS: Array<() => Cenario> = [
 ]
 
 const apenasUnidade = process.argv.includes('--unidade') || process.argv.includes('--rapido')
-const cenariosParaRodar: Array<() => Cenario> = apenasUnidade ? [testesDeUnidade] : CENARIOS
+const cenariosParaRodar: Array<() => Cenario | Promise<Cenario>> = apenasUnidade ? [testesDeUnidade] : CENARIOS
 
 let falharam = 0
 for (const rodar of cenariosParaRodar) {
   let c: Cenario
   try {
-    c = rodar()
+    c = await rodar()
   } catch (erro) {
     falharam++
     console.log(`  QUEBROU ${rodar.name}`)

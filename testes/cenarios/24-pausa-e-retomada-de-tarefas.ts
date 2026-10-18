@@ -1,7 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import {
-  abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor,
-} from '../apoio.ts'
+import { abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /**
@@ -102,6 +100,7 @@ export function rodar(): Cenario {
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-001.md', '# TASK-RF-001\n\n## Decisoes tomadas\nOk.\n\n## O que nao foi feito, e por que\nNada.\n\n## Aprendizados\nNada.\n\n## Desfecho\nGates verdes; nada fora do previsto.\n')
   escrever(c, 'ui.ts', 'export const ui = () => true\n')
   mentor(c, 'task', 'gate', 'TASK-RF-001', 'testes')
+  revisarTask(c, 'TASK-RF-001')
   const rFinRF = mentor(c, 'task', 'finalizar', 'TASK-RF-001')
   dizQue(c, rFinRF, 'concluida', 'conclui TASK-RF-001')
   commit('fecha TASK-RF-001')
@@ -128,6 +127,7 @@ export function rodar(): Cenario {
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-BG-001.md', '# TASK-BG-001\n\n## Decisoes tomadas\nOk.\n\n## O que nao foi feito, e por que\nNada.\n\n## Aprendizados\nNada.\n\n## Desfecho\nGates verdes; nada fora do previsto.\n')
   escrever(c, 'bugfix.ts', 'export const mock = true\n')
   mentor(c, 'task', 'gate', 'TASK-BG-001', 'testes')
+  revisarTask(c, 'TASK-BG-001')
   const rFinBG = mentor(c, 'task', 'finalizar', 'TASK-BG-001')
   dizQue(c, rFinBG, 'concluida', 'conclui TASK-BG-001')
   commit('fecha TASK-BG-001')
@@ -167,6 +167,7 @@ export function rodar(): Cenario {
   escrever(c, 'spike.ts', 'export const spike = () => "dados refinados com ui e mock"\n')
 
   mentor(c, 'task', 'gate', 'TASK-SPIKE-001', 'testes')
+  revisarTask(c, 'TASK-SPIKE-001')
   const rFinSpike = mentor(c, 'task', 'finalizar', 'TASK-SPIKE-001')
   dizQue(c, rFinSpike, 'concluida', 'finaliza spike retomado sem falsos positivos de arquivos modificados nas tarefas intermediarias')
 

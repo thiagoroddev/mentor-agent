@@ -1,4 +1,4 @@
-import { abrirCenario, confere, dizQue, escrever, lerJson, mentor } from '../apoio.ts'
+import { abrirCenario, confere, dizQue, escrever, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /**
@@ -30,6 +30,7 @@ export function rodar(): Cenario {
   dizQue(c, mentor(c, 'task', 'iniciar', 'TASK-CHORE-002'),
     'limite 1', 'nao se abre a segunda tarefa com uma em execucao')
 
+  revisarTask(c, 'TASK-CHORE-001')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-CHORE-001'),
     'PREENCHER: nao preenchido', 'nao fecha com marcador do esqueleto por preencher')
 
@@ -48,6 +49,7 @@ export function rodar(): Cenario {
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-CHORE-001.md',
     '# t\n\n## Decisoes tomadas\na\n\n## O que nao foi feito, e por que\nb\n\n## Aprendizados\nNada.\n\n## Desfecho\nGates verdes; nada fora do previsto.\n')
 
+  revisarTask(c, 'TASK-CHORE-001')
   const recusa = mentor(c, 'task', 'finalizar', 'TASK-CHORE-001')
   dizQue(c, recusa, 'achado[0] sem "ref"', 'nao fecha com achado sem destino resolvido')
   dizQue(c, recusa, 'esta FALHOU e nao sustenta conclusao', 'nao fecha com gate vermelho')

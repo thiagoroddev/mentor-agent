@@ -1,8 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import {
-  abrirCenarioTemporario, apagar, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor,
-} from '../apoio.ts'
+import { abrirCenarioTemporario, apagar, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /**
@@ -58,6 +56,7 @@ export function rodar(): Cenario {
     escrever(c, `docs-mentor/tarefas/abertas/${id}.md`,
       '# t\n\n## Decisoes tomadas\na\n\n## O que nao foi feito, e por que\nb\n\n## Testes de descoberta\nNenhuma.\n\n## Aprendizados\nNada.\n\n## Desfecho\nGates verdes; nada fora do previsto.\n')
     mentor(c, 'task', 'gate', id, 'testes')
+    revisarTask(c, id)
     return mentor(c, 'task', 'finalizar', id)
   }
 
@@ -104,13 +103,13 @@ export function rodar(): Cenario {
   const f4 = fechar('RF', 'TASK-RF-002', 'Subtrair parcelas', {
     'src/b.ts': 'export const b = (x: number) => x - 1\n',
   }, ['src/b.ts - subtracao'])
-  dizQue(c, f4, 'Cadencia de auditoria legada atingida: 2 tarefa(s) com codigo', 'o finalizar avisa ao bater a cadencia')
+  // A cadencia do lote legado saiu na 0.17.0 (TASK-CHORE-061 do piloto): o lembrete por contagem e' o da revisao geral.
+  confere(c, !f4.saida.includes('lote-legado') && !f4.saida.includes('Cadencia de auditoria'), 'o finalizar nao recomenda mais o lote legado por cadencia')
   escrever(c, 'src/outra.ts', 'export const SEGREDO_DE_OUTRA_TAREFA = 1\n')
 
   const doc = mentor(c, 'doctor')
-  dizQue(c, doc, '2 tarefa(s) com codigo sem auditoria (cadencia 2; 2 sem diff auditavel nao conta(m))',
-    'o doctor conta as tarefas com codigo e diz quantas nao contam')
-  dizQue(c, doc, 'Maiores arquivos:', 'o doctor mostra de onde vem o tamanho')
+  confere(c, !doc.saida.includes('sem auditoria (cadencia') && !doc.saida.includes('Maiores arquivos:'),
+    'o doctor nao calcula mais a cadencia do lote legado nem o tamanho dos diffs')
   confere(c, !doc.saida.includes('fixtures/dados.json'), 'a fixture gerada nao aparece entre os maiores arquivos')
 
   // --- 4. o dossie
@@ -146,7 +145,6 @@ export function rodar(): Cenario {
   dizQue(c, mentor(c, 'auditar', 'registrar', 'AUD-001'), 'AUD-001: APROVADO', 'registra a auditoria')
   const depois = lerJson<Record<string, any>>(c, 'docs-mentor/contexto.json')
   confere(c, depois.auditoria.ultima_na_tarefa === 4, 'ultima_na_tarefa conta as concluidas que estao em lote')
-  confere(c, depois.auditoria.proxima_em_tarefa === 6, 'proxima_em_tarefa conta da ultima auditoria, nao do proximo multiplo')
 
   // --- 5. dois lotes grandes: o dossie divide em vez de truncar
   apagar(c, 'src/outra.ts')

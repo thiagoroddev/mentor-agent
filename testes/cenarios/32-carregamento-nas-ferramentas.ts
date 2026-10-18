@@ -45,7 +45,7 @@ export function rodar(): Cenario {
     'B2: o CLAUDE.md importa o AGENTS.md, e so ele: importar o nucleo tambem carregaria duas vezes')
   confere(c, ler(c, 'GEMINI.md').includes('AGENTS.md') && !/^@/m.test(ler(c, 'GEMINI.md')),
     'B2: o GEMINI.md aponta para o AGENTS.md, sem import (o Antigravity carrega os dois)')
-  confere(c, skillsDoPacote.length === 9 && skillsDoPacote.includes('revisao') && skillsDoPacote.includes('planejamento'), 'B4: o catalogo do pacote tem 9 skills, com revisao e planejamento')
+  confere(c, skillsDoPacote.length === 11 && skillsDoPacote.includes('revisao') && skillsDoPacote.includes('planejamento') && skillsDoPacote.includes('seguranca-privacidade'), 'B4: o catalogo do pacote tem 11 skills, com revisao, planejamento e seguranca-privacidade')
   for (const destino of ['.agents/skills', '.claude/skills']) {
     confere(c, skillsDoPacote.every((s) => existe(`${destino}/${s}/SKILL.md`)), `B3: as ${skillsDoPacote.length} skills foram copiadas para ${destino}`)
     confere(c, existe(`${destino}/${REGISTRO_DE_SKILLS}`), `B3: ${destino} guarda o registro das copias do mentor`)

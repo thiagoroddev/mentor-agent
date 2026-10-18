@@ -1,7 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import {
-  abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor,
-} from '../apoio.ts'
+import { abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /**
@@ -56,6 +54,7 @@ export function rodar(): Cenario {
 
   // Tentar finalizar com marcadores: recusa
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-001.md', '# TASK-RF-001\n\n## Decisoes tomadas\nOk.\n\n## O que nao foi feito, e por que\nNada.\n\n## Aprendizados\nNada.\n\n## Desfecho\nGates verdes; nada fora do previsto.\n')
+  revisarTask(c, 'TASK-RF-001')
   const rMarcador = mentor(c, 'task', 'finalizar', 'TASK-RF-001')
   dizQue(c, rMarcador, 'marcador PREENCHER: nao preenchido', 'recusa finalizar com marcadores de merito nao preenchidos')
 
@@ -76,6 +75,7 @@ export function rodar(): Cenario {
     o_que_existe_pronto_80_porcento: 'crypto nativo do node',
   }
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-001.json', JSON.stringify(t1, null, 2))
+  revisarTask(c, 'TASK-RF-001')
   const rSemCanonico = mentor(c, 'task', 'finalizar', 'TASK-RF-001')
   dizQue(c, rSemCanonico, 'plano sem "problema_canonico"', 'recusa finalizar com problema_canonico vazio')
 
@@ -87,6 +87,7 @@ export function rodar(): Cenario {
   if (t1.plano.saida_do_laboratorio !== undefined) t1.plano.saida_do_laboratorio = { tipo: 'relatorio', artefato: null, teste_de_contrato: null }
   t1.plano.discordancia.o_que_preocupa = ''
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-001.json', JSON.stringify(t1, null, 2))
+  revisarTask(c, 'TASK-RF-001')
   const rSemDisc = mentor(c, 'task', 'finalizar', 'TASK-RF-001')
   dizQue(c, rSemDisc, 'plano sem secao "discordancia" completa', 'recusa finalizar com discordancia incompleta')
 
@@ -95,6 +96,7 @@ export function rodar(): Cenario {
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-001.json', JSON.stringify(t1, null, 2))
   escrever(c, 'hash.ts', 'export const hash = () => "abc"\n')
   mentor(c, 'task', 'gate', 'TASK-RF-001', 'testes')
+  revisarTask(c, 'TASK-RF-001')
   const rOk1 = mentor(c, 'task', 'finalizar', 'TASK-RF-001')
   dizQue(c, rOk1, 'concluida', 'finaliza com merito tecnico preenchido')
   commit('fecha TASK-RF-001')
@@ -132,6 +134,7 @@ export function rodar(): Cenario {
   s1.plano.reguas_de_medicao = { piso: '', teto: '', padrao: '' }
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-SPIKE-001.json', JSON.stringify(s1, null, 2))
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-SPIKE-001.md', '# TASK-SPIKE-001\n\n## A resposta\nLinear e melhor para N < 50.\n\n## O que foi descartado\nBusca binaria para N pequeno.\n\n## A tarefa que isto destrava\nnenhuma: resposta foi nao\n\n## Desfecho\nGates verdes; nada fora do previsto.\n')
+  revisarTask(c, 'TASK-SPIKE-001')
   const rSpikeSemReguas = mentor(c, 'task', 'finalizar', 'TASK-SPIKE-001')
   dizQue(c, rSpikeSemReguas, 'spike de medicao sem as tres reguas obrigatorias',
     'recusa spike de medicao sem as tres reguas')
@@ -151,6 +154,7 @@ export function rodar(): Cenario {
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-SPIKE-001.json', JSON.stringify(s1, null, 2))
   escrever(c, 'busca.ts', 'export const busca = () => 0\n')
   mentor(c, 'task', 'gate', 'TASK-SPIKE-001', 'testes')
+  revisarTask(c, 'TASK-SPIKE-001')
   const rOkSpike = mentor(c, 'task', 'finalizar', 'TASK-SPIKE-001')
   dizQue(c, rOkSpike, 'concluida', 'finaliza spike com reguas preenchidas')
   commit('fecha TASK-SPIKE-001 com premissa refutada')
@@ -199,8 +203,9 @@ export function rodar(): Cenario {
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-003.json', JSON.stringify(tG, null, 2))
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-003.md', '# TASK-RF-003\n\n## Decisoes tomadas\nOk.\n\n## O que nao foi feito, e por que\nNada.\n\n## Aprendizados\nNada.\n\n## Desfecho\nGates verdes; nada fora do previsto.\n')
   
+  revisarTask(c, 'TASK-RF-003')
   const rSemEstadoDaArte = mentor(c, 'task', 'finalizar', 'TASK-RF-003')
-  dizQue(c, rSemEstadoDaArte, 'exige secao "estado_da_arte" preenchida', 'recusa tarefa G sem estado da arte')
+  dizQue(c, rSemEstadoDaArte, 'secao "estado_da_arte" incompleta no plano: falta implementacoes_consolidadas', 'recusa tarefa G sem estado da arte')
 
   // Preenche estado_da_arte e esvazia custo_de_oportunidade
   tG.plano.estado_da_arte = {
@@ -210,8 +215,9 @@ export function rodar(): Cenario {
   }
   tG.plano.custo_de_oportunidade = { o_que_existe_pronto: '', custo_estimado: '', dependencias_ou_infra: '', tempo_substituido: '' }
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-003.json', JSON.stringify(tG, null, 2))
+  revisarTask(c, 'TASK-RF-003')
   const rSemCustoOp = mentor(c, 'task', 'finalizar', 'TASK-RF-003')
-  dizQue(c, rSemCustoOp, 'exige secao "custo_de_oportunidade" preenchida', 'recusa tarefa G sem custo de oportunidade')
+  dizQue(c, rSemCustoOp, 'secao "custo_de_oportunidade" incompleta no plano: falta o_que_existe_pronto', 'recusa tarefa G sem custo de oportunidade')
 
   // Preenche ambos e finaliza com sucesso
   tG.plano.custo_de_oportunidade = {
@@ -223,6 +229,7 @@ export function rodar(): Cenario {
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-003.json', JSON.stringify(tG, null, 2))
   escrever(c, 'parser.ts', 'export const parser = () => true\n')
   mentor(c, 'task', 'gate', 'TASK-RF-003', 'testes')
+  revisarTask(c, 'TASK-RF-003')
   const rOkG = mentor(c, 'task', 'finalizar', 'TASK-RF-003')
   dizQue(c, rOkG, 'concluida', 'finaliza tarefa G com estado da arte e custo de oportunidade preenchidos')
   commit('fecha TASK-RF-003')
@@ -251,6 +258,7 @@ export function rodar(): Cenario {
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-SPIKE-002.md', '# TASK-SPIKE-002\n\n## A resposta\ninconclusivo por variancia do hardware\n\n## O que foi descartado\nNada.\n\n## A tarefa que isto destrava\nnenhuma\n\n## Desfecho\nGates verdes; nada fora do previsto.\n')
   escrever(c, 'mem.ts', 'export const mem = () => 1\n')
   mentor(c, 'task', 'gate', 'TASK-SPIKE-002', 'testes')
+  revisarTask(c, 'TASK-SPIKE-002')
   const rFinS2 = mentor(c, 'task', 'finalizar', 'TASK-SPIKE-002')
   dizQue(c, rFinS2, 'concluida', 'finaliza segundo spike inconclusivo')
   commit('fecha segundo spike inconclusivo')

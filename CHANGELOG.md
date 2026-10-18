@@ -4,6 +4,33 @@ Todas as mudanças notáveis no **mentor-agent** são documentadas neste arquivo
 
 O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.17.0] - 2026-10-18
+
+Correções de campo do Eu Roteirizo (`TASK-CHORE-021`): o que o piloto corrigiu no `.mentor/` dele entre 05/10 e 16/10/2026, sobre a 0.16.0, vira versão oficial. Os testes vieram junto em `testes/correcoes-de-campo-0-17.test.ts`.
+
+### Adicionado
+- **Revisão de task** (`task revisar <ID> [--registrar <json>]`, TASK-CHORE-050/051/053/065): revisão leve do código da tarefa antes do Portão 2, com lint nas linhas adicionadas, inventário de reuso e habilidades das áreas tocadas. O registro fica preso ao código pelo digest. No perfil estrito, ausente ou vencida impede o `finalizar`; bloqueante a corrigir impede em qualquer perfil.
+- **Fechar é integrar** (TASK-CHORE-069/073): com `versionamento.worktree_por_tarefa`, o `task finalizar <ID> --commit "..."` no worktree traz `origin/main` e `main`, fecha, commita, leva à pasta principal, envia se `fechar_inclui_push`, encerra os processos do worktree e apaga worktree e ramo. Merge que não começa para com a mensagem do git.
+- **Posse da vaga de execução** (TASK-CHORE-049): reserva por tarefa em `<git-common-dir>/mentor/posse/`, fora do que o git versiona, e comando `posse [listar|migrar|liberar]`.
+- **Panorama das tarefas abertas** (TASK-CHORE-070): `iniciar` e `retomar` listam o que está em execução, pausado ou concluído fora da `main` em todos os ramos; com `worktree_por_tarefa`, respeitam `limites.em_execucao_no_repositorio`, `pausadas_no_repositorio` e `pausadas_por_worktree`.
+- **Revisão geral do código atual** (TASK-CHORE-061): `processos/revisao-geral.md` e `revisao-geral.ts`; o lembrete conta as concluídas desde o SHA do último `RG-NNN`. Achado `RG-NNN-Axx` resolve como origem de tarefa.
+- **Habilidades** `seguranca-privacidade` e `observabilidade-logs` (TASK-CHORE-058); `data-modeling`, `test-design` e `contratos-de-api` ampliadas (TASK-CHORE-057); análise de lacunas de habilidades no planejamento (TASK-CHORE-056); habilidades do projeto em `docs-mentor/skills/`, com gatilho em `revisao_de_task.habilidades` (TASK-CHORE-060).
+- **Rascunhos por tipo** (TASK-CHORE-052) e **índice de concluídas** pela data real, com as 100 mais recentes e um arquivo por mês (TASK-CHORE-068).
+
+### Alterado
+- **Dever de ponderar tudo** no lugar do dever de contrariar, no núcleo (TASK-CHORE-048).
+- **Restrições** (TASK-CHORE-071): o plano não nasce mais com as restrições antigas copiadas; a ADR da pasta que cita a restrição libera a 3ª reconfirmação e o `doctor` mostra qual ADR a resolveu. O modelo de registro de decisão ganhou "Restrições consolidadas".
+- **A cadência do lote legado saiu** do `doctor`, do `finalizar` e das vistas (TASK-CHORE-061); `auditar preparar --lote-legado` continua sob pedido.
+- **Fatias do mesmo épico ocupam uma vaga só** no limite do repositório, na posse e no panorama.
+- **Classificação de dados na revisão** vem de `seguranca.inventario_de_dado_pessoal` do contexto.
+
+### Corrigido
+- Contrato entre fatias sem `undefined`, forma do plano no `verificar` e `task gate` em tarefa concluída (TASK-CHORE-044); escopo do `finalizar` pelo merge-base depois de integrar a `main` (TASK-RF-091); `patch registrar` sem entradas duplicadas (TASK-CHORE-062); forma das habilidades declaradas (TASK-CHORE-059).
+- Achados ao levar ao pacote: registro de posse por projeto (projeto numa subpasta do repositório dividia a vaga com a raiz); migração automática da posse no primeiro `iniciar`/`retomar` (sem ela, todo projeto recém-atualizado recusava iniciar); diff da revisão de task com `--relative`; artefato local declarado não tira a melhoria do Mentor da dispensa da revisão; `doctor` volta a dizer "versionamento não declarado" com as chaves novas de padrão `false`.
+
+### Testes
+- `vitest-local` com testes async, `vi.spyOn`, matchers assimétricos e os que faltavam; cenários atualizados para os comportamentos novos, com `revisarTask` antes de cada `finalizar`.
+
 ## [0.16.0] - 2026-10-05
 
 ### Adicionado

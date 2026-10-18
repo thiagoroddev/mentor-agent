@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   abrirCenarioTemporario, confere, dizQue, fecharTemporario, lerJson, mentor,
-  RELOGIO, RAIZ_REPO,
+  RELOGIO, RAIZ_REPO, revisarTask,
 } from '../apoio.ts'
 import type { Cenario, Resultado } from '../apoio.ts'
 
@@ -15,6 +15,11 @@ function mentorNaPasta(pasta: string, ...args: string[]): Resultado {
     env: { ...process.env, MENTOR_RAIZ: pasta, MENTOR_AGORA: RELOGIO },
   })
   return { codigo: r.status ?? 1, saida: `${r.stdout ?? ''}${r.stderr ?? ''}`.trim() }
+}
+
+/** O `revisarTask` do apoio, para o slot que roda o mentor de dentro da propria pasta. */
+function revisarNaPasta(pasta: string, id: string): Resultado {
+  return revisarTask({ nome: '33-trabalho-paralelo', pasta, falhas: [] }, id)
 }
 
 /**
@@ -60,7 +65,8 @@ export function rodar(): Cenario {
     ctx.qualidade.metodo_de_teste = 'teste-depois'
     ctx.qualidade.metodo_motivo = 'cenario de trabalho paralelo'
     ctx.versionamento.ramo_principal = 'main'
-    ctx.limites = { em_execucao: 1 }
+    // Sem worktree_por_tarefa, o limite conta no repositorio inteiro (TASK-CHORE-049 do piloto): dois slots, duas vagas.
+    ctx.limites = { em_execucao: 2 }
     writeFileSync(join(c.pasta, 'docs-mentor', 'contexto.json'), JSON.stringify(ctx, null, 2))
 
     commit(c.pasta, 'configura mentor na main')
@@ -91,22 +97,23 @@ export function rodar(): Cenario {
     dizQue(c, rPuxarA, 'no ciclo', 'slotA puxou TASK-RF-001 para o ciclo')
 
     const rIniciarA = mentorNaPasta(slotA, 'task', 'iniciar', 'TASK-RF-001')
-    dizQue(c, rIniciarA, 'em execucao', 'slotA iniciou TASK-RF-001')
-
-    // Puxar TASK-RF-002 no slot-a para tentar iniciar 2 tarefas simultâneas no mesmo slot
-    mentorNaPasta(slotA, 'task', 'puxar', 'TASK-RF-002')
-    const rIniciarA2 = mentorNaPasta(slotA, 'task', 'iniciar', 'TASK-RF-002')
-    confere(c, rIniciarA2.codigo !== 0, 'slotA recusa iniciar 2a tarefa com limite local 1 em execucao (CP-02)')
-    confere(c, rIniciarA2.saida.includes('Ja ha 1 tarefa(s) em execucao'), 'mensagem de erro indica limite de 1 tarefa em execucao atingido')
-    // Devolve TASK-RF-002 para reserva no slotA
-    mentorNaPasta(slotA, 'task', 'guardar', 'TASK-RF-002')
+    dizQue(c, rIniciarA, 'TASK-RF-001 em execucao', 'slotA iniciou TASK-RF-001')
 
     // 5. Execução em slot-b (Back): puxar e iniciar TASK-RF-002
     const rPuxarB = mentorNaPasta(slotB, 'task', 'puxar', 'TASK-RF-002')
     dizQue(c, rPuxarB, 'no ciclo', 'slotB puxou TASK-RF-002 para o ciclo de forma isolada')
 
     const rIniciarB = mentorNaPasta(slotB, 'task', 'iniciar', 'TASK-RF-002')
-    dizQue(c, rIniciarB, 'em execucao', 'slotB iniciou TASK-RF-002 concorrentemente')
+    dizQue(c, rIniciarB, 'TASK-RF-002 em execucao', 'slotB iniciou TASK-RF-002 concorrentemente')
+
+    // O slot-a nao pega a tarefa do slot-b (CP-02). Desde a 0.17.0 a vaga e' a posse no registro
+    // comum aos worktrees (TASK-CHORE-049 do piloto), nao o JSON de cada pasta.
+    mentorNaPasta(slotA, 'task', 'puxar', 'TASK-RF-002')
+    const rIniciarA2 = mentorNaPasta(slotA, 'task', 'iniciar', 'TASK-RF-002')
+    confere(c, rIniciarA2.codigo !== 0, 'slotA recusa iniciar a tarefa que o slotB ja executa (CP-02)')
+    confere(c, rIniciarA2.saida.includes('TASK-RF-002 ja tem dono'), 'a recusa diz que a tarefa tem um dono so')
+    // Devolve TASK-RF-002 para reserva no slotA
+    mentorNaPasta(slotA, 'task', 'guardar', 'TASK-RF-002')
 
     // 6. Diagnóstico do Doctor na pasta principal (somente-leitura, CP-03)
     const statusAntes = sh(c.pasta, 'git', 'status', '--porcelain').saida
@@ -139,6 +146,7 @@ export function rodar(): Cenario {
     )
 
     mentorNaPasta(slotA, 'task', 'gate', 'TASK-RF-001', 'testes')
+    revisarNaPasta(slotA, 'TASK-RF-001')
     const rFinA = mentorNaPasta(slotA, 'task', 'finalizar', 'TASK-RF-001')
     dizQue(c, rFinA, 'concluida', 'slotA finalizou TASK-RF-001')
 
@@ -175,6 +183,7 @@ export function rodar(): Cenario {
     )
 
     mentorNaPasta(slotB, 'task', 'gate', 'TASK-RF-002', 'testes')
+    revisarNaPasta(slotB, 'TASK-RF-002')
     const rFinB = mentorNaPasta(slotB, 'task', 'finalizar', 'TASK-RF-002')
     dizQue(c, rFinB, 'concluida', 'slotB finalizou TASK-RF-002')
 

@@ -1,7 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import {
-  abrirCenarioTemporario, apagar, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor,
-} from '../apoio.ts'
+import { abrirCenarioTemporario, apagar, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /**
@@ -191,6 +189,7 @@ export function rodar(): Cenario {
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-002.md', '# F2\n\n## Decisoes tomadas\nOk.\n\n## O que nao foi feito, e por que\nNada.\n\n## Aprendizados\nNada.\n\n## Desfecho\nGates verdes; nada fora do previsto.\n')
   escrever(c, 'src/ast.ts', 'export interface AST { tipo: string }\n')
   mentor(c, 'task', 'gate', 'TASK-RF-002', 'testes')
+  revisarTask(c, 'TASK-RF-002')
   const rFinF2 = mentor(c, 'task', 'finalizar', 'TASK-RF-002')
   dizQue(c, rFinF2, 'concluida', 'finaliza fatia 2 com desvio registrado na composicao')
   commit('fecha TASK-RF-002')
@@ -235,6 +234,7 @@ export function rodar(): Cenario {
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-003.md', '# F3\n\n## Decisoes tomadas\nOk.\n\n## O que nao foi feito, e por que\nNada.\n\n## Aprendizados\nNada.\n\n## Desfecho\nGates verdes; nada fora do previsto.\n')
   escrever(c, 'src/grafo.ts', 'export const grafo = true\n')
   mentor(c, 'task', 'gate', 'TASK-RF-003', 'testes')
+  revisarTask(c, 'TASK-RF-003')
   const rFinF3 = mentor(c, 'task', 'finalizar', 'TASK-RF-003')
   dizQue(c, rFinF3, 'concluida', 'finaliza fatia 3 na segunda reconfirmacao')
   commit('fecha TASK-RF-003')
@@ -273,6 +273,7 @@ export function rodar(): Cenario {
   mentor(c, 'task', 'gate', 'TASK-RF-004', 'testes')
 
   // Finalizar sem ADR na 3a reconfirmacao recusa
+  revisarTask(c, 'TASK-RF-004')
   const rFinF4SemAdr = mentor(c, 'task', 'finalizar', 'TASK-RF-004')
   dizQue(c, rFinF4SemAdr, 'A 3a reconfirmacao exige ADR', 'finalizar recusa na 3a reconfirmacao sem ADR (regra M3)')
 
@@ -280,17 +281,21 @@ export function rodar(): Cenario {
   const f4ComAdr = lerJson<Record<string, any>>(c, 'docs-mentor/tarefas/abertas/TASK-RF-004.json')
   f4ComAdr.adrs = ['ADR-001']
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-004.json', JSON.stringify(f4ComAdr, null, 2))
+  revisarTask(c, 'TASK-RF-004')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-RF-004'), 'A 3a reconfirmacao exige ADR',
     'ID em tarefa.adrs sem o arquivo da ADR continua recusado')
 
-  // ADR com numero parecido nao conta: "ADR-0010" nao e' a ADR-001
-  escrever(c, 'docs-mentor/arquitetura/ADR/ADR-0010-outra-decisao.md', '# ADR-0010\n\nUsar somente TypeScript puro, em outro contexto.\n')
+  // ADR com numero parecido nao conta: "ADR-0010" nao e' a ADR-001. Desde a 0.17.0 qualquer ADR da
+  // pasta que cite a restricao a resolve (TASK-CHORE-071 do piloto); esta trata de outra coisa.
+  escrever(c, 'docs-mentor/arquitetura/ADR/ADR-0010-outra-decisao.md', '# ADR-0010\n\nOutra decisao, sobre o formato das datas.\n')
+  revisarTask(c, 'TASK-RF-004')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-RF-004'), 'A 3a reconfirmacao exige ADR',
     'o ID da ADR casa como palavra inteira, nao como prefixo')
 
   // ADR no caminho oficial, citando a restricao: fecha
   escrever(c, 'docs-mentor/arquitetura/ADR/ADR-001-typescript-puro.md',
     '# ADR-001 · TypeScript puro\n\nDecisao: usar somente TypeScript puro no parser, sem dependencia externa.\n')
+  revisarTask(c, 'TASK-RF-004')
   const rFinF4ComAdr = mentor(c, 'task', 'finalizar', 'TASK-RF-004')
   dizQue(c, rFinF4ComAdr, 'concluida', 'finalizar sucede na 3a reconfirmacao com ADR vinculada')
   commit('fecha TASK-RF-004 com ADR')

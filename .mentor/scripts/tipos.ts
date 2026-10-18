@@ -365,10 +365,37 @@ export interface PlanoRef {
   manifesto?: Record<string, string>
 }
 
+/** Achado da revisao de task (TASK-CHORE-051): niveis de processos/revisao.md. */
+export interface AchadoDaRevisao {
+  nivel: 'bloqueante' | 'recomendacao' | 'observacao'
+  arquivo: string
+  linha: number | null
+  problema: string
+  sugestao: string
+  destino: 'corrigir' | 'divida' | 'tarefa' | 'descartar'
+  motivo?: string | null
+}
+
+/** Evidencia da revisao de task, vinculada ao codigo revisado pelo digest. */
+export interface RevisaoDeTask {
+  em: string
+  commit_base: string
+  digest_do_codigo: string
+  duracao_ms: number
+  linhas_adicionadas: number
+  arquivos: string[]
+  carregado: string[]
+  mecanica: { declarada: boolean; violacoes: number; nao_conferidos: string[]; erro: string | null }
+  escopo_examinado: string | null
+  achados: AchadoDaRevisao[]
+}
+
 export interface Tarefa {
   id: string
   /** Marcado em task nova quando a política incremental já está ativa; ausência preserva o legado. */
   revisao_incremental_requerida?: boolean
+  /** Revisao leve do codigo da tarefa antes do Portao 2 (task revisar --registrar). */
+  revisao_de_task?: RevisaoDeTask | null
   tipo: TipoTarefa
   titulo: string
   fatia_de: string | null
@@ -519,6 +546,8 @@ export interface Ferramenta {
   dispensa_motivo?: string | null
   adotada_em: string | null
   adr: string | null
+  /** Quando a revisao de task carrega o padrao: pacote importado (aceita sufixo *) ou glob de arquivo tocado. */
+  sinais?: { pacotes?: string[]; arquivos?: string[] } | null
 }
 
 export interface Contexto {
@@ -529,7 +558,14 @@ export interface Contexto {
   ferramentas: Ferramenta[]
   gates: Record<string, { comando: string | null; [k: string]: unknown }>
   contagens: Record<string, number | null | boolean>
-  limites: { em_execucao: number; ciclo_tarefas: number }
+  limites: {
+    em_execucao: number
+    ciclo_tarefas: number
+    /** Em execucao no repositorio inteiro, somando os worktrees (TASK-CHORE-070). */
+    em_execucao_no_repositorio?: number
+    pausadas_no_repositorio?: number
+    pausadas_por_worktree?: number
+  }
   offsets_de_id?: Record<string, number>
   arquitetura?: {
     onde_ficam_as_adrs?: string | null

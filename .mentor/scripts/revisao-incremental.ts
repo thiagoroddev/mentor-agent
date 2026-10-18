@@ -158,6 +158,67 @@ export function perguntasPorRisco(arquivos: string[], diff = '', riscos: string[
   return regras
 }
 
+/**
+ * Habilidade do mentor que a revisao carrega quando a mudanca toca a area (TASK-CHORE-050).
+ * Boas praticas de ferramenta nao moram aqui: sao do projeto, em padroes-de-stack/.
+ */
+export interface HabilidadeDeRevisao {
+  habilidade: string
+  /** Para quem le a tabela: quando ela e' carregada. */
+  quando: string
+  caminho: (arquivo: string) => boolean
+}
+
+/** Padroniza camelCase e separadores sem transformar fragmentos de palavras em sinais. */
+function normalizarCaminhoParaHabilidade(caminho: string): string {
+  return caminho
+    .replace(/\\/g, '/')
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
+    .toLowerCase()
+}
+
+const SINAIS_SEGURANCA_PRIVACIDADE = /\b(?:auth|authenticate|authentication|authorization|authn|authz|access|permission|permissions|token|secret|credential|security|privacy|pii|personal-data|personal-information|user-data|consent|retention|storage|log|logs|logger|logging)\b/
+const SINAIS_OBSERVABILIDADE = /\b(?:log|logs|logger|logging|telemetry|observability|trace|traces|tracing|metric|metrics|monitor|monitoring|diagnostic|diagnostics|instrumentation|sli|slo)\b/
+
+export const HABILIDADES_DE_REVISAO: HabilidadeDeRevisao[] = [
+  {
+    habilidade: 'ui-design',
+    quando: 'componente, tela, página ou estilo (`.tsx`, `.jsx`, `.css`, `.html`)',
+    caminho: (p) => /\.(tsx|jsx|css|scss|html)$/.test(p) || /(^|\/)(components?|pages?)\//.test(p),
+  },
+  {
+    habilidade: 'test-design',
+    quando: 'teste (`*.test.*`, `*.spec.*`)',
+    caminho: (p) => /\.(test|spec)\.[cm]?[jt]sx?$/.test(p),
+  },
+  {
+    habilidade: 'data-modeling',
+    quando: 'armazenamento, IndexedDB, esquema ou migração',
+    caminho: (p) => /indexeddb|storage|database|migrat|schema/i.test(p),
+  },
+  {
+    habilidade: 'github-ci',
+    quando: 'esteira (`.github/workflows/`)',
+    caminho: (p) => p.startsWith('.github/workflows/'),
+  },
+  {
+    habilidade: 'contratos-de-api',
+    quando: 'API, handler ou rota de servidor',
+    caminho: (p) => /(^|\/)(api|handlers?|server)\//.test(p),
+  },
+  {
+    habilidade: 'seguranca-privacidade',
+    quando: 'identidade, acesso, permissões, segredos, dados pessoais, retenção, armazenamento ou logs',
+    caminho: (p) => SINAIS_SEGURANCA_PRIVACIDADE.test(normalizarCaminhoParaHabilidade(p)),
+  },
+  {
+    habilidade: 'observabilidade-logs',
+    quando: 'logs, telemetria, traces, métricas, monitoramento, diagnósticos, instrumentação, SLI ou SLO',
+    caminho: (p) => SINAIS_OBSERVABILIDADE.test(normalizarCaminhoParaHabilidade(p)),
+  },
+]
+
 export const MARCA_AREAS_INICIO = '<!-- mentor:areas-de-revisao:inicio -->'
 export const MARCA_AREAS_FIM = '<!-- mentor:areas-de-revisao:fim -->'
 
@@ -173,6 +234,14 @@ export function tabelaDasAreasDeRevisao(): string {
     '|---|---|---|---|',
     ...AREAS_DE_REVISAO.map(linha),
     linha(AREA_PADRAO_DE_REVISAO),
+    '',
+    'A revisão de task (`task revisar`) carrega também a habilidade de cada área tocada, além das que o plano declarou:',
+    '',
+    '| Habilidade | Carregada quando a mudança toca |',
+    '|---|---|',
+    ...HABILIDADES_DE_REVISAO.map((h) => `| \`${h.habilidade}\` | ${h.quando} |`),
+    '',
+    'Habilidades do próprio projeto (`docs-mentor/skills/`) entram pelos caminhos declarados em `contexto.revisao_de_task.habilidades` (`{ "<habilidade>": { "arquivos": [...] } }`); o pacote não conhece caminhos de projeto.',
     '',
     MARCA_AREAS_FIM,
   ].join('\n')

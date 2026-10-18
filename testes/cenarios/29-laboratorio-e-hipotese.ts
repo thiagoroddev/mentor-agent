@@ -1,9 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  abrirCenarioTemporario, apagar, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor,
-} from '../apoio.ts'
+import { abrirCenarioTemporario, apagar, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /**
@@ -86,9 +84,11 @@ export function rodar(): Cenario {
   narrar('TASK-RF-001', false)
   escrever(c, 'src/padrao.ts', 'export const padrao = true\n')
   mentor(c, 'task', 'gate', 'TASK-RF-001', 'testes')
+  revisarTask(c, 'TASK-RF-001')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-RF-001'), 'compara 1 alternativa(s) profissional(is)',
     'H2: sugestao do humano com uma alternativa so e recusada')
   planejar('TASK-RF-001', { alternativas_profissionais: [alternativa(1), alternativa(2)] })
+  revisarTask(c, 'TASK-RF-001')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-RF-001'), 'TASK-RF-001 concluida', 'H2: com duas alternativas completas, fecha')
   commit('feat(TASK-RF-001): prende o padrao')
 
@@ -100,8 +100,10 @@ export function rodar(): Cenario {
   narrar('TASK-RF-002', false)
   escrever(c, 'src/soma.ts', 'export const soma = 1\n')
   mentor(c, 'task', 'gate', 'TASK-RF-002', 'testes')
+  revisarTask(c, 'TASK-RF-002')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-RF-002'), 'plano sem "pedido_original"', 'H2: pedido original vazio e recusado')
   planejar('TASK-RF-002', { pedido_original: 'quero o total de paradas' })
+  revisarTask(c, 'TASK-RF-002')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-RF-002'), 'TASK-RF-002 concluida', 'H2: sem sugestao, o pedido basta e nenhuma alternativa e exigida')
   commit('feat(TASK-RF-002): soma')
 
@@ -117,6 +119,7 @@ export function rodar(): Cenario {
   narrar('TASK-SPIKE-001', true)
   escrever(c, 'src/rascunho.ts', 'export const x = 1\n')
   mentor(c, 'task', 'gate', 'TASK-SPIKE-001', 'testes')
+  revisarTask(c, 'TASK-SPIKE-001')
   const l2 = mentor(c, 'task', 'finalizar', 'TASK-SPIKE-001')
   confere(c, l2.saida.includes('Aviso: spike com 1 arquivo(s) de codigo') && l2.saida.includes('TASK-SPIKE-001 concluida'),
     'L2: spike sem laboratorio declarado fecha, com aviso')
@@ -135,13 +138,16 @@ export function rodar(): Cenario {
   escrever(c, 'lab/motor.ts', 'export const motor = 1\n')
   escrever(c, 'src/app.ts', 'export const gancho = 1\n')
   mentor(c, 'task', 'gate', 'TASK-SPIKE-002', 'testes')
+  revisarTask(c, 'TASK-SPIKE-002')
   const fora = mentor(c, 'task', 'finalizar', 'TASK-SPIKE-002')
   dizQue(c, fora, 'spike mudou 1 arquivo(s) fora de contexto.laboratorio.caminhos: src/app.ts', 'L1: spike que muda o produto e recusado, nomeando o arquivo')
   dizQue(c, fora, '--produto-tocado', 'L1: a recusa diz a saida explicita')
+  revisarTask(c, 'TASK-SPIKE-002')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-SPIKE-002', '--produto-tocado', 'porque sim'), 'exige motivo com pelo menos 30',
     'L1: --produto-tocado com motivo curto e recusado')
   apagar(c, 'src/app.ts')
   mentor(c, 'task', 'gate', 'TASK-SPIKE-002', 'testes')
+  revisarTask(c, 'TASK-SPIKE-002')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-SPIKE-002'), 'TASK-SPIKE-002 concluida', 'L1: spike so no laboratorio fecha')
   commit('feat(TASK-SPIKE-002): explora ancoras')
 
@@ -151,6 +157,7 @@ export function rodar(): Cenario {
   escrever(c, 'lab/lado.ts', 'export const lado = 1\n')
   escrever(c, 'src/gancho.ts', 'export const leitura = 1\n')
   mentor(c, 'task', 'gate', 'TASK-SPIKE-003', 'testes')
+  revisarTask(c, 'TASK-SPIKE-003')
   const tocado = mentor(c, 'task', 'finalizar', 'TASK-SPIKE-003', '--produto-tocado', 'o gancho de leitura precisa existir no app para comparar lado a lado')
   dizQue(c, tocado, 'TASK-SPIKE-003 concluida', 'L1: --produto-tocado com motivo substantivo fecha')
   confere(c, String(concluida('TASK-SPIKE-003').produto_tocado_motivo).includes('src/gancho.ts'), 'L1: o motivo fica gravado com os arquivos')
@@ -163,9 +170,11 @@ export function rodar(): Cenario {
   narrar('TASK-SPIKE-004', true)
   escrever(c, 'lab/export.ts', 'export const exportar = 1\n')
   mentor(c, 'task', 'gate', 'TASK-SPIKE-004', 'testes')
+  revisarTask(c, 'TASK-SPIKE-004')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-SPIKE-004'), 'lab/export.test.ts nao existe', 'L3: teste de contrato inexistente e recusado')
   escrever(c, 'lab/export.test.ts', "it('exporta com o padrao do app', () => {})\n")
   mentor(c, 'task', 'gate', 'TASK-SPIKE-004', 'testes')
+  revisarTask(c, 'TASK-SPIKE-004')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-SPIKE-004'), 'nao esta em contexto.laboratorio.artefatos_importaveis',
     'L3: teste que resolve e nao esta registrado e recusado')
   const ctxArt = contexto()
@@ -173,6 +182,7 @@ export function rodar(): Cenario {
   gravarContexto(ctxArt)
   // O contexto e' insumo do gate (hash semantico): registrar o artefato pede o gate de novo.
   mentor(c, 'task', 'gate', 'TASK-SPIKE-004', 'testes')
+  revisarTask(c, 'TASK-SPIKE-004')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-SPIKE-004'), 'TASK-SPIKE-004 concluida', 'L3: registrado e resolvido, fecha')
   commit('feat(TASK-SPIKE-004): exporta roteiro')
 

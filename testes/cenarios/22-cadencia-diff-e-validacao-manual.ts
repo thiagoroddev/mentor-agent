@@ -1,7 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import {
-  abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor,
-} from '../apoio.ts'
+import { abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 import { listar } from '../../.mentor/scripts/arquivos.ts'
 import type { Tarefa } from '../../.mentor/scripts/tipos.ts'
@@ -68,6 +66,7 @@ export function rodar(): Cenario {
   mentor(c, 'task', 'gate', 'TASK-RF-001', 'testes')
 
   // Tentativa de finalizar sem aprovação humana deve ser recusada
+  revisarTask(c, 'TASK-RF-001')
   const fimSemValidar = mentor(c, 'task', 'finalizar', 'TASK-RF-001')
   dizQue(c, fimSemValidar, 'validacao manual pendente. A conclusao exige aprovacao humana',
     'finalizar recusa fechar tarefa quando validacao manual esta pendente')
@@ -78,6 +77,7 @@ export function rodar(): Cenario {
 
   // Modifica arquivo de código fora do plano.muda
   escrever(c, 'infra/worker.js', 'console.log("worker fantasma")\n')
+  revisarTask(c, 'TASK-RF-001')
   const fimComArquivoFantasma = mentor(c, 'task', 'finalizar', 'TASK-RF-001')
   dizQue(c, fimComArquivoFantasma, 'fora do plano.muda',
     'finalizar recusa se arquivos de producao foram modificados fora de plano.muda')
@@ -88,12 +88,14 @@ export function rodar(): Cenario {
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-001.json', JSON.stringify(t1Atualizada, null, 2))
 
   // O worker.js nasceu depois do gate: a evidencia de testes e' de outra arvore (0.8.0)
+  revisarTask(c, 'TASK-RF-001')
   const fimGateVelho = mentor(c, 'task', 'finalizar', 'TASK-RF-001')
   dizQue(c, fimGateVelho, 'rodou antes de 1 arquivo(s) mudar(em): infra/worker.js',
     'finalizar recusa quando arquivo declarado mudou depois do gate de testes')
 
   // Roda o gate de novo e finaliza com sucesso
   mentor(c, 'task', 'gate', 'TASK-RF-001', 'testes')
+  revisarTask(c, 'TASK-RF-001')
   const fimOk1 = mentor(c, 'task', 'finalizar', 'TASK-RF-001')
   dizQue(c, fimOk1, 'TASK-RF-001 concluida', 'tarefa finaliza com sucesso apos validacao e plano alinhado')
   confere(c, !fimOk1.saida.includes('Cadencia de auditoria legada atingida'),
@@ -139,15 +141,17 @@ export function rodar(): Cenario {
   mentor(c, 'task', 'gate', 'TASK-RN-001', 'testes')
 
   // Finaliza com atalho --validado-por-humano: a segunda tarefa com codigo bate a cadencia de 2
+  revisarTask(c, 'TASK-RN-001')
   const fimOk2 = mentor(c, 'task', 'finalizar', 'TASK-RN-001', '--validado-por-humano', 'Calculo de Haversine conferido com tabela geodesica')
   dizQue(c, fimOk2, 'TASK-RN-001 concluida', 'finaliza com atalho --validado-por-humano')
-  dizQue(c, fimOk2, 'Cadencia de auditoria legada atingida: 2 tarefa(s) com codigo', 'dispara alerta ao bater a cadencia em tarefas')
+  // A cadencia do lote legado saiu na 0.17.0 (TASK-CHORE-061 do piloto): o lembrete por contagem e' o da revisao geral.
+  confere(c, !fimOk2.saida.includes('Cadencia de auditoria'), 'nao dispara mais o alerta da cadencia do lote legado')
   commit('TASK-RN-001')
 
   // --- 4. Doctor reportando cadência por tarefas e o campo obsoleto
   const doc = mentor(c, 'doctor')
-  dizQue(c, doc, '2 tarefa(s) com codigo sem auditoria (cadencia 2)', 'doctor reporta a cadencia por tarefas')
-  dizQue(c, doc, 'cadencia_em_caracteres nao e mais usado', 'doctor avisa que o campo de caracteres nao dispara mais nada')
+  confere(c, !doc.saida.includes('sem auditoria (cadencia') && !doc.saida.includes('cadencia_em_caracteres'),
+    'o doctor nao calcula mais a cadencia do lote legado')
 
   // --- 5. Dossiê de Auditoria & Satisfação da Regra 4
   mentor(c, 'auditar', 'preparar', '--lote-legado')

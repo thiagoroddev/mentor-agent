@@ -12,21 +12,27 @@ import {
   ROTULOS_QUE_EXIGEM_MOTIVO, ROTULOS_QUE_NAO_FECHAM, TIPOS_TAREFA,
 } from './tipos.ts'
 import type {
-  Cerimonia, Escala, MetodoDeTeste, PerfilTarefa, Requisito, Rotulo, Tarefa, TipoTarefa, Urgencia, ValorTarefa,
+  Cerimonia, Contexto, RestricaoReavaliada, ContratoEntreFatias, Escala, MetodoDeTeste, PerfilTarefa, Requisito, Rotulo, Tarefa, TipoTarefa, Urgencia, ValorTarefa,
 } from './tipos.ts'
-import { estadoDaCadencia } from './cmd-auditar.ts'
+import { estadoDaRevisaoGeral, lembreteDaRevisaoGeral } from './revisao-geral.ts'
 import { arquivoIntactoDoPacote } from './cmd-pacote.ts'
 import { categoriasSensiveis, MOTIVO_MINIMO_DE_DISPENSA } from './sensivel.ts'
 import { foraDoLaboratorio, laboratorioDe, problemasDaSaidaDoSpike } from './laboratorio.ts'
 import { lerCasosDeValidacao } from './casos.ts'
-import { coletarRestricoesReconfirmadas, validarRestricoesNoFechamento } from './restricoes.ts'
-import { resolverPlano } from './cmd-plano.ts'
+import { lembreteDeRestricoes, validarRestricoesNoFechamento } from './restricoes.ts'
+import { problemasDeFormaDoPlano, resolverPlano } from './cmd-plano.ts'
 import { calcularFingerprintDosInsumos } from './fingerprint.ts'
 import { caminhosAuditaveisEntre, escopoExclusivoDoMentor, fonteLocal, lightApenasFormatacao, nomesAlteradosLocais, verificarCobertura } from './cobertura-incremental.ts'
 import { politicaDaTarefa } from './politica-rigor.ts'
 import { origemNaoResolve } from './cmd-fila.ts'
 import { extrairMemoriaOperacional, incorporarPlanoNaNarrativa } from './narrativa.ts'
 import { pastaDeLogs, recortarResumo } from './executor-gates.ts'
+import { estadoDaRevisao, faltasDaRevisao } from './cmd-revisar.ts'
+import { conferirVaga, identidadeDoWorktree, liberar, reservar, temPosseNesteWorktree } from './posse-de-execucao.ts'
+import type { OperacaoDePosse } from './posse-de-execucao.ts'
+import { arvoreDeIntegracao, conferirArvoreDeIntegracao, conferirMensagemDeCommit, encerrarProcessosDaPasta, integrarEEnviar, removerWorktreeIntegrado, temRemoto, trazerPrincipal } from './integracao.ts'
+import { resolverGerados } from './cmd-resolver.ts'
+import { bloqueiosParaAbrir, bloqueiosParaPausar, exigirPastaPrincipal, lerPanorama, textoDoPanorama, type LimitesDeAbertas } from './panorama.ts'
 
 /**
  * Recupera o log completo de uma evidência (de critério ou gate).
@@ -69,6 +75,35 @@ export function artefatosLocaisForaDaTarefa(candidatos: string[], naoRastreados:
     }
     return arquivo
   })
+}
+
+/**
+ * Linha do contrato entre fatias no `task iniciar` (TASK-CHORE-044). Lia `dados_compartilhados`, campo
+ * que o esqueleto do epico nem cria, e imprimia "undefined" (TASK-BG-052, 05/10/26).
+ * @param contrato - Contrato do plano do epico
+ * @returns Forma do contrato, com tipo e onde vive quando declarados
+ */
+/**
+ * Base do escopo Git da tarefa. Num ramo de tarefa que integrou o ramo principal depois do inicio,
+ * o diff desde `commit_base` traz as mudancas de outras tarefas que vieram no merge. A base passa a
+ * ser o merge-base com o ramo principal, desde que descenda do inicio. No proprio ramo principal (ou
+ * sem merge-base util) continua `commit_base`.
+ */
+export function baseDoEscopoDaTarefa(raiz: string, commitBase: string, ramoPrincipal: string): string {
+  const git = (...args: string[]) => spawnSync('git', args, { cwd: raiz, encoding: 'utf8' })
+  const ramoAtual = git('rev-parse', '--abbrev-ref', 'HEAD').stdout?.trim()
+  if (!ramoAtual || ramoAtual === ramoPrincipal || ramoAtual === 'HEAD') return commitBase
+  const r = git('merge-base', 'HEAD', ramoPrincipal)
+  const mergeBase = r.status === 0 ? r.stdout.trim() : ''
+  if (!mergeBase) return commitBase
+  return git('merge-base', '--is-ancestor', commitBase, mergeBase).status === 0 ? mergeBase : commitBase
+}
+
+export function descreverContrato(contrato: ContratoEntreFatias): string {
+  const forma = contrato.forma?.trim() || contrato.dados_compartilhados?.trim() || '(forma nao declarada)'
+  const tipo = contrato.tipo ? ` [${contrato.tipo}]` : ''
+  const ondeVive = contrato.onde_vive?.trim() ? ` · vive em ${contrato.onde_vive.trim()}` : ''
+  return `${forma}${tipo}${ondeVive}`
 }
 
 function exigir(flags: Flags, nome: string): string {
@@ -135,8 +170,87 @@ export { caminhoCorrespondeDeclaracao, extrairCaminhosDeclarados } from './arqui
 
 // ---------------------------------------------------------------- nova
 
+// ---------------------------------------------------------------- vaga de execucao
+
+/**
+ * A vaga de execucao e' a posse local (posse-de-execucao.ts, TASK-CHORE-049), nunca o estado
+ * `em-execucao` dos JSON, que e' historico versionado e chega velho por merge. Fora de git, a
+ * contagem pelos JSON continua como antes.
+ */
+/** Epico da tarefa: as fatias dele ocupam uma vaga so' no limite do repositorio. */
+const epicoDa = (id: string): string | null => carregarTarefas().find((t) => t.id === id)?.fatia_de ?? null
+
+function opcoesDaVaga(operacao: OperacaoDePosse, id: string | null = null) {
+  const ctx = carregarContexto()
+  const porWorktree = (ctx['versionamento'] as { worktree_por_tarefa?: boolean } | undefined)?.worktree_por_tarefa === true
+  return { limite: ctx.limites.em_execucao, porWorktree, operacao, epico: id ? epicoDa(id) : null }
+}
+
+/** Limites de tarefas abertas (TASK-CHORE-070); sem declaracao no contexto, valem os do operador. */
+function limitesDeAbertas(ctx: Contexto): LimitesDeAbertas {
+  const l = ctx.limites as Contexto['limites'] & { em_execucao_no_repositorio?: number; pausadas_no_repositorio?: number; pausadas_por_worktree?: number }
+  return {
+    emExecucaoNoRepositorio: l.em_execucao_no_repositorio ?? 3,
+    pausadasNoRepositorio: l.pausadas_no_repositorio ?? 3,
+    emExecucaoPorWorktree: l.em_execucao ?? 1,
+    pausadasPorWorktree: l.pausadas_por_worktree ?? 1,
+  }
+}
+
+/** Panorama das tarefas abertas no repositorio, lido dos ramos locais. */
+function panoramaDoRepositorio() {
+  const c = caminhos()
+  const ctx = carregarContexto()
+  const principal = (ctx['versionamento'] as { ramo_principal?: string | null } | undefined)?.ramo_principal ?? 'main'
+  return { ctx, panorama: lerPanorama(c.raiz, principal, relative(c.raiz, c.docs)) }
+}
+
+export function exigirVaga(id: string, operacao: OperacaoDePosse): void {
+  const opcoes = opcoesDaVaga(operacao, id)
+  const identidade = identidadeDoWorktree(caminhos().raiz)
+  if (!identidade) {
+    const emExecucao = carregarTarefas().filter((t) => t.estado === 'em-execucao')
+    if (emExecucao.length >= opcoes.limite) {
+      throw new Error(
+        `Ja ha ${emExecucao.length} tarefa(s) em execucao (limite ${opcoes.limite}): ${emExecucao.map((t) => t.id).join(', ')}. Feche ou pause antes de abrir outra.`,
+      )
+    }
+    return
+  }
+  if (opcoes.porWorktree && identidade.integracao) {
+    throw new Error(
+      `Esta e' a arvore de integracao (contexto.versionamento.worktree_por_tarefa): aqui as tarefas nascem e se integram, nao executam. ` +
+      `Crie um worktree para ${id} e rode o ${operacao} la: git worktree add <pasta do worktree> -b task/${id} <ramo principal>`,
+    )
+  }
+  conferirVaga(identidade, id, opcoes)
+  if (opcoes.porWorktree && operacao !== 'migrar') {
+    // Toda abertura mostra o que esta aberto no repositorio: nada fica esquecido (TASK-CHORE-070).
+    const { ctx, panorama } = panoramaDoRepositorio()
+    for (const linha of textoDoPanorama(panorama)) console.log(linha)
+    const bloqueios = bloqueiosParaAbrir(panorama, id, identidade.caminho, operacao, limitesDeAbertas(ctx), opcoes.epico)
+    if (bloqueios.length) throw new Error(`Nao da para ${operacao} ${id}:\n  - ${bloqueios.join('\n  - ')}`)
+  }
+}
+
+function ocuparVaga(id: string, operacao: OperacaoDePosse): void {
+  if (!identidadeDoWorktree(caminhos().raiz)) return
+  const { reaproveitada } = reservar(caminhos().raiz, id, opcoesDaVaga(operacao, id))
+  if (reaproveitada) console.log(`Posse de ${id} reaproveitada: a operacao anterior neste worktree parou antes de gravar a tarefa.`)
+}
+
+/** Chamada depois de gravar a tarefa fora de execucao. Reserva de outro worktree nao e' tocada. */
+export function liberarVaga(id: string): void {
+  const resultado = liberar(caminhos().raiz, id)
+  if (resultado === 'de-outro-worktree') {
+    console.warn(`! A posse de ${id} e' de outro worktree e continua la. Se ele nao existe mais: node mentor.mjs posse liberar ${id} --motivo "..."`)
+  }
+}
+
 export function nova(flags: Flags): void {
   const c = caminhos()
+  // Em worktree, o proximo ID pode colidir com o de outra sessao (TASK-CHORE-070).
+  if (opcoesDaVaga('iniciar').porWorktree) exigirPastaPrincipal(c.raiz, 'task nova')
   const tipo = umDe<TipoTarefa>(exigir(flags, 'tipo'), TIPOS_TAREFA, 'tipo')
   const [humano, ia] = exigir(flags, 'esforco').split('/')
   const reqs = (flags.requisitos ?? '').split(',').map((s) => s.trim()).filter(Boolean)
@@ -184,7 +298,8 @@ export function nova(flags: Flags): void {
     const ramoAtual = rRamo.status === 0 && rRamo.stdout ? rRamo.stdout.trim() : ''
     if (ramoAtual && ramoAtual !== 'main' && ramoAtual !== 'master' && !ramoAtual.startsWith('plan/')) {
       const emExecucao = carregarTarefas().some((x) => x.estado === 'em-execucao')
-      if (emExecucao && !flags['fatia-de']) {
+      // A copia em-execucao pode ser velha (chegou por merge); o aviso vale so' com a reserva viva neste worktree.
+      if (emExecucao && !flags['fatia-de'] && temPosseNesteWorktree(caminhos().raiz)) {
         console.warn(
           '! Aviso de planejamento: ha tarefa em execucao neste ramo. Planejamento independente deve ser criado a partir da main em ramo plan/<data>-<tema> (via worktree ou apos merge) para nao ficar preso neste ramo (processos/entrega.md).',
         )
@@ -332,7 +447,7 @@ export function iniciar(id: string, flags: Flags = {}): void {
     const pai = todasTarefas.find((x) => x.id === tarefa.fatia_de)
     if (pai && pai.plano_do_epico) {
       if (pai.plano_do_epico.contrato_entre_fatias) {
-        console.log(`[epico ${pai.id}] Contrato entre fatias definido: ${pai.plano_do_epico.contrato_entre_fatias.dados_compartilhados}`)
+        console.log(`[epico ${pai.id}] Contrato entre fatias definido: ${descreverContrato(pai.plano_do_epico.contrato_entre_fatias)}`)
       }
       const irmas = todasTarefas.filter((x) => x.fatia_de === tarefa.fatia_de && x.id !== tarefa.id)
       const nenhumaIrmaConcluida = !irmas.some((x) => x.estado === 'concluida')
@@ -379,13 +494,7 @@ export function iniciar(id: string, flags: Flags = {}): void {
   }
 
   // Trabalho parado pela metade e' o desperdicio mais invisivel, porque parece progresso (guia ES-50).
-  const limite = carregarContexto().limites.em_execucao
-  const emExecucao = todasTarefas.filter((t) => t.estado === 'em-execucao')
-  if (emExecucao.length >= limite) {
-    throw new Error(
-      `Ja ha ${emExecucao.length} tarefa(s) em execucao (limite ${limite}): ${emExecucao.map((t) => t.id).join(', ')}. Feche antes de abrir outra.`,
-    )
-  }
+  exigirVaga(id, 'iniciar')
   const statusGit = spawnSync('git', ['status', '--porcelain'], { cwd: caminhos().raiz, encoding: 'utf8' })
   if (statusGit.status === 0 && statusGit.stdout && statusGit.stdout.trim()) {
     console.warn('! Aviso: a arvore de trabalho possui alteracoes locais nao commitadas. Certifique-se de que correspondem a esta tarefa.')
@@ -406,14 +515,11 @@ export function iniciar(id: string, flags: Flags = {}): void {
   const ehGrande = tarefa.esforco.ia === 'G' || tarefa.esforco.ia === 'XG'
   const ehSpikeDeMedicao = ehSpike && /\b(melhor|ganh|otimiz|reduz|desempenho|latenci|taxa|bench|med)/i.test(tarefa.titulo)
 
-  const restricoesAnteriores = coletarRestricoesReconfirmadas(todasTarefas)
-  const restricoesIniciais = restricoesAnteriores.map((r) => ({
-    restricao: r.restricao,
-    onde_foi_escrita: r.onde_foi_escrita,
-    o_que_elimina_nesta_tarefa: r.o_que_elimina_nesta_tarefa ?? '',
-    reconfirmada: true,
-    porque: `${MARCADOR} confirmada novamente nesta tarefa? Se nao, explique e aponte ADR`,
-  }))
+  // O plano nasce sem restricoes copiadas: semear todas como reconfirmadas inflava a regra M3 e exigia
+  // ADR de tarefa que nao reavaliou nada (TASK-CHORE-064, absorvida pela TASK-CHORE-071). O lembrete
+  // mostra as vigentes; a tarefa inclui so' as que reavalia.
+  const restricoesIniciais: RestricaoReavaliada[] = []
+  for (const linha of lembreteDeRestricoes(todasTarefas, caminhos())) console.log(linha)
 
   // Plano preenchido antes do inicio e' o que o humano aprovou no portao 1: o modelo so' semeia plano vazio.
   const planoPreenchido = (tarefa.plano?.muda?.length ?? 0) > 0 || (tarefa.plano?.criterios_aceite?.length ?? 0) > 0
@@ -554,6 +660,9 @@ export function iniciar(id: string, flags: Flags = {}): void {
         : null,
     }
   }
+  // Reserva antes de gravar: se parar entre os dois, a reserva sem execucao aparece no diagnostico
+  // e rodar o iniciar de novo neste worktree a reaproveita.
+  ocuparVaga(id, 'iniciar')
   escreverJson(caminho, tarefa)
 
   const narrativa = narrativaDe(caminho)
@@ -636,6 +745,15 @@ export function pausar(id: string, flags: Flags = {}): void {
   if (!motivo) {
     throw new Error(`Falta --motivo. Informe por que a tarefa esta sendo pausada (ex: mentor task pausar ${id} --motivo "aguardando ajuste de UI e correcao de bug").`)
   }
+  const identidadePausa = identidadeDoWorktree(caminhos().raiz)
+  if (identidadePausa && opcoesDaVaga('iniciar').porWorktree) {
+    const { ctx, panorama } = panoramaDoRepositorio()
+    const bloqueios = bloqueiosParaPausar(panorama, id, identidadePausa.caminho, limitesDeAbertas(ctx), epicoDa(id))
+    if (bloqueios.length) {
+      for (const linha of textoDoPanorama(panorama)) console.log(linha)
+      throw new Error(`Nao da para pausar ${id}:\n  - ${bloqueios.join('\n  - ')}`)
+    }
+  }
 
   const c = caminhos()
   // Inspeciona se o Git possui arquivos modificados ou untracked
@@ -681,6 +799,7 @@ export function pausar(id: string, flags: Flags = {}): void {
   tarefa.bloqueada_por = bloqueadaPor
 
   escreverJson(caminho, tarefa)
+  liberarVaga(id)
   regenerarTudo()
   console.log(
     `Tarefa ${id} pausada com sucesso.${bloqueadaPor.length ? ` Bloqueada por: ${bloqueadaPor.join(', ')}.` : ''} Slot de execucao liberado.`,
@@ -711,13 +830,7 @@ export function retomar(id: string, flags: Flags = {}): void {
     throw new Error(`${id} esta em "${tarefa.estado}", nao em "pausada".`)
   }
 
-  const limite = carregarContexto().limites.em_execucao
-  const emExecucao = carregarTarefas().filter((t) => t.estado === 'em-execucao')
-  if (emExecucao.length >= limite) {
-    throw new Error(
-      `Ja ha ${emExecucao.length} tarefa(s) em execucao (limite ${limite}): ${emExecucao.map((t) => t.id).join(', ')}. Feche ou pause a tarefa ativa antes de retomar ${id}.`,
-    )
-  }
+  exigirVaga(id, 'retomar')
 
   // Se houver tarefas declaradas em bloqueada_por, verifica se já foram concluídas ou canceladas
   if (tarefa.bloqueada_por && tarefa.bloqueada_por.length > 0) {
@@ -760,6 +873,7 @@ export function retomar(id: string, flags: Flags = {}): void {
   }
 
   tarefa.estado = 'em-execucao'
+  ocuparVaga(id, 'retomar')
   escreverJson(caminho, tarefa)
   regenerarTudo()
   console.log(`Tarefa ${id} retomada em execucao.`)
@@ -982,6 +1096,7 @@ function concluir(tarefa: Tarefa, caminho: string, narrativa: string): void {
   escreverJson(`${c.concluidas}/${base}.json`, tarefa)
   renameSync(narrativa, `${c.concluidas}/${base}--estudo-humano.md`)
   rmSync(caminho)
+  liberarVaga(tarefa.id)
 
   // O vinculo requisito <-> tarefa e gravado aqui, nunca pela IA.
   if (tarefa.requisitos.length) {
@@ -1009,7 +1124,70 @@ export function fatiasDiretas(tarefa: Tarefa, todas: Tarefa[]): Tarefa[] | null 
   return fatias.length ? fatias : null
 }
 
-function finalizarCoordenadora(id: string, caminho: string, tarefa: Tarefa, fatias: Tarefa[]): void {
+interface Integracao {
+  readonly arvore: string
+  readonly ramo: string
+  readonly ramoPrincipal: string
+  readonly push: boolean
+}
+
+/**
+ * Num worktree de tarefa (`versionamento.worktree_por_tarefa`), fechar integra (TASK-CHORE-069): o
+ * finalizar leva a tarefa a main, envia e limpa. Fora disso (projeto sem worktree por tarefa ou na
+ * propria pasta principal) devolve null e o fechamento segue como antes.
+ */
+function integracaoDaTarefa(raiz: string, ctx: Contexto): Integracao | null {
+  const v = (ctx['versionamento'] ?? {}) as { worktree_por_tarefa?: boolean; ramo_principal?: string; fechar_inclui_push?: boolean }
+  if (v.worktree_por_tarefa !== true) return null
+  const identidade = identidadeDoWorktree(raiz)
+  if (!identidade || identidade.integracao) return null
+  const ramoPrincipal = v.ramo_principal ?? 'main'
+  const arvore = arvoreDeIntegracao(raiz, ramoPrincipal)
+  if (!arvore) throw new Error(`Nenhuma pasta do repositório está em ${ramoPrincipal}: sem a pasta principal, a tarefa não tem onde ser integrada.`)
+  const ramo = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: raiz, encoding: 'utf8' }).stdout.trim()
+  return { arvore, ramo, ramoPrincipal, push: v.fechar_inclui_push === true }
+}
+
+const gitNaPasta = (cwd: string, ...args: string[]) => spawnSync('git', args, { cwd, encoding: 'utf8' })
+
+/** Commita tudo o que estiver pendente no worktree da tarefa (o worktree e' so' dela). */
+function commitarPendente(raiz: string, mensagem: string): boolean {
+  if (!gitNaPasta(raiz, 'status', '--porcelain').stdout.trim()) return false
+  gitNaPasta(raiz, 'add', '-A')
+  const r = gitNaPasta(raiz, 'commit', '-q', '-m', mensagem)
+  if (r.status !== 0) throw new Error(`commit falhou: ${(r.stderr || r.stdout).trim()}`)
+  return true
+}
+
+/** Passos 4 e 5 do fechamento: levar a main, enviar, encerrar processos e apagar worktree e ramo. */
+function integrarELimpar(id: string, raiz: string, integ: Integracao): void {
+  const { hash, enviado } = integrarEEnviar(raiz, integ.arvore, integ.ramo, integ.ramoPrincipal, { push: integ.push, resolverGerados: () => { resolverGerados(raiz) } })
+  if (!enviado) {
+    console.log(`${id} concluida e integrada em ${integ.ramoPrincipal} (${hash}), sem envio: ${integ.push ? 'o repositório não tem remoto' : 'versionamento.fechar_inclui_push não está ligado'}. Worktree e ramo ficam até o envio.`)
+    return
+  }
+  const encerrados = encerrarProcessosDaPasta(raiz)
+  removerWorktreeIntegrado(integ.arvore, raiz, integ.ramo, integ.ramoPrincipal, true)
+  console.log(
+    `${id} concluida, integrada em ${integ.ramoPrincipal} e enviada (${hash}); worktree e ramo ${integ.ramo} apagados` +
+      (encerrados.length ? `; processo(s) encerrado(s) na pasta: ${encerrados.join(', ')}.` : '.'),
+  )
+}
+
+function falharIntegracao(id: string, e: unknown): void {
+  const motivo = e instanceof Error ? e.message : String(e)
+  registrarRecusa('task finalizar', id, [motivo])
+  console.error(`Nao da para fechar ${id}: ${motivo}`)
+  process.exitCode = 1
+}
+
+function finalizarCoordenadora(
+  id: string,
+  caminho: string,
+  tarefa: Tarefa,
+  fatias: Tarefa[],
+  integracaoNaPrincipal: { mensagem: string; push: boolean; ramoPrincipal: string } | null = null,
+): void {
   const impedimentos: string[] = []
   if (tarefa.estado === 'concluida' || tarefa.estado === 'cancelada') impedimentos.push(`estado e "${tarefa.estado}"`)
 
@@ -1049,18 +1227,74 @@ function finalizarCoordenadora(id: string, caminho: string, tarefa: Tarefa, fati
   regenerarTudo()
   const resumo = fatias.map((f) => `${f.id} (${f.estado === 'cancelada' ? (f.absorvida_por ? 'absorvida' : 'cancelada') : 'concluida'})`).join(', ')
   console.log(`${id} concluida como coordenadora de ${fatias.length} fatia(s): ${resumo}.`)
+  if (integracaoNaPrincipal) {
+    // A coordenadora nao tem ramo: fecha na pasta principal, so' com os registros do mentor (TASK-CHORE-069).
+    const c = caminhos()
+    gitNaPasta(c.raiz, 'add', '-A', '--', relative(c.raiz, c.docs))
+    const commit = gitNaPasta(c.raiz, 'commit', '-q', '-m', integracaoNaPrincipal.mensagem)
+    if (commit.status !== 0) { falharIntegracao(id, new Error(`commit falhou: ${(commit.stderr || commit.stdout).trim()}`)); return }
+    if (integracaoNaPrincipal.push && temRemoto(c.raiz)) {
+      const envio = gitNaPasta(c.raiz, 'push', '-q', 'origin', integracaoNaPrincipal.ramoPrincipal)
+      if (envio.status !== 0) { falharIntegracao(id, new Error(`push recusado: ${envio.stderr.trim()}. Integre a origin e envie.`)); return }
+      console.log(`${id} commitada e enviada em ${integracaoNaPrincipal.ramoPrincipal}.`)
+    }
+  }
 }
 
 export function finalizar(id: string, flags: Flags = {}): void {
   const c = caminhos()
   const { caminho, tarefa } = localizar(id)
   const fatias = fatiasDiretas(tarefa, carregarTarefas())
-  if (fatias) { finalizarCoordenadora(id, caminho, tarefa, fatias); return }
   const ctx = carregarContexto()
+  if (fatias) {
+    const v = (ctx['versionamento'] ?? {}) as { worktree_por_tarefa?: boolean; ramo_principal?: string; fechar_inclui_push?: boolean }
+    const naPrincipal = v.worktree_por_tarefa === true && identidadeDoWorktree(c.raiz)?.integracao === true
+    if (naPrincipal) {
+      try {
+        conferirArvoreDeIntegracao(c.raiz, v.ramo_principal ?? 'main')
+        const mensagem = conferirMensagemDeCommit(id, flags['commit'])
+        finalizarCoordenadora(id, caminho, tarefa, fatias, { mensagem, push: v.fechar_inclui_push === true, ramoPrincipal: v.ramo_principal ?? 'main' })
+      } catch (e) {
+        falharIntegracao(id, e)
+      }
+      return
+    }
+    finalizarCoordenadora(id, caminho, tarefa, fatias)
+    return
+  }
+
+  let integ: Integracao | null = null
+  try {
+    integ = integracaoDaTarefa(c.raiz, ctx)
+    if (integ) {
+      // Concluida e ainda fora da main: retoma a integracao de onde parou.
+      if (tarefa.estado === 'concluida') {
+        if (gitNaPasta(c.raiz, 'status', '--porcelain').stdout.trim()) commitarPendente(c.raiz, conferirMensagemDeCommit(id, flags['commit']))
+        integrarELimpar(id, c.raiz, integ)
+        return
+      }
+      conferirMensagemDeCommit(id, flags['commit'])
+      conferirArvoreDeIntegracao(integ.arvore, integ.ramoPrincipal)
+      // A main tem commits que o ramo nao tem? O pendente vira commit antes, para o merge nao recusar.
+      if (temRemoto(c.raiz)) gitNaPasta(c.raiz, 'fetch', '-q', 'origin')
+      if (principalAFrente()) {
+        commitarPendente(c.raiz, `wip(${id}): estado antes de trazer ${integ.ramoPrincipal}`)
+        trazerPrincipal(c.raiz, integ.ramoPrincipal, () => { resolverGerados(c.raiz) })
+      }
+    }
+  } catch (e) {
+    falharIntegracao(id, e)
+    return
+  }
   const impedimentos: string[] = []
   let melhoriaDoMentor = false
   if (tarefa.commit_base) {
-    try { melhoriaDoMentor = escopoExclusivoDoMentor(nomesAlteradosLocais(c.raiz, tarefa.commit_base)) } catch { /* sem dispensa se o Git falhar */ }
+    // Artefato local declarado fica fora do commit; tambem nao tira a mudanca do escopo do Mentor.
+    // Se o caminho for invalido, o artefatosLocaisForaDaTarefa barra adiante.
+    const locais = new Set((flags['artefatos-locais'] ?? '').split(';').map((f) => f.trim().replace(/\\/g, '/')).filter(Boolean))
+    try {
+      melhoriaDoMentor = escopoExclusivoDoMentor(nomesAlteradosLocais(c.raiz, tarefa.commit_base).filter((f) => !locais.has(f)))
+    } catch { /* sem dispensa se o Git falhar */ }
   }
   if (melhoriaDoMentor) {
     tarefa.revisao_incremental_requerida = false
@@ -1070,6 +1304,14 @@ export function finalizar(id: string, flags: Flags = {}): void {
     }
   }
   const politica = politicaDaTarefa(ctx, tarefa, tarefa.commit_base ? nomesAlteradosLocais(c.raiz, tarefa.commit_base) : [])
+
+  // Revisao de task (TASK-CHORE-051): Standard e Strict que tocam codigo do produto. Ausente ou
+  // vencida avisa, e barra so' no perfil estrito; bloqueante a corrigir com o codigo igual barra sempre.
+  if (!melhoriaDoMentor && tarefa.cerimonia !== 'Light' && tarefa.commit_base) {
+    const { impedimentos: daRevisao, avisos } = faltasDaRevisao(id, estadoDaRevisao(c.raiz, tarefa), politica.perfil)
+    impedimentos.push(...daRevisao)
+    for (const a of avisos) console.warn(`! Aviso: ${a}`)
+  }
 
   if (tarefa.estado !== 'em-execucao') impedimentos.push(`estado e "${tarefa.estado}", nao "em-execucao"`)
 
@@ -1228,53 +1470,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
 
   // M1 & M8: Estado da arte e custo de oportunidade em G/XG
   const ehGrande = tarefa.esforco.ia === 'G' || tarefa.esforco.ia === 'XG'
-  if (ehGrande) {
-    const eda = tarefa.plano.estado_da_arte
-    if (
-      !eda ||
-      !Array.isArray(eda.implementacoes_consolidadas) ||
-      eda.implementacoes_consolidadas.length === 0 ||
-      !eda.motivo_descarte || !eda.motivo_descarte.trim() ||
-      !eda.o_que_resta_construir || !eda.o_que_resta_construir.trim()
-    ) {
-      impedimentos.push(
-        'tarefa com esforco IA G/XG exige secao "estado_da_arte" preenchida (implementacoes_consolidadas, motivo_descarte e o_que_resta_construir)',
-      )
-    }
-    const co = tarefa.plano.custo_de_oportunidade
-    if (
-      !co ||
-      !co.o_que_existe_pronto || !co.o_que_existe_pronto.trim() ||
-      !co.custo_estimado || !co.custo_estimado.trim() ||
-      !co.dependencias_ou_infra || !co.dependencias_ou_infra.trim() ||
-      !co.tempo_substituido || !co.tempo_substituido.trim()
-    ) {
-      impedimentos.push('tarefa com esforco IA G/XG exige secao "custo_de_oportunidade" preenchida')
-    }
-  } else {
-    if (tarefa.plano.estado_da_arte) {
-      const eda = tarefa.plano.estado_da_arte
-      if (
-        !Array.isArray(eda.implementacoes_consolidadas) ||
-        eda.implementacoes_consolidadas.length === 0 ||
-        !eda.motivo_descarte?.trim() ||
-        !eda.o_que_resta_construir?.trim()
-      ) {
-        impedimentos.push('secao "estado_da_arte" incompleta no plano')
-      }
-    }
-    if (tarefa.plano.custo_de_oportunidade) {
-      const co = tarefa.plano.custo_de_oportunidade
-      if (
-        !co.o_que_existe_pronto?.trim() ||
-        !co.custo_estimado?.trim() ||
-        !co.dependencias_ou_infra?.trim() ||
-        !co.tempo_substituido?.trim()
-      ) {
-        impedimentos.push('secao "custo_de_oportunidade" incompleta no plano')
-      }
-    }
-  }
+  impedimentos.push(...problemasDeFormaDoPlano(tarefa.plano, ehGrande))
 
   // Contratos versão >= 2: validação estruturada dos novos campos
   if (tarefa.plano?.versao && tarefa.plano.versao >= 2) {
@@ -1325,11 +1521,6 @@ export function finalizar(id: string, flags: Flags = {}): void {
       const temExec = Array.isArray(hab.execucao) && hab.execucao.length > 0
       if (!temPlan && !temExec) {
         impedimentos.push('secao "habilidades" exige itens em planejamento ou execucao')
-      }
-      const todasHabs = [...(hab.planejamento ?? []), ...(hab.execucao ?? [])]
-      const habInvalida = todasHabs.some((h) => !h.nome || !h.nome.trim() || !h.motivo || !h.motivo.trim())
-      if (habInvalida) {
-        impedimentos.push('cada item em "habilidades" exige nome e motivo preenchidos')
       }
     }
 
@@ -1434,7 +1625,9 @@ export function finalizar(id: string, flags: Flags = {}): void {
         }
       }
     } else {
-      const rDiff = spawnSync('git', ['diff', '--name-only', tarefa.commit_base, '--relative'], {
+      const ramoPrincipal = (ctx['versionamento'] as { ramo_principal?: string } | undefined)?.ramo_principal ?? 'main'
+      const base = baseDoEscopoDaTarefa(caminhos().raiz, tarefa.commit_base, ramoPrincipal)
+      const rDiff = spawnSync('git', ['diff', '--name-only', base, '--relative'], {
         cwd: caminhos().raiz,
         encoding: 'utf8',
       })
@@ -1607,14 +1800,22 @@ export function finalizar(id: string, flags: Flags = {}): void {
 
   const ctxAtualizado = regenerarTudoEDevolverContexto()
   console.log(`${id} concluida.`)
-
-  // A cadencia da auditoria e' conferida aqui porque e' aqui que o numero muda.
-  if (!ctxAtualizado.auditoria.revisao_incremental_ativa) {
-    const cadencia = estadoDaCadencia(ctxAtualizado)
-    if (cadencia.estado !== 'em-dia') {
-      console.log(`\n>>> Cadencia de auditoria legada atingida: ${cadencia.contam.length} tarefa(s) com codigo sem auditoria (cadencia ${cadencia.cadencia}). Use apenas se necessário: node mentor.mjs auditar preparar --lote-legado`)
+  // O lembrete e' calculado antes de integrar: depois, o worktree ja foi apagado e a leitura do projeto
+  // a partir dele falhava, deixando o comando com codigo 1 (TASK-CHORE-071).
+  const revisaoGeral = estadoDaRevisaoGeral(ctxAtualizado)
+  const lembrete = revisaoGeral.estado !== 'em-dia' ? `\n>>> Revisao geral: ${lembreteDaRevisaoGeral(revisaoGeral)}` : null
+  if (integ) {
+    try {
+      commitarPendente(c.raiz, flags['commit'] as string)
+      integrarELimpar(id, c.raiz, integ)
+    } catch (e) {
+      falharIntegracao(id, e)
+      console.error(`A tarefa ficou concluída no ramo ${integ.ramo}. Rode de novo para retomar: node mentor.mjs task finalizar ${id}`)
     }
   }
+
+  // O lembrete da revisao geral e' mostrado aqui porque e' no fechamento que a contagem muda.
+  if (lembrete) console.log(lembrete)
 }
 
 function regenerarTudoEDevolverContexto() {

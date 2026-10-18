@@ -1,4 +1,4 @@
-import { abrirCenario, confere, dizQue, escrever, ler, lerJson, mentor } from '../apoio.ts'
+import { abrirCenario, confere, dizQue, escrever, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /** O caminho feliz inteiro, de `init` a tarefa concluida com o requisito vinculado. */
@@ -53,6 +53,7 @@ export function rodar(): Cenario {
   const gate = mentor(c, 'task', 'gate', 'TASK-RF-001', 'testes')
   dizQue(c, gate, 'APROVADO: testes (saida 0', 'o rotulo sai do codigo de saida do processo')
 
+  revisarTask(c, 'TASK-RF-001')
   dizQue(c, mentor(c, 'task', 'finalizar', 'TASK-RF-001'), 'concluida', 'fecha com plano e gate verdes')
 
   const req = lerJson<Array<Record<string, any>>>(c, 'docs-mentor/requisitos/requisitos.json')[0]

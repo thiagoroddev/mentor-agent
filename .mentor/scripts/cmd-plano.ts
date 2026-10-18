@@ -15,6 +15,87 @@ import type {
   Tarefa,
 } from './tipos.ts'
 
+const CAMPOS_DE_SECAO = {
+  estado_da_arte: ['implementacoes_consolidadas', 'motivo_descarte', 'o_que_resta_construir'],
+  custo_de_oportunidade: ['o_que_existe_pronto', 'custo_estimado', 'dependencias_ou_infra', 'tempo_substituido'],
+} as const
+
+/** `implementacoes_consolidadas` e lista nao vazia; os demais campos, texto nao vazio. */
+const campoPreenchido = (campo: string, valor: unknown): boolean =>
+  campo === 'implementacoes_consolidadas' ? Array.isArray(valor) && valor.length > 0 : typeof valor === 'string' && valor.trim().length > 0
+
+/**
+ * Forma de `estado_da_arte` e `custo_de_oportunidade` (TASK-CHORE-044). Uma regra so para o `finalizar`
+ * e o `verificar`: antes ela vivia so no fechamento, e o texto corrido no lugar do objeto passava pelo
+ * Portao 1 e so era barrado no fim, sem dizer que campos faltavam (TASK-BG-052, 05/10/26).
+ * @param plano - Plano da tarefa
+ * @param ehGrande - Esforco IA G/XG: a ausencia da secao tambem e problema
+ * @returns Um problema por secao fora do formato
+ */
+export function problemasDeFormaDoPlano(plano: Partial<Plano>, ehGrande: boolean): string[] {
+  const problemas: string[] = []
+  for (const [secao, campos] of Object.entries(CAMPOS_DE_SECAO)) {
+    const valor = (plano as Record<string, unknown>)[secao]
+    const lista = campos.join(', ')
+    if (valor === null || valor === undefined) {
+      if (ehGrande) problemas.push(`tarefa com esforco IA G/XG exige secao "${secao}" preenchida (${lista})`)
+      continue
+    }
+    if (typeof valor !== 'object' || Array.isArray(valor)) {
+      problemas.push(`secao "${secao}" precisa ser um objeto com ${lista}, nao ${Array.isArray(valor) ? 'uma lista' : 'texto corrido'}`)
+      continue
+    }
+    const faltando = campos.filter((campo) => !campoPreenchido(campo, (valor as Record<string, unknown>)[campo]))
+    if (faltando.length > 0) problemas.push(`secao "${secao}" incompleta no plano: falta ${faltando.join(', ')}`)
+  }
+  problemas.push(...problemasDaFormaDasHabilidades(plano))
+  return problemas
+}
+
+/** Forma dos itens declarados em habilidades, incluindo diagnóstico seguro de dados JSON legados. */
+function problemasDaFormaDasHabilidades(plano: Partial<Plano>): string[] {
+  const valor = (plano as Record<string, unknown>).habilidades
+  if (valor === null || valor === undefined) return []
+  if (typeof valor !== 'object' || Array.isArray(valor)) {
+    return ['secao "habilidades" precisa ser um objeto com listas planejamento e/ou execucao']
+  }
+
+  const habilidades = valor as Record<string, unknown>
+  const problemas: string[] = []
+  for (const fase of ['planejamento', 'execucao'] as const) {
+    const itens = habilidades[fase]
+    if (itens === null || itens === undefined) continue
+    if (!Array.isArray(itens)) {
+      problemas.push('habilidades.' + fase + ' precisa ser uma lista de objetos')
+      continue
+    }
+
+    for (const [indice, item] of itens.entries()) {
+      const prefixo = 'habilidades.' + fase + '[' + indice + ']'
+      if (typeof item === 'string') {
+        problemas.push(prefixo + ': use { "nome": "...", "motivo": "...", "origem": "..." }, não string')
+        continue
+      }
+      if (item === null || typeof item !== 'object' || Array.isArray(item)) {
+        problemas.push(prefixo + ': use um objeto { "nome": "...", "motivo": "...", "origem": "..." }')
+        continue
+      }
+
+      const habilidade = item as Record<string, unknown>
+      if (typeof habilidade.nome !== 'string' || !habilidade.nome.trim()) {
+        problemas.push(prefixo + '.nome precisa ser uma string não vazia')
+      }
+      if (typeof habilidade.motivo !== 'string' || !habilidade.motivo.trim()) {
+        problemas.push(prefixo + '.motivo precisa ser uma string não vazia')
+      }
+      if (habilidade.origem !== null && habilidade.origem !== undefined && typeof habilidade.origem !== 'string') {
+        problemas.push(prefixo + '.origem precisa ser uma string quando preenchida')
+      }
+    }
+  }
+  return problemas
+}
+
 export interface RegistroPlano {
   id: string
   titulo: string
@@ -120,6 +201,7 @@ function verificarSecaoNoTexto(conteudo: string, secao: string): boolean {
 export function validarReferenciasDoContrato(plano: Partial<Plano> | null | undefined, c: Caminhos): string[] {
   if (!plano) return []
   const diagnosticos: string[] = []
+  diagnosticos.push(...problemasDaFormaDasHabilidades(plano))
 
   // Validação de ADRs citadas em decisoes_aplicaveis
   if (plano.decisoes_aplicaveis) {
@@ -150,16 +232,21 @@ export function validarReferenciasDoContrato(plano: Partial<Plano> | null | unde
   }
 
   // Validação de habilidades citadas em habilidades
-  if (plano.habilidades) {
-    const lista = [
-      ...(plano.habilidades.planejamento ?? []),
-      ...(plano.habilidades.execucao ?? []),
-    ]
-    for (const hab of lista) {
-      if (!hab.nome) continue
+  const valorHabilidades = (plano as Record<string, unknown>).habilidades
+  if (valorHabilidades !== null && typeof valorHabilidades === 'object' && !Array.isArray(valorHabilidades)) {
+    const habilidades = valorHabilidades as Record<string, unknown>
+    const lista = ['planejamento', 'execucao'].flatMap((fase) => {
+      const itens = habilidades[fase]
+      return Array.isArray(itens) ? itens : []
+    })
+    for (const item of lista) {
+      if (item === null || typeof item !== 'object' || Array.isArray(item)) continue
+      const hab = item as Record<string, unknown>
+      if (typeof hab.nome !== 'string') continue
       const nome = hab.nome.trim()
       if (!nome) continue
-      if (!hab.origem || !hab.origem.trim()) {
+      if (hab.origem !== null && hab.origem !== undefined && typeof hab.origem !== 'string') continue
+      if (typeof hab.origem !== 'string' || !hab.origem.trim()) {
         const habBuiltin = join(c.raiz, '.mentor', 'skills', nome, 'SKILL.md')
         const habDoc = join(c.docs, 'skills', nome, 'SKILL.md')
         const existeLocal = existe(habBuiltin) || existe(habDoc)

@@ -1,4 +1,4 @@
-import { abrirCenario, confere, dizQue, escrever, ler, lerJson, mentor } from '../apoio.ts'
+import { abrirCenario, confere, dizQue, escrever, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /** Relatorio de campo: a medicao que volta ao pacote sem virar tarefa em lugar nenhum. */
@@ -48,13 +48,14 @@ export function rodar(): Cenario {
   ctx['qualidade'].metodo_motivo = 'projeto de teste'
   escrever(c, 'docs-mentor/contexto.json', JSON.stringify(ctx, null, 2))
   mentor(c, 'task', 'gate', 'TASK-CHORE-001', 'testes')
+  revisarTask(c, 'TASK-CHORE-001')
   mentor(c, 'task', 'finalizar', 'TASK-CHORE-001')
 
   const saida = mentor(c, 'relatorio-de-campo')
   dizQue(c, saida, 'nao cria tarefa em lugar nenhum', 'o comando declara que nao cria tarefa')
 
   const r = ler(c, 'docs-mentor/relatorio-de-campo.md')
-  confere(c, r.includes('mentor-agent 0.16.0'), 'o relatorio atribui tudo a uma versao do pacote')
+  confere(c, r.includes('mentor-agent 0.17.0'), 'o relatorio atribui tudo a uma versao do pacote')
   // A versao saia de `join(raizPacote(), 'package.json')`, que instalado num projeto resolve para o
   // package.json DO PROJETO: o relatorio publicava a versao do app. Ancorar achado numa versao e a
   // unica coisa que este relatorio existe para fazer.

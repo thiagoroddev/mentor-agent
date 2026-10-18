@@ -1,7 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import {
-  abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor,
-} from '../apoio.ts'
+import { abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /**
@@ -28,6 +26,8 @@ export function rodar(): Cenario {
   ctx['qualidade'].metodo_de_teste = 'teste-depois'
   ctx['qualidade'].metodo_motivo = 'cenario de teste do proprio pacote'
   ctx['auditoria'].cadencia_em_tarefas = 2
+  // Desde a 0.17.0 o lembrete por contagem e' o da revisao geral (TASK-CHORE-061 do piloto).
+  ctx['revisao_geral'].aviso_em_tarefas = 2
   escrever(c, 'docs-mentor/contexto.json', JSON.stringify(ctx, null, 2))
   commit('mentor init')
 
@@ -46,6 +46,7 @@ export function rodar(): Cenario {
       '# t\n\n## Decisoes tomadas\na\n\n## O que nao foi feito, e por que\nb\n\n' +
       '## Testes de descoberta\nNenhuma.\n\n## Aprendizados\nNada.\n\n## Desfecho\nGates verdes; nada fora do previsto.\n')
     mentor(c, 'task', 'gate', id, 'testes')
+    revisarTask(c, id)
     return mentor(c, 'task', 'finalizar', id)
   }
 
@@ -60,7 +61,7 @@ export function rodar(): Cenario {
   mentor(c, 'task', 'nova', '--tipo', 'RF', '--titulo', 'Subtrair parcelas', '--esforco', 'P/P', '--origem', 'titulo-autossuficiente', '--sem-requisito', '--motivo', 'teste de auditoria')
   mentor(c, 'task', 'puxar', 'TASK-RF-002')
   const fim = fechar('TASK-RF-002', 'b.ts', 'export const sub = (a: number, b: number) => a - b\n')
-  dizQue(c, fim, 'sem auditoria', 'ao bater a cadencia, o finalizar avisa sozinho')
+  dizQue(c, fim, 'Revisao geral: 2 tarefa(s) concluida(s)', 'ao bater a cadencia, o finalizar avisa sozinho')
   commit('TASK-RF-002')
   // Depois do commit de proposito: arquivo nunca commitado que nenhuma tarefa do lote declarou e'
   // trabalho de outra tarefa. Desde a 0.8.0 ele aparece como fato, sem conteudo (o arquivo nunca

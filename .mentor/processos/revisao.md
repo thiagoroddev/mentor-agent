@@ -10,6 +10,8 @@ Revisão julga **a mudança e seus critérios**, nunca quem escreveu. Um parecer
 
 Somente tarefa criada após a ativação e cuja política contextual classifique a mudança como exigindo REV, antes do portão 2. Protótipo pessoal dispensa REV rotineira; segurança, autorização, migração e persistência com dado pessoal atual continuam sensíveis. O rótulo Light não altera a avaliação de risco. Tarefas anteriores continuam no legado, sem transição ou revisão retroativa.
 
+Fora da REV, toda tarefa Standard ou Strict passa pela **revisão de task** antes do Portão 2: `node mentor.mjs task revisar <ID>` monta a revisão leve do código que a tarefa criou e alterou (lint só nas linhas novas, habilidades e padrões de stack do que foi tocado, RNF do projeto e o que falta criar), e a skill `revisao` diz como responder no modo leve. Os achados se gravam na tarefa com `task revisar <ID> --registrar <json>`, presos ao código revisado.
+
 Melhoria exclusiva do próprio Mentor, limitada a `.mentor/` e seus registros não normativos em `docs-mentor/`, não entra nessa exigência. O fluxo REV serve para avaliar mudanças do produto; aplicar o mesmo rito ao mecanismo de auditoria cria recursão de processo. Mudança mista com código ou requisito normativo do produto segue a regra normal.
 
 ## Dimensões
@@ -17,6 +19,14 @@ Melhoria exclusiva do próprio Mentor, limitada a `.mentor/` e seus registros n�
 Corretude (faz o que o critério de aceite diz) · legibilidade (quem mantém daqui a seis meses
 entende) · testes (existem, e no nível certo) · segurança e dado pessoal · desempenho com impacto de
 usuário · aderência às convenções do projeto, não às preferências do modelo.
+
+### Classificação de dados pelo próprio projeto
+
+O que é dado pessoal e o que é dado operacional vem de `contexto.json → seguranca.inventario_de_dado_pessoal`,
+não da intuição do revisor. Campo que o projeto declarou operacional (endereço ou coordenada num
+roteirizador, por exemplo) não vira achado de privacidade só por parecer sensível. Proteja o que
+identifica uma pessoa e a associação desse dado com os operacionais. Em caso de dúvida, confira os
+dados efetivamente presentes e o inventário, sem inferir quem está por trás do dado.
 
 ## Áreas e guia
 
@@ -36,6 +46,20 @@ este processo.
 | integridade das salvaguardas | `.mentor/`, hook, gate, executor, auditoria, revisão | A mudança mantém a regra e a evidência verificável ou abre um caminho de bypass? | `.mentor/guia/04-processo.md` · `.mentor/guia/10-qualidade.md` |
 | segurança e privacidade | autenticação, token, segredo, permissão, log, dado pessoal | Há segredo ou dado pessoal exposto, ou permissão além do necessário? | `.mentor/guia/09-seguranca.md` |
 | corretude do escopo | nenhuma das áreas acima | O diff atende aos critérios sem introduzir saída observável contraditória? | `.mentor/guia/07-codigo.md` |
+
+A revisão de task (`task revisar`) carrega também a habilidade de cada área tocada, além das que o plano declarou:
+
+| Habilidade | Carregada quando a mudança toca |
+|---|---|
+| `ui-design` | componente, tela, página ou estilo (`.tsx`, `.jsx`, `.css`, `.html`) |
+| `test-design` | teste (`*.test.*`, `*.spec.*`) |
+| `data-modeling` | armazenamento, IndexedDB, esquema ou migração |
+| `github-ci` | esteira (`.github/workflows/`) |
+| `contratos-de-api` | API, handler ou rota de servidor |
+| `seguranca-privacidade` | identidade, acesso, permissões, segredos, dados pessoais, retenção, armazenamento ou logs |
+| `observabilidade-logs` | logs, telemetria, traces, métricas, monitoramento, diagnósticos, instrumentação, SLI ou SLO |
+
+Habilidades do próprio projeto (`docs-mentor/skills/`) entram pelos caminhos declarados em `contexto.revisao_de_task.habilidades` (`{ "<habilidade>": { "arquivos": [...] } }`); o pacote não conhece caminhos de projeto.
 
 <!-- mentor:areas-de-revisao:fim -->
 
@@ -89,9 +113,5 @@ que testaria para provar que está errado.
 
 ## Revisão geral do projeto
 
-Não é modo de tarefa. **Só nasce quando o humano pede** revisão completa, e vive em
-`docs-mentor/arquitetura/revisoes-gerais/REV-NNN.md`. A IA pode sugerir uma; não cria por iniciativa
-própria.
-
-Cada achado recebe ID (`REV-NNN-Axx`) e, se virar trabalho, é citado na origem da tarefa. Achado sem
-ID não é rastreável e some no arquivo.
+Avalia o projeto que existe hoje na `main`, não uma mudança. Procedimento, lembrete e relatório
+`RG-NNN` em `processos/revisao-geral.md`.

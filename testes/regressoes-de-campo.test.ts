@@ -186,7 +186,16 @@ const mentorComStatus = (raiz: string, ...comando: string[]) => {
   };
 };
 
-const mentorComInput = (raiz: string, input: string, ...comando: string[]) => {
+/** Revisao de task sem achados (TASK-CHORE-051): no perfil estrito o finalizar a exige. */
+const registrarRevisaoDeTask = (raiz: string, id: string) => {
+  const arquivo = join(mkdtempSync(join(tmpdir(), "mentor-revisao-")), "revisao.json");
+  writeFileSync(arquivo, JSON.stringify({ achados: [] }));
+  const r = mentorComStatus(raiz, "task", "revisar", id, "--registrar", arquivo);
+  rmSync(dirname(arquivo), { recursive: true, force: true });
+  expect(r.status, r.saida).toBe(0);
+};
+
+const mentorComInput =(raiz: string, input: string, ...comando: string[]) => {
   const r = spawnSync(process.execPath, [join(RAIZ, "mentor.mjs"), ...comando], {
     cwd: RAIZ,
     encoding: "utf8",
@@ -416,6 +425,7 @@ describe("auditoria incremental do Mentor", () => {
     writeFileSync(join(projeto, "src", "index.ts"), "export const valor = 2;\n");
     const camNarrativa = join(projeto, "docs-mentor", "tarefas", "abertas", "TASK-BG-001.md");
     writeFileSync(camNarrativa, "# TASK-BG-001 · Corrigir valor\n\n## Desfecho e Validacao Real\nComportamento observado em teste automatizado: valor 2. Sem armadilhas. Gates verdes.\n");
+    registrarRevisaoDeTask(projeto, "TASK-BG-001");
     const antes = mentorComStatus(projeto, "task", "finalizar", "TASK-BG-001", "--validacao-dispensada");
     expect(antes.status).not.toBe(0);
     expect(antes.saida).toContain("não possui REV");
@@ -1704,6 +1714,8 @@ describe("Etapa 06: Processo compacto, migracao e piloto", () => {
       .replace(/PREENCHER: resultado da validacao[^\n]*/, "validado e gates concluidos");
     writeFileSync(camNarrativa, narr, "utf8");
 
+    registrarRevisaoDeTask(projeto, "TASK-BG-001");
+
     // Executa gates
     const resGates = mentorComStatus(projeto, "task", "gates", "TASK-BG-001");
     expect(resGates.status).toBe(0);
@@ -1759,6 +1771,7 @@ describe("Etapa 06: Processo compacto, migracao e piloto", () => {
     mentor(projeto, "task", "gates", "TASK-CHORE-002");
 
     // Tenta dispensar com motivo trivial (< 30 chars) -> deve falhar
+    registrarRevisaoDeTask(projeto, "TASK-CHORE-002");
     const resDispCurto = mentorComStatus(projeto, "task", "finalizar", "TASK-CHORE-002", "--validacao-dispensada", "--motivo", "curto");
     expect(resDispCurto.status).not.toBe(0);
     expect(resDispCurto.saida).toContain("Dispensar validacao em tarefa sensivel");

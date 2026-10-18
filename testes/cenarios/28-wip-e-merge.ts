@@ -2,9 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import {
-  abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor,
-} from '../apoio.ts'
+import { abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /**
@@ -103,6 +101,7 @@ export function rodar(): Cenario {
   sh(['git', '-c', 'user.email=t@t', '-c', 'user.name=t', 'merge', '-q', '--no-edit', 'main'])
   dizQue(c, mentor(c, 'task', 'retomar', 'TASK-RF-001'), 'retomada em execucao', 'depois do merge, retoma')
   mentor(c, 'task', 'gate', 'TASK-RF-001', 'testes')
+  revisarTask(c, 'TASK-RF-001')
   const fim = mentor(c, 'task', 'finalizar', 'TASK-RF-001')
   confere(c, fim.saida.includes('TASK-RF-001 concluida') && !fim.saida.includes('src/b.ts'),
     `com o merge antes do retomar, o finalizar nao acusa o que veio do principal (saiu: ${fim.saida.split('\n').slice(0, 3).join(' | ')})`)

@@ -293,6 +293,6 @@ describe('Fatia B: Diagnóstico de tarefas entre worktrees no doctor', () => {
   })
 })
 
-export function executarSuite(): { total: number; falhas: string[] } {
+export function executarSuite(): Promise<{ total: number; falhas: string[] }> {
   return executarSuites()
 }

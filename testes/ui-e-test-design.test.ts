@@ -22,8 +22,9 @@ describe('Habilidades de UI-Design, Test-Design e Caracterização (Fatia H)', (
     // Controles nativos e conformidade
     expect(conteudo).toContain('react/forbid-elements')
 
-    // Fronteira com referências externas
-    expect(conteudo).toContain('referencia-para-react')
+    // Fronteira com referências externas: a skill de tradução é do projeto, não do pacote (TASK-CHORE-060 do piloto)
+    expect(conteudo).toContain('Habilidades de tradução de referências que o projeto tenha em `docs-mentor/skills/`')
+    expect(conteudo).not.toContain('referencia-para-react')
 
     // Preservação de comportamento e acessibilidade
     expect(conteudo).toContain('Preservação de Comportamento')

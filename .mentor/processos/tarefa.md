@@ -27,12 +27,14 @@ Nada que o script escreve é digitado ou conferido pela IA.
 
 | | Critério |
 |---|---|
-| **P** | 1-2 arquivos, baixo contexto, sem mudança arquitetural |
-| **M** | 2-5 arquivos, contexto moderado, impacto local |
-| **G** | 5-12 arquivos, alto contexto, risco relevante, exige revisão |
-| **XG** | 12+ arquivos, muitas decisões, risco de estourar contexto |
+| **P** | 1-2 arquivos mantidos manualmente, baixo contexto, sem mudança arquitetural |
+| **M** | 3-5 arquivos mantidos manualmente, contexto moderado, impacto local |
+| **G** | 6-11 arquivos mantidos manualmente, contexto alto ou risco relevante, exige revisão |
+| **XG** | 12 ou mais arquivos mantidos manualmente, muitas decisões, ou risco de estourar contexto |
 
-⚠️ **XG é sinal de divisão obrigatória.** Não avance: quebre antes de executar.
+As faixas são estimativas de volume e não substituem a avaliação das quatro dimensões de complexidade. **Conte arquivos que exigem edição e decisão humanas.** Arquivos gerados (como cópias e índices) e registros atualizados automaticamente não aumentam essa contagem quando podem ser regenerados de fontes declaradas. Mesmo assim, todos os caminhos alterados continuam declarados em `plano.muda`, entram na revisão do diff e precisam da verificação de geração correspondente.
+
+⚠️ **XG exige reavaliar a divisão antes de executar.** Divida quando houver entregas ou validações que possam ser concluídas separadamente, sem quebrar contratos ou criar integração falsa. Quantidade de arquivos, sozinha, não obriga a divisão. Se a mudança for coesa e inseparável, mantenha-a numa tarefa e justifique a decisão e a validação conjunta no plano. Reavalie se o escopo crescer durante a execução.
 
 ## Origem: o campo que não aceita vazio
 
@@ -70,7 +72,7 @@ consideradas" de design doc, RFC e MADR. O `finalizar` recusa sugestão sem as d
 ## Plano e Mérito Técnico (Portão 1)
 
 O plano não é apenas um formulário de procedimento: ele é a **defesa de mérito técnico** da tarefa.
-O `mentor-agent` recusa planos que constroem do zero sem pesquisar o estado da arte ou sem exercer o dever de contrariar. Todo o planejamento individual segue a metodologia em ondas de **`processos/planejamento.md`** e a skill **`planejamento`**.
+O `mentor-agent` recusa planos que constroem do zero sem pesquisar o estado da arte ou sem exercer o dever de ponderar. Todo o planejamento individual segue a metodologia em ondas de **`processos/planejamento.md`** e a skill **`planejamento`**.
 
 **Mérito técnico proporcional ao risco (V5):** em correções localizadas com causa e solução demonstradas, utilize o perfil **Standard compacto** (`--cerimonia Standard --perfil compacto` ou `--compacto`). Este perfil preserva critérios verificáveis, regressões e rastreabilidade, mas dispensa ensaio teatral de alternativas ou preenchimento artificial de discordância. Decisões arquiteturais, novos motores ou mudanças estruturais continuam exigindo análise comparativa completa de alternativas e mérito.
 
@@ -178,7 +180,7 @@ faz o teste falhar. Sem teste de mutação, a dispensa vira passe-livre e a audi
 
 ### Revisão incremental antes do fechamento
 
-Quando `contexto.auditoria.revisao_incremental_ativa` está ligado, `task nova` marca somente as tarefas novas como elegíveis. A política de rigor usa a classificação do projeto e o risco concreto da tarefa para decidir se REV, validação manual e gates bloqueiam ou apenas aconselham. Se REV for exigida, prepare `auditar preparar --tarefa <ID>` e entregue o dossiê a uma sessão revisora independente antes do Portão 2; `task finalizar` revalida a cobertura. Tarefa antiga sem a marca não ganha reprovação retroativa. Melhoria exclusiva do próprio Mentor dispensa REV, validação manual e gates do produto. Não existe migração do legado nem checkpoint automático por contagem.
+Quando `contexto.auditoria.revisao_incremental_ativa` está ligado, `task nova` marca somente as tarefas novas como elegíveis. A política de rigor usa a classificação do projeto e o risco concreto da tarefa para decidir se REV, validação manual e gates bloqueiam ou apenas aconselham. Se REV for exigida, prepare `auditar preparar --tarefa <ID>` e entregue o dossiê a uma sessão revisora independente antes do Portão 2; `task finalizar` revalida a cobertura. Tarefa antiga sem a marca não ganha reprovação retroativa. Melhoria exclusiva do próprio Mentor dispensa REV, validação manual e gates do produto. Fora da REV, tarefa Standard ou Strict que toca código passa pela **revisão de task** antes do Portão 2 (`task revisar <ID>`, registrada com `--registrar`): sem ela, ou com o código mudado depois do registro, o `finalizar` avisa (barra no perfil estrito), e achado bloqueante a corrigir com o código igual ao revisado barra sempre. Não existe migração do legado nem checkpoint automático por contagem.
 
 Revisão e gate têm evidências distintas: o parecer julga a mudança, e os gates comprovam seus comandos e insumos. Light sem conteúdo auditável segue somente checagens mecânicas; um rótulo Light não libera código funcional do produto. A exceção do Mentor depende do escopo dos arquivos, não do rótulo Light.
 
