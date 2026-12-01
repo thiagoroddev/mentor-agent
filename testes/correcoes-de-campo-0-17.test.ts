@@ -638,7 +638,7 @@ describe("TASK-CHORE-051: revisao de task, registro e trava do fechamento", () =
     ]);
     expect(faltasDaRevisao("TASK-X", { situacao: "sem-codigo", bloqueantes: [] }, "estrito")).toEqual({ impedimentos: [], avisos: [] });
     const fonte = readFileSync(join(process.cwd(), ".mentor/scripts/cmd-tarefa.ts"), "utf8");
-    expect(fonte).toContain("faltasDaRevisao(id, estadoDaRevisao(c.raiz, tarefa), politica.perfil)");
+    expect(fonte).toContain("faltasDaRevisao(id, estadoDaRevisao(c.raiz, tarefa, ramoDaIntegracao), politica.perfil)");
   });
 
   it("C051-4: RNF com sinais so aparece quando a tarefa toca a area dele", () => {

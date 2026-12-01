@@ -22,7 +22,7 @@ import { lerCasosDeValidacao } from './casos.ts'
 import { lembreteDeRestricoes, validarRestricoesNoFechamento } from './restricoes.ts'
 import { problemasDeFormaDoPlano, resolverPlano } from './cmd-plano.ts'
 import { calcularFingerprintDosInsumos } from './fingerprint.ts'
-import { caminhosAuditaveisEntre, escopoExclusivoDoMentor, fonteLocal, lightApenasFormatacao, nomesAlteradosLocais, verificarCobertura } from './cobertura-incremental.ts'
+import { baseDoEscopoDaTarefa, caminhosAuditaveisEntre, escopoExclusivoDoMentor, fonteLocal, lightApenasFormatacao, nomesAlteradosLocais, verificarCobertura } from './cobertura-incremental.ts'
 import { politicaDaTarefa } from './politica-rigor.ts'
 import { origemNaoResolve } from './cmd-fila.ts'
 import { extrairMemoriaOperacional, incorporarPlanoNaNarrativa } from './narrativa.ts'
@@ -83,21 +83,8 @@ export function artefatosLocaisForaDaTarefa(candidatos: string[], naoRastreados:
  * @param contrato - Contrato do plano do epico
  * @returns Forma do contrato, com tipo e onde vive quando declarados
  */
-/**
- * Base do escopo Git da tarefa. Num ramo de tarefa que integrou o ramo principal depois do inicio,
- * o diff desde `commit_base` traz as mudancas de outras tarefas que vieram no merge. A base passa a
- * ser o merge-base com o ramo principal, desde que descenda do inicio. No proprio ramo principal (ou
- * sem merge-base util) continua `commit_base`.
- */
-export function baseDoEscopoDaTarefa(raiz: string, commitBase: string, ramoPrincipal: string): string {
-  const git = (...args: string[]) => spawnSync('git', args, { cwd: raiz, encoding: 'utf8' })
-  const ramoAtual = git('rev-parse', '--abbrev-ref', 'HEAD').stdout?.trim()
-  if (!ramoAtual || ramoAtual === ramoPrincipal || ramoAtual === 'HEAD') return commitBase
-  const r = git('merge-base', 'HEAD', ramoPrincipal)
-  const mergeBase = r.status === 0 ? r.stdout.trim() : ''
-  if (!mergeBase) return commitBase
-  return git('merge-base', '--is-ancestor', commitBase, mergeBase).status === 0 ? mergeBase : commitBase
-}
+// Movida para cobertura-incremental.ts (TASK-BG-095), onde o cmd-revisar tambem a alcanca.
+export { baseDoEscopoDaTarefa }
 
 export function descreverContrato(contrato: ContratoEntreFatias): string {
   const forma = contrato.forma?.trim() || contrato.dados_compartilhados?.trim() || '(forma nao declarada)'
@@ -129,6 +116,44 @@ function localizar(id: string): { caminho: string; tarefa: Tarefa } {
 }
 
 const narrativaDe = (caminhoJson: string) => caminhoJson.replace(/\.json$/, '.md')
+
+/** Confere o tipo e a existencia do catalogo de casos sem passar dado invalido ao path.resolve. */
+export function problemasDoCatalogoDeCasos(
+  casos: unknown,
+  raiz: string,
+  arquivoExiste: (caminho: string) => boolean = existe,
+): string[] {
+  if (casos == null || casos === '') return []
+  if (typeof casos !== 'string') {
+    const forma = Array.isArray(casos) ? 'lista de cenarios' : typeof casos
+    return [`meio_de_validacao.casos invalido: esperado caminho textual do catalogo; recebido ${forma}`]
+  }
+  const caminho = isAbsolute(casos) ? casos : resolve(raiz, casos)
+  return arquivoExiste(caminho)
+    ? []
+    : [`meio_de_validacao: catalogo de casos declarado nao encontrado no disco: ${casos}`]
+}
+
+const CAMPOS_DA_DISCORDANCIA = [
+  'o_que_faria_diferente',
+  'o_que_preocupa',
+  'o_que_existe_pronto_80_porcento',
+] as const
+
+/** Valida a secao obrigatoria do plano e aponta chaves ausentes ou vazias pelo nome do contrato. */
+export function problemasDaDiscordancia(perfil: PerfilTarefa | null | undefined, discordancia: unknown): string[] {
+  if (perfil === 'compacto') return []
+
+  const valores = discordancia && typeof discordancia === 'object' && !Array.isArray(discordancia)
+    ? discordancia as Record<string, unknown>
+    : {}
+  const ausentes = CAMPOS_DA_DISCORDANCIA.filter((campo) => {
+    const valor = valores[campo]
+    return typeof valor !== 'string' || !valor.trim()
+  })
+  if (!ausentes.length) return []
+  return [`plano sem secao "discordancia" completa; campos ausentes ou vazios: ${ausentes.join(', ')}`]
+}
 
 /** O commit atual, ou `null` se o projeto ainda nao tem git. Nunca lanca: git ausente nao trava tarefa. */
 function cabecaDoGit(): string | null {
@@ -1287,13 +1312,17 @@ export function finalizar(id: string, flags: Flags = {}): void {
     return
   }
   const impedimentos: string[] = []
+  // Depois de trazer a main, a tarefa se mede desde o merge-base: o diff desde o commit_base traz o
+  // codigo das tarefas que vieram no merge (TASK-BG-095).
+  const ramoDaIntegracao = (ctx['versionamento'] as { ramo_principal?: string } | undefined)?.ramo_principal ?? 'main'
+  const baseDaTarefa = tarefa.commit_base ? baseDoEscopoDaTarefa(c.raiz, tarefa.commit_base, ramoDaIntegracao) : null
   let melhoriaDoMentor = false
-  if (tarefa.commit_base) {
+  if (baseDaTarefa) {
     // Artefato local declarado fica fora do commit; tambem nao tira a mudanca do escopo do Mentor.
     // Se o caminho for invalido, o artefatosLocaisForaDaTarefa barra adiante.
     const locais = new Set((flags['artefatos-locais'] ?? '').split(';').map((f) => f.trim().replace(/\\/g, '/')).filter(Boolean))
     try {
-      melhoriaDoMentor = escopoExclusivoDoMentor(nomesAlteradosLocais(c.raiz, tarefa.commit_base).filter((f) => !locais.has(f)))
+      melhoriaDoMentor = escopoExclusivoDoMentor(nomesAlteradosLocais(c.raiz, baseDaTarefa).filter((f) => !locais.has(f)))
     } catch { /* sem dispensa se o Git falhar */ }
   }
   if (melhoriaDoMentor) {
@@ -1303,12 +1332,12 @@ export function finalizar(id: string, flags: Flags = {}): void {
       tarefa.validacao_motivo = 'Melhoria exclusiva do Mentor; validação pelo uso natural.'
     }
   }
-  const politica = politicaDaTarefa(ctx, tarefa, tarefa.commit_base ? nomesAlteradosLocais(c.raiz, tarefa.commit_base) : [])
+  const politica = politicaDaTarefa(ctx, tarefa, baseDaTarefa ? nomesAlteradosLocais(c.raiz, baseDaTarefa) : [])
 
   // Revisao de task (TASK-CHORE-051): Standard e Strict que tocam codigo do produto. Ausente ou
   // vencida avisa, e barra so' no perfil estrito; bloqueante a corrigir com o codigo igual barra sempre.
   if (!melhoriaDoMentor && tarefa.cerimonia !== 'Light' && tarefa.commit_base) {
-    const { impedimentos: daRevisao, avisos } = faltasDaRevisao(id, estadoDaRevisao(c.raiz, tarefa), politica.perfil)
+    const { impedimentos: daRevisao, avisos } = faltasDaRevisao(id, estadoDaRevisao(c.raiz, tarefa, ramoDaIntegracao), politica.perfil)
     impedimentos.push(...daRevisao)
     for (const a of avisos) console.warn(`! Aviso: ${a}`)
   }
@@ -1399,12 +1428,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
         impedimentos.push(`meio_de_validacao: artefato declarado nao encontrado no disco: ${mv.artefato}`)
       }
     }
-    if (mv.casos) {
-      const camCasos = isAbsolute(mv.casos) ? mv.casos : resolve(c.raiz, mv.casos)
-      if (!existe(camCasos)) {
-        impedimentos.push(`meio_de_validacao: catalogo de casos declarado nao encontrado no disco: ${mv.casos}`)
-      }
-    }
+    impedimentos.push(...problemasDoCatalogoDeCasos(mv.casos, c.raiz))
   }
 
   // Frente B: Composicao de fatia de epico
@@ -1430,20 +1454,8 @@ export function finalizar(id: string, flags: Flags = {}): void {
     }
   }
 
-  // M7: Seção de discordância obrigatória no plano (dispensado em perfil compacto)
-  if (tarefa.perfil !== 'compacto' && tarefa.plano.discordancia !== undefined) {
-    const d = tarefa.plano.discordancia
-    if (
-      !d ||
-      !d.o_que_faria_diferente || !d.o_que_faria_diferente.trim() ||
-      !d.o_que_preocupa || !d.o_que_preocupa.trim() ||
-      !d.o_que_existe_pronto_80_porcento || !d.o_que_existe_pronto_80_porcento.trim()
-    ) {
-      impedimentos.push(
-        'plano sem secao "discordancia" completa (exige o_que_faria_diferente, o_que_preocupa e o_que_existe_pronto_80_porcento; "Nada a objetar" e valido)',
-      )
-    }
-  }
+  // M7: Discordancia obrigatoria nos perfis completos; diagnostica as chaves do contrato que faltam.
+  impedimentos.push(...problemasDaDiscordancia(tarefa.perfil, tarefa.plano.discordancia))
 
   // 0.10.0: a sugestao do humano e' hipotese. Em perfil compacto, dispensa comparar 2 alternativas de mercado
   if (tarefa.perfil !== 'compacto' && tarefa.plano.pedido_original !== undefined && !tarefa.plano.pedido_original?.trim()) {
@@ -1777,8 +1789,9 @@ export function finalizar(id: string, flags: Flags = {}): void {
     } else {
       try {
         const fonte = fonteLocal(c.raiz)
-        const mudados = caminhosAuditaveisEntre(c.raiz, tarefa.commit_base, nomesAlteradosLocais(c.raiz, tarefa.commit_base), fonte)
-          .filter((p) => tarefa.cerimonia !== 'Light' || !lightApenasFormatacao(c.raiz, tarefa.commit_base!, p, fonte))
+        const base = baseDaTarefa ?? tarefa.commit_base
+        const mudados = caminhosAuditaveisEntre(c.raiz, base, nomesAlteradosLocais(c.raiz, base), fonte)
+          .filter((p) => tarefa.cerimonia !== 'Light' || !lightApenasFormatacao(c.raiz, base, p, fonte))
         const cobertura = verificarCobertura(tarefa, fonte, mudados)
         if (!cobertura.ok) impedimentos.push(...cobertura.problemas)
       } catch (e: any) {

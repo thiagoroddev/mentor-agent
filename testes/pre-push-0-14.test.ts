@@ -22,7 +22,7 @@ describe('CHORE-039: midia estatica e protocolo de stdin do pre-push', () => {
   )
 
   it('classifica midia/documentos estaticos sem dispensar fontes, testes e configuracoes', () => {
-    for (const arquivo of ['public/logo.png', 'src/foto.jpg', 'docs/mapa.svg', 'docs/manual.pdf', 'lab/print.webp', 'lab/video.mp4', 'lab/som.wav', 'lab\\print.png']) {
+    for (const arquivo of ['public/logo.png', 'src/foto.jpg', 'docs/mapa.svg', 'docs/manual.pdf', 'lab/print.webp', 'lab/video.mp4', 'lab/som.wav', 'lab\\print.png', 'romaneios/13-10-2026 THIAGO SILVA RODRIGUES.xlsx', '"romaneios/13-10-2026 THIAGO SILVA RODRIGUES.xlsx"', 'dados/lista.csv', 'dados/lista.xls', 'dados/lista.ods']) {
       expect(arquivoEhCodigo(arquivo), arquivo).toBe(false)
     }
     for (const arquivo of ['src/app.ts', 'src/tela.tsx', 'src/index.js', 'docs-mentor/caso.test.ts', 'laboratorio/package.json']) {

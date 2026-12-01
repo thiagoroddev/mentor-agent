@@ -15,6 +15,7 @@ import '../worktrees-paralelas.test.ts'
 import '../resolvedor-paralelo.test.ts'
 import '../desvincular-fatia.test.ts'
 import '../correcoes-de-campo-0-17.test.ts'
+import '../correcoes-de-campo-pos-0-17.test.ts'
 import { executarSuites } from '../vitest-local.ts'
 import type { Cenario } from '../apoio.ts'
 

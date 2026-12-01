@@ -4,6 +4,18 @@ Todas as mudanças notáveis no **mentor-agent** são documentadas neste arquivo
 
 O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [Não publicado]
+
+Correções de campo do Eu Roteirizo ainda sobre a 0.17.0, levadas ao repositório em 01/12/2026. Sem versão nova: o piloto instalado continua na 0.17.0 até o próximo release.
+
+### Corrigido
+- **Menção negada não classifica a tarefa.** "sem persistência" ou "sem fórmula" deixa de exigir validação manual e Regra 4. Arquivo declarado (`src/storage.ts`, `.tsx`) continua contando.
+- **Dossiê mostra a evidência do critério.** "nao se aplica" com comando gravado deixa de sair como não verificado. Sem evidência, continua. Código de saída diferente de zero aparece no fato.
+- **Catálogo de casos e discordância** (TASK-DOC-006): `meio_de_validacao.casos` que não é caminho textual vira impedimento nomeando o campo, e a discordância ausente lista as chaves canônicas que faltam.
+- **Planilha não é código no pre-push** (TASK-BG-097): `.xlsx`, `.xls`, `.csv` e `.ods` saem da trava de working tree, inclusive quando o git cita o caminho entre aspas.
+- **Escopo depois de trazer a main** (TASK-BG-095): finalizar e revisão de task medem a tarefa desde o merge-base com o ramo principal. Código de outra tarefa que entrou no merge deixa de contar como desta.
+- **Comando de teste no protótipo** (TASK-RF-112): a sugestão de validação manual no núcleo pede o comando com `--prefix` apontando para o worktree da tarefa.
+
 ## [0.17.0] - 2026-10-18
 
 Correções de campo do Eu Roteirizo (`TASK-CHORE-021`): o que o piloto corrigiu no `.mentor/` dele entre 05/10 e 16/10/2026, sobre a 0.16.0, vira versão oficial. Os testes vieram junto em `testes/correcoes-de-campo-0-17.test.ts`.
