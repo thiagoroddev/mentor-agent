@@ -6,7 +6,9 @@ O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0
 
 ## [Não publicado]
 
-Correções de campo do Eu Roteirizo ainda sobre a 0.17.0, levadas ao repositório em 01/12/2026. Sem versão nova: o piloto instalado continua na 0.17.0 até o próximo release.
+## [0.18.0] - 2026-12-02
+
+Correções de campo do Eu Roteirizo levadas ao repositório em 01/12/2026, sobre a 0.17.0.
 
 ### Corrigido
 - **Menção negada não classifica a tarefa.** "sem persistência" ou "sem fórmula" deixa de exigir validação manual e Regra 4. Arquivo declarado (`src/storage.ts`, `.tsx`) continua contando.
