@@ -1,0 +1,225 @@
+{
+  "id": "TASK-CHORE-027",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Devolver o verde a suite completa: cenarios sem discordancia desde a 0.18.0, posse dos exemplos contaminada por outros worktrees e testes de unidade que gravam em docs/tarefas/abertas inexistente",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "06/12/26 18:38",
+  "iniciada_em": "06/12/26 19:12",
+  "commit_base": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
+  "concluida_em": "06/12/26 19:31",
+  "plano": {
+    "muda": [
+      "testes/apoio.ts - constante DISCORDANCIA_SEM_OBJECAO e abrirCenario grava a marca .iniciado vazia na posse do exemplo",
+      "testes/cenarios/01-ciclo-basico.ts - plano trocado inteiro passa a levar discordancia",
+      "testes/cenarios/04-tdd.ts - plano trocado inteiro passa a levar discordancia",
+      "testes/cenarios/09-campo.ts - plano trocado inteiro passa a levar discordancia",
+      "testes/cenarios/12-auditoria.ts - plano trocado inteiro passa a levar discordancia",
+      "testes/cenarios/21-concorrencia-git-e-dispensas.ts - plano trocado inteiro passa a levar discordancia",
+      "testes/cenarios/22-cadencia-diff-e-validacao-manual.ts - plano trocado inteiro passa a levar discordancia",
+      "testes/cenarios/26-auditoria-por-tarefa.ts - plano trocado inteiro passa a levar discordancia",
+      "testes/cenarios/27-travas-de-fechamento-e-entrega.ts - plano trocado inteiro passa a levar discordancia",
+      "testes/cenarios/28-wip-e-merge.ts - plano trocado inteiro passa a levar discordancia",
+      "testes/cenarios/33-trabalho-paralelo.ts - plano trocado inteiro passa a levar discordancia",
+      "testes/compacidade-de-evidencias.test.ts - cria docs/tarefas/abertas antes de gravar a tarefa de teste",
+      "testes/heranca-hashes-e-revisao.test.ts - cria docs/tarefas/abertas antes de gravar a tarefa de teste",
+      "testes/exemplos/** - regenerados pela suite (gerado; deriva 0.14 a 0.18 mais o efeito das correcoes)",
+      "docs/contexto.json - offsets_de_id.CHORE = 26, para nao repetir os IDs 022 a 026 ainda sem commit na eficiente"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "a suite completa passa: npm run verify sai 0 com os 33 cenarios verdes",
+        "teste": "testes/executar.ts > suite completa (33 cenarios)",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "> mentor-agent@0.18.0 verify\n> npm run manifesto && npm run tipos && npm test\n\n... [450 linhas omitidas] ...\n\n33 cenario(s), todos verdes. Os projetos gerados ficam em testes/exemplos/.\ncodigo_saida=0",
+          "log_ref": "docs/.evidencias/logs/TASK-CHORE-027-criterio-0-1796596097989.log",
+          "executado_em": "06/12/26 19:28"
+        }
+      },
+      {
+        "texto": "a validacao de discordancia do pacote fica como esta na 0.18.0",
+        "teste": "testes/correcoes-de-campo-pos-0-17.test.ts > TASK-DOC-006: validacao das chaves da discordancia"
+      },
+      {
+        "texto": "o diff de testes/exemplos esta explicado: efeito das correcoes, deriva 0.14 a 0.18 e campos volateis",
+        "teste": "nao se aplica: conferencia do diff contra rodada de referencia em 678aed7, registrada na narrativa"
+      }
+    ],
+    "impacto": "so testes/ (cenarios, harness, dois testes de unidade e exemplos gerados) e o offset de ID em docs/contexto.json; nenhum arquivo de .mentor/",
+    "riscos": [
+      "a marca .iniciado no harness deixa os cenarios de exemplo sem exercitar a migracao automatica da posse; a migracao segue coberta em correcoes-de-campo-0-17.test.ts (TASK-CHORE-049)",
+      "duas rodadas simultaneas da suite em worktrees diferentes continuam disputando a mesma pasta de posse por exemplo"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Standard compacto: correcao delimitada com causa e solucao conhecidas",
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npx tsc --noEmit",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "06/12/26 19:13",
+      "commit_execucao": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
+      "arvore_hash": "d63326c9e5d92afb5c18848b54048ab159f1ee33",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-CHORE-027-tipos-1796595207551.log",
+      "chave_cache": "aede583f73d9c3815d8e7917647966da33e4fe34b6ba1ccc1b8bed2e8a8813b5",
+      "digest_insumos": "d63326c9e5d92afb5c18848b54048ab159f1ee33",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "node testes/executar.ts --unidade",
+      "codigo_saida": 0,
+      "saida": "REV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-002: APROVADO · TASK-CHORE-123 · 0 achado(s)\n... [401 linhas omitidas] ...\n\n✗ Resolucao finalizada com erro: ha falhas ou marcadores de conflito pendentes fora do Git.\n! Aviso: TASK-RF-003 mantem dependencias de ex-irmas (TASK-RF-002). Verifique se ainda fazem sentido.",
+      "executado_em": "06/12/26 19:31",
+      "commit_execucao": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
+      "arvore_hash": "b978314621e21cc944377518c136f3834b05d10e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-CHORE-027-testes-1796596272600.log",
+      "chave_cache": "71f41c66c3e59dbce6e5c13637d5763c7d0920d152382c7443ea26617f45217d",
+      "digest_insumos": "b978314621e21cc944377518c136f3834b05d10e",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-12-06--19h31--TASK-CHORE-027--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "06/12/26 19:28",
+    "commit_base": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
+    "digest_do_codigo": "88c5e41648f80a969c5c4f2c66c7365491ec3e76ffa936930bd6a34deb75cc4d",
+    "duracao_ms": 58,
+    "linhas_adicionadas": 543,
+    "arquivos": [
+      "testes/apoio.ts",
+      "testes/cenarios/01-ciclo-basico.ts",
+      "testes/cenarios/04-tdd.ts",
+      "testes/cenarios/09-campo.ts",
+      "testes/cenarios/12-auditoria.ts",
+      "testes/cenarios/21-concorrencia-git-e-dispensas.ts",
+      "testes/cenarios/22-cadencia-diff-e-validacao-manual.ts",
+      "testes/cenarios/26-auditoria-por-tarefa.ts",
+      "testes/cenarios/27-travas-de-fechamento-e-entrega.ts",
+      "testes/cenarios/28-wip-e-merge.ts",
+      "testes/cenarios/33-trabalho-paralelo.ts",
+      "testes/compacidade-de-evidencias.test.ts",
+      "testes/exemplos/01-ciclo-basico/docs-mentor/contexto.json",
+      "testes/exemplos/01-ciclo-basico/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-RF-001.json",
+      "testes/exemplos/02-epico-fatiado/docs-mentor/contexto.json",
+      "testes/exemplos/03-recusas/docs-mentor/contexto.json",
+      "testes/exemplos/03-recusas/docs-mentor/tarefas/abertas/TASK-CHORE-001.json",
+      "testes/exemplos/03-recusas/docs-mentor/tarefas/recusas.jsonl",
+      "testes/exemplos/04-tdd/docs-mentor/contexto.json",
+      "testes/exemplos/04-tdd/docs-mentor/tarefas/abertas/TASK-SPIKE-001.json",
+      "testes/exemplos/04-tdd/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-RF-001.json",
+      "testes/exemplos/05-verificacao/docs-mentor/contexto.json",
+      "testes/exemplos/06-doctor/docs-mentor/contexto.json",
+      "testes/exemplos/07-entrega/docs-mentor/contexto.json",
+      "testes/exemplos/08-lancamento/docs-mentor/contexto.json",
+      "testes/exemplos/09-campo/docs-mentor/contexto.json",
+      "testes/exemplos/09-campo/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-CHORE-001.json",
+      "testes/exemplos/11-rascunho-vazio/docs-mentor/contexto.json",
+      "testes/exemplos/11-rascunho/docs-mentor/contexto.json",
+      "testes/exemplos/13-referencias/docs-mentor/contexto.json",
+      "testes/exemplos/14-offsets-de-id/docs-mentor/contexto.json",
+      "testes/exemplos/15-invariantes-e-glossario/docs-mentor/contexto.json",
+      "testes/exemplos/16-postura-ativa-e-legados/docs-mentor/contexto.json",
+      "testes/exemplos/17-cli-requisitos-e-referencias/docs-mentor/contexto.json",
+      "testes/exemplos/18-robustez-gates-e-absorcao/docs-mentor/contexto.json",
+      "testes/exemplos/18-robustez-gates-e-absorcao/docs-mentor/tarefas/abertas/TASK-RF-002.json",
+      "testes/exemplos/19-skills-nativas-e-seguranca/docs-mentor/contexto.json",
+      "testes/exemplos/20-evidencia-externa-e-narrativa/docs-mentor/contexto.json",
+      "testes/exemplos/20-evidencia-externa-e-narrativa/docs-mentor/tarefas/abertas/TASK-RF-001.json",
+      "testes/heranca-hashes-e-revisao.test.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design"
+    ],
+    "mecanica": {
+      "declarada": false,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Diff de testes/ desde 678aed7: testes/apoio.ts, os 10 cenarios, os dois testes de unidade; testes/exemplos/** conferidos como gerados contra rodada de referencia em 678aed7 (sem achado). Carregadas as habilidades revisao e test-design. Lint nao declarado (revisao_de_task.lint_json ausente): nada conferido por regra.",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": "testes/apoio.ts",
+        "linha": 46,
+        "problema": "O harness grava a marca .iniciado repetindo o formato que posse-de-execucao.ts escreve em migrar(); se o formato mudar, a copia no teste fica para tras.",
+        "sugestao": "Se o modulo de posse ganhar uma funcao publica para iniciar registro vazio, trocar a escrita direta por ela.",
+        "destino": "descartar",
+        "motivo": "registroIniciado() so confere a existencia do arquivo; o conteudo nao e lido, entao a divergencia de formato nao muda comportamento. Criar API em .mentor/ esta fora do escopo desta tarefa."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "testes/compacidade-de-evidencias.test.ts",
+        "linha": 107,
+        "problema": "O mkdir cobre a pasta ausente, mas o teste continua gravando a tarefa de teste em docs/tarefas/abertas/ do proprio repositorio, e pode deixar a pasta vazia para tras.",
+        "sugestao": "Isolar esses testes num diretorio temporario com MENTOR_RAIZ, como fazem os cenarios.",
+        "destino": "descartar",
+        "motivo": "Comportamento anterior a esta tarefa e sem efeito no git (pasta vazia nao e versionada); registrado como limite conhecido na narrativa para decisao do mantenedor."
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "Suite completa verde de novo (33/33, npm run verify sai 0) so com mudancas em testes/: discordancia nos planos dos 10 cenarios, marca .iniciado na posse dos exemplos e mkdir de docs/tarefas/abertas nos testes de unidade. Validacao do pacote intacta; diff de testes/exemplos explicado contra rodada de referencia em 678aed7.",
+    "aprendizados": [
+      "A 0.18.0 recusa discordancia ausente fora do perfil compacto; fixture que troca o plano inteiro precisa traze-la.",
+      "A posse de execucao dos exemplos vive no .git comum com a mesma chave em todos os worktrees; a migracao automatica le exemplos sujos de outros checkouts.",
+      "O gate testes declarado (--unidade) nao roda os cenarios; a suite completa ficou vermelha sem aviso."
+    ],
+    "limites_conhecidos": [
+      "Rodadas simultaneas da suite em worktrees diferentes ainda disputam a pasta de posse de cada exemplo.",
+      "compacidade-de-evidencias.test.ts e heranca-hashes-e-revisao.test.ts gravam no docs/ real do repositorio.",
+      "npm run manifesto regrava gerado_em a cada verify mesmo sem mudanca de hash.",
+      "task criterio --comando corta em 60 s e grava codigo_saida null como sucesso; a suite completa nao cabe nele."
+    ]
+  }
+}

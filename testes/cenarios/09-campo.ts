@@ -1,4 +1,4 @@
-import { abrirCenario, confere, dizQue, escrever, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
+import { DISCORDANCIA_SEM_OBJECAO, abrirCenario, confere, dizQue, escrever, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /** Relatorio de campo: a medicao que volta ao pacote sem virar tarefa em lugar nenhum. */
@@ -39,6 +39,7 @@ export function rodar(): Cenario {
   t['plano'] = {
     muda: ['a.ts'], criterios_aceite: [{ texto: 'faz o pedido', teste: 'nao se aplica: manutencao' }],
     impacto: 'nenhum', riscos: [], dependencias_novas: [], proporcionalidade: 'do tamanho do pedido',
+    discordancia: DISCORDANCIA_SEM_OBJECAO,
   }
   t['achados'] = [{ classe: 3, descricao: 'consulta sem indice', destino: 'divida_tecnica', ref: 'DT-1' }]
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-CHORE-001.json', JSON.stringify(t, null, 2))

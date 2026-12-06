@@ -84,7 +84,7 @@
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-002-tipos-1796591658479.log",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-002-tipos-1796595945005.log",
       "chave_cache": "38db5be11cfe4116e46843d3fc34e7871f83719dc6454e3e3f20541c755f70f9",
       "digest_insumos": "a9b727d18a50f5d3f2092585398c5bb6c450f1c7",
       "vermelho_dispensado": null
@@ -102,7 +102,7 @@
       "evidencia_url": null,
       "motivo": "Saída vazia: o comando não produziu evidência verificável",
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-002-testes-1796591659279.log",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-002-testes-1796595945716.log",
       "chave_cache": null,
       "digest_insumos": "2dd885a8b882633cf6d17532224e92f7ebbe5b25",
       "vermelho_dispensado": null

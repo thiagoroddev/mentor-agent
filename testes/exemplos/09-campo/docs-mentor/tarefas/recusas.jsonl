@@ -1,3 +1,2 @@
 {"quando":"29/08/26 14:00","comando":"task nova","alvo":"Origem inventada","impedimentos":["origem aponta para RF-99, que nao existe. Criar o registro duravel e parte de criar a tarefa"]}
 {"quando":"29/08/26 14:00","comando":"task puxar","alvo":"TASK-RF-001","impedimentos":["esforco XG para IA: divida antes com `task fatiar`"]}
-{"quando":"29/08/26 14:00","comando":"task finalizar","alvo":"TASK-CHORE-001","impedimentos":["plano sem secao \"discordancia\" completa; campos ausentes ou vazios: o_que_faria_diferente, o_que_preocupa, o_que_existe_pronto_80_porcento"]}

@@ -10,6 +10,16 @@ export const RAIZ_REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 /** Relogio congelado: sem isso, cada rodada mudaria toda data e o diff do git viraria ruido. */
 export const RELOGIO = '2026-08-29T14:00:00'
 
+/**
+ * A secao que o `finalizar` exige fora do perfil compacto (TASK-DOC-006, 0.18.0). O `iniciar` a
+ * cria com marcadores; o cenario que troca o plano inteiro precisa traze-la junto.
+ */
+export const DISCORDANCIA_SEM_OBJECAO = {
+  o_que_faria_diferente: 'Nada a objetar',
+  o_que_preocupa: 'Nada a objetar',
+  o_que_existe_pronto_80_porcento: 'Nenhuma conhecida',
+}
+
 export interface Cenario {
   nome: string
   pasta: string
@@ -27,7 +37,15 @@ export function abrirCenario(nome: string): Cenario {
   rmSync(join(pasta, 'arquivo-historico'), { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
   mkdirSync(pasta, { recursive: true })
   const identidade = identidadeDoWorktree(pasta)
-  if (identidade?.projeto) rmSync(pastaDePosse(identidade), { recursive: true, force: true })
+  if (identidade?.projeto) {
+    const posse = pastaDePosse(identidade)
+    rmSync(posse, { recursive: true, force: true })
+    // O exemplo nasce sem tarefa em execucao. Sem a marca, o primeiro iniciar migraria lendo a copia
+    // deste exemplo em todos os worktrees do repositorio, e uma rodada vermelha noutro checkout
+    // prenderia a vaga aqui.
+    mkdirSync(posse, { recursive: true })
+    writeFileSync(join(posse, '.iniciado'), JSON.stringify({ em: '29/08/26 14:00', reservadas: [], copias_antigas: [] }, null, 2) + '\n')
+  }
   return { nome, pasta, falhas: [] }
 }
 

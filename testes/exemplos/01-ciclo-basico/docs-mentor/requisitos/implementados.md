@@ -4,4 +4,4 @@
 
 | ID | Tipo | Enunciado | Prioridade | Tarefas |
 |---|---|---|---|---|
-| | | Nenhum ainda | | |
+| `RF-1` | RF | Exportar o relatorio em CSV | essencial | TASK-RF-001 |

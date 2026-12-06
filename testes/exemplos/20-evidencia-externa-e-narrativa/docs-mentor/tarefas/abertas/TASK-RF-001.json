@@ -74,7 +74,7 @@
     "build": {
       "rotulo": "INVÁLIDO como gate",
       "vermelho_em": null,
-      "comando": "arquivo:/run/media/thiagorod/HD-Ubuntu/repo-meus-ubuntu/mentor-agent/testes/exemplos/20-evidencia-externa-e-narrativa/vazio.log",
+      "comando": "arquivo:/run/media/thiagorod/HD-Ubuntu/repo-meus-ubuntu/mentor-agent/.claude/worktrees/lucid-roentgen-3f0812/testes/exemplos/20-evidencia-externa-e-narrativa/vazio.log",
       "codigo_saida": 0,
       "saida": "",
       "executado_em": "29/08/26 14:00",
@@ -84,7 +84,7 @@
       "evidencia_url": null,
       "motivo": "Saída vazia: o comando não produziu evidência verificável",
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-001-build-1796591661324.log",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-001-build-1796595947286.log",
       "chave_cache": null,
       "digest_insumos": "d64325821c4cbc29335ea2e577b573f4a44cf3f5",
       "vermelho_dispensado": null

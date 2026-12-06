@@ -1,4 +1,4 @@
-import { abrirCenario, confere, dizQue, escrever, lerJson, mentor } from '../apoio.ts'
+import { DISCORDANCIA_SEM_OBJECAO, abrirCenario, confere, dizQue, escrever, lerJson, mentor } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /** O metodo declarado muda o que o fechamento exige. E o spike e' a unica saida declarada. */
@@ -15,6 +15,7 @@ export function rodar(): Cenario {
     t['plano'] = {
       muda: ['a.ts'], criterios_aceite: [{ texto: 'faz o que foi pedido', teste }],
       impacto: 'modulo a', riscos: [], dependencias_novas: [], proporcionalidade: 'do tamanho do pedido',
+      discordancia: DISCORDANCIA_SEM_OBJECAO,
     }
     escrever(c, `docs-mentor/tarefas/abertas/${id}.json`, JSON.stringify(t, null, 2))
     escrever(c, `docs-mentor/tarefas/abertas/${id}.md`,

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  abrirCenarioTemporario, confere, dizQue, fecharTemporario, lerJson, mentor,
+  DISCORDANCIA_SEM_OBJECAO, abrirCenarioTemporario, confere, dizQue, fecharTemporario, lerJson, mentor,
   RELOGIO, RAIZ_REPO, revisarTask,
 } from '../apoio.ts'
 import type { Cenario, Resultado } from '../apoio.ts'
@@ -138,6 +138,7 @@ export function rodar(): Cenario {
       riscos: [],
       dependencias_novas: [],
       proporcionalidade: 'direto',
+      discordancia: DISCORDANCIA_SEM_OBJECAO,
     }
     writeFileSync(join(slotA, 'docs-mentor', 'tarefas', 'abertas', 'TASK-RF-001.json'), JSON.stringify(t1Json, null, 2))
     writeFileSync(
@@ -175,6 +176,7 @@ export function rodar(): Cenario {
       riscos: [],
       dependencias_novas: [],
       proporcionalidade: 'direto',
+      discordancia: DISCORDANCIA_SEM_OBJECAO,
     }
     writeFileSync(join(slotB, 'docs-mentor', 'tarefas', 'abertas', 'TASK-RF-002.json'), JSON.stringify(t2Json, null, 2))
     writeFileSync(

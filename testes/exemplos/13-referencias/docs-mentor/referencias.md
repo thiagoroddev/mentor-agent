@@ -6,4 +6,4 @@
 
 | ID | Descricao | Link / Localizacao | Sistema |
 |---|---|---|---|
-| `RF-012` | - | [`arquivo-historico/docs/requisitos/requisitos.json`](<../arquivo-historico/docs/requisitos/requisitos.json>) | esquadro-agents |
+| `RF-012` | - | [`arquivo-historico/docs/requisitos/requisitos.json`](../arquivo-historico/docs/requisitos/requisitos.json) | esquadro-agents |

@@ -53,7 +53,7 @@
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-001-testes-1796591624386.log",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-001-testes-1796595912238.log",
       "chave_cache": null,
       "digest_insumos": "7643ff54171e90d162cefe02bed626673ade0444",
       "vermelho_dispensado": null
@@ -81,7 +81,7 @@
     "em": "29/08/26 14:00",
     "commit_base": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
     "digest_do_codigo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "duracao_ms": 21,
+    "duracao_ms": 18,
     "linhas_adicionadas": 0,
     "arquivos": [],
     "carregado": [],

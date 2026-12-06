@@ -6,4 +6,4 @@
 
 | ID | Descricao | Link / Localizacao | Sistema |
 |---|---|---|---|
-| `DOC-README` | Guia inicial do projeto | [`README.md`](<../README.md>) | - |
+| `DOC-README` | Guia inicial do projeto | [`README.md`](../README.md) | - |

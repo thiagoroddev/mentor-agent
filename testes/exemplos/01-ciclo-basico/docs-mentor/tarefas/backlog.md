@@ -9,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-RF-001` | Exportar relatorio em CSV | - | importante | normal | P/M | - | RF-1 |
+| | | Nenhuma tarefa na fila | | | | | | |

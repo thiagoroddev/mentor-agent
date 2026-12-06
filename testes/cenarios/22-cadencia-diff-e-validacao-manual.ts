@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
+import { DISCORDANCIA_SEM_OBJECAO, abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 import { listar } from '../../.mentor/scripts/arquivos.ts'
 import type { Tarefa } from '../../.mentor/scripts/tipos.ts'
@@ -58,6 +58,7 @@ export function rodar(): Cenario {
     riscos: ['nenhum identificado'],
     dependencias_novas: [],
     proporcionalidade: 'proporcional ao pedido',
+    discordancia: DISCORDANCIA_SEM_OBJECAO,
   }
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-001.json', JSON.stringify(t1, null, 2))
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-001.md',
@@ -133,6 +134,7 @@ export function rodar(): Cenario {
     riscos: ['nenhum'],
     dependencias_novas: [],
     proporcionalidade: 'proporcional',
+    discordancia: DISCORDANCIA_SEM_OBJECAO,
   }
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RN-001.json', JSON.stringify(t2, null, 2))
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RN-001.md',

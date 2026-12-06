@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { abrirCenarioTemporario, apagar, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
+import { DISCORDANCIA_SEM_OBJECAO, abrirCenarioTemporario, apagar, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /**
@@ -51,6 +51,7 @@ export function rodar(): Cenario {
       muda: muda, criterios_aceite: [{ texto: 'faz o pedido', teste: 'a.test.ts > caso feliz' }],
       impacto: 'modulo do cenario', riscos: ['nenhum identificado'], dependencias_novas: [],
       proporcionalidade: 'do tamanho do pedido',
+      discordancia: DISCORDANCIA_SEM_OBJECAO,
     }
     escrever(c, `docs-mentor/tarefas/abertas/${id}.json`, JSON.stringify(t, null, 2))
     escrever(c, `docs-mentor/tarefas/abertas/${id}.md`,

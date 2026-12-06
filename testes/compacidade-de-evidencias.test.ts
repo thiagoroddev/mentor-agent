@@ -104,6 +104,7 @@ describe('Compacidade de evidências no JSON (Fatia D3)', () => {
     }
 
     try {
+      mkdirSync(c.abertas, { recursive: true })
       writeFileSync(arquivoTarefa, JSON.stringify(tarefaTeste, null, 2), 'utf8')
 
       // Executa criterio com comando gerando 25 linhas
@@ -199,6 +200,7 @@ describe('Compacidade de evidências no JSON (Fatia D3)', () => {
     }
 
     try {
+      mkdirSync(c.abertas, { recursive: true })
       writeFileSync(arquivoTarefa, JSON.stringify(tarefaTeste, null, 2), 'utf8')
 
       // String longa de 1500 caracteres

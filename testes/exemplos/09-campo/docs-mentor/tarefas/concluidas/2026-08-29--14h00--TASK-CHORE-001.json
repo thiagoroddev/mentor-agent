@@ -1,69 +1,77 @@
 {
-  "id": "TASK-RF-001",
+  "id": "TASK-CHORE-001",
   "revisao_incremental_requerida": false,
-  "tipo": "RF",
-  "titulo": "Exportar relatorio em CSV",
+  "tipo": "CHORE",
+  "titulo": "Trabalho que fecha",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
   "urgencia": "normal",
   "esforco": {
     "humano": "P",
-    "ia": "M"
+    "ia": "P"
   },
   "depende_de": [],
   "ordem_motivo": null,
   "fila": "ciclo",
   "ordem": null,
-  "origem": "RF-1",
-  "requisitos": [
-    "RF-1"
-  ],
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "29/08/26 14:00",
   "iniciada_em": "29/08/26 14:00",
   "commit_base": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
-  "concluida_em": null,
+  "concluida_em": "29/08/26 14:00",
   "plano": {
     "muda": [
-      "src/relatorio/exportar.ts - serializa as linhas em CSV"
+      "a.ts"
     ],
     "criterios_aceite": [
       {
-        "texto": "o arquivo abre no editor de planilha com as colunas separadas",
-        "teste": "exportar.test.ts > separa colunas com virgula dentro do campo"
+        "texto": "faz o pedido",
+        "teste": "nao se aplica: manutencao"
       }
     ],
-    "impacto": "modulo de relatorio",
-    "riscos": [
-      "virgula dentro do campo de texto"
-    ],
+    "impacto": "nenhum",
+    "riscos": [],
     "dependencias_novas": [],
-    "proporcionalidade": "pediram exportar, exporta. Nenhum artefato novo."
+    "proporcionalidade": "do tamanho do pedido",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "Nada a objetar",
+      "o_que_existe_pronto_80_porcento": "Nenhuma conhecida"
+    }
   },
   "gates": {
     "testes": {
       "rotulo": "APROVADO",
-      "vermelho_em": "29/08/26 14:00",
-      "comando": "echo \"42 passed, 0 failed\"",
+      "vermelho_em": null,
+      "comando": "echo \"5 passed\"",
       "codigo_saida": 0,
-      "saida": "42 passed, 0 failed",
+      "saida": "5 passed",
       "executado_em": "29/08/26 14:00",
       "commit_execucao": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
-      "arvore_hash": "73a438bd3c82560101d86f61cde0ad49d9e99749",
+      "arvore_hash": "c48cd4d8c0ef05ed26a4da56787ce8b9b7b5a4ba",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-001-testes-1796591619226.log",
-      "chave_cache": "07717157a9b5d9350c29a218e4e876cb60bd06f542eed1d1bea11c98dab00fc4",
-      "digest_insumos": "73a438bd3c82560101d86f61cde0ad49d9e99749",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-001-testes-1796595926367.log",
+      "chave_cache": "8d7d077f9bc0ad176c93e623caf4a9c586dd7945a341184e684a9928aa5657ea",
+      "digest_insumos": "c48cd4d8c0ef05ed26a4da56787ce8b9b7b5a4ba",
       "vermelho_dispensado": null
     }
   },
-  "achados": [],
+  "achados": [
+    {
+      "classe": 3,
+      "descricao": "consulta sem indice",
+      "destino": "divida_tecnica",
+      "ref": "DT-1"
+    }
+  ],
   "validacao": "nao_requer",
   "validado_em": null,
   "validacao_motivo": null,
@@ -73,12 +81,12 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-08-29--14h00--TASK-CHORE-001--estudo-humano.md",
   "revisao_de_task": {
     "em": "29/08/26 14:00",
     "commit_base": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
     "digest_do_codigo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "duracao_ms": 19,
+    "duracao_ms": 18,
     "linhas_adicionadas": 0,
     "arquivos": [],
     "carregado": [],
