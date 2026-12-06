@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Fatia A: correcoes de campo do motor_fisica_bolas (links da vista, escape octal do git, instalar pela raiz, arquivos alheios no finalizar)",
   "fatia_de": "TASK-CHORE-022",
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "06/12/26 18:00",
   "iniciada_em": "06/12/26 18:01",
   "commit_base": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
-  "concluida_em": null,
+  "concluida_em": "06/12/26 19:49",
   "plano": {
     "muda": [
       ".mentor/scripts/vistas.ts",
@@ -40,6 +40,7 @@
       ".mentor/manifesto.json",
       "testes/correcoes-de-campo-pos-0-18.test.ts",
       "testes/cenarios/31-testes-de-unidade.ts",
+      "testes/exemplos/**",
       "CHANGELOG.md"
     ],
     "criterios_aceite": [
@@ -50,8 +51,8 @@
           "comando": "node --input-type=module -e 'import \"./testes/correcoes-de-campo-pos-0-18.test.ts\"; const { executarSuites } = await import(\"./testes/vitest-local.ts\"); const r = await executarSuites(); console.log(r.total + \" testes, \" + r.falhas.length + \" falhas\"); process.exitCode = r.total > 0 && r.falhas.length === 0 ? 0 : 1;'",
           "codigo_saida": 0,
           "saida": "8 testes, 0 falhas",
-          "log_ref": "docs/.evidencias/logs/TASK-CHORE-023-criterio-0-1796591895760.log",
-          "executado_em": "06/12/26 18:18"
+          "log_ref": "docs/.evidencias/logs/TASK-CHORE-023-criterio-0-1796597189832.log",
+          "executado_em": "06/12/26 19:46"
         }
       },
       {
@@ -62,7 +63,7 @@
           "codigo_saida": 0,
           "saida": "Coberto pela mesma execucao do criterio 0 (testes/correcoes-de-campo-pos-0-18.test.ts: 8 testes, 0 falhas; com os scripts da 0.18.0, 7 dos 8 falham).",
           "log_ref": null,
-          "executado_em": "06/12/26 18:18"
+          "executado_em": "06/12/26 19:46"
         }
       },
       {
@@ -73,7 +74,7 @@
           "codigo_saida": 0,
           "saida": "Coberto pela mesma execucao do criterio 0 (testes/correcoes-de-campo-pos-0-18.test.ts: 8 testes, 0 falhas; com os scripts da 0.18.0, 7 dos 8 falham).",
           "log_ref": null,
-          "executado_em": "06/12/26 18:18"
+          "executado_em": "06/12/26 19:46"
         }
       },
       {
@@ -84,7 +85,7 @@
           "codigo_saida": 0,
           "saida": "Coberto pela mesma execucao do criterio 0 (testes/correcoes-de-campo-pos-0-18.test.ts: 8 testes, 0 falhas; com os scripts da 0.18.0, 7 dos 8 falham).",
           "log_ref": null,
-          "executado_em": "06/12/26 18:18"
+          "executado_em": "06/12/26 19:46"
         }
       },
       {
@@ -93,9 +94,9 @@
         "evidencia": {
           "comando": null,
           "codigo_saida": 0,
-          "saida": "NAO CUMPRIDO POR CAUSA PREEXISTENTE: npm run verify sai 1 com 10 de 33 cenarios falhando (01, 04, 09, 12, 21, 22, 26, 27, 28, 33). Os mesmos 10 falham num clone limpo da v0.18.0 (678aed7): nenhuma regressao desta tarefa. Manifesto e tipos verdes; gates declarados (tipos, testes --unidade) aprovados; verificar APROVADO sem achado novo.",
+          "saida": "npm run verify saiu 0 em 06/12/26 depois do merge da TASK-CHORE-027 (65fd472) e do retomar: manifesto, tipos e 33 de 33 cenarios verdes. node mentor.mjs verificar APROVADO.",
           "log_ref": null,
-          "executado_em": "06/12/26 18:18"
+          "executado_em": "06/12/26 19:46"
         }
       }
     ],
@@ -184,16 +185,16 @@
       "comando": "npx tsc --noEmit",
       "codigo_saida": 0,
       "saida": "",
-      "executado_em": "06/12/26 18:17",
-      "commit_execucao": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
-      "arvore_hash": "942586a458f9a5cf1997cfd1927e2b48cd8ec290",
+      "executado_em": "06/12/26 19:45",
+      "commit_execucao": "65fd472616a77696b3b75c90ca8c3e5d4d72f575",
+      "arvore_hash": "cbddcc8093a88ec94f9fd1035e72368bbdf24f1d",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs/.evidencias/logs/TASK-CHORE-023-tipos-1796591822469.log",
-      "chave_cache": "19d7c4a0ef61f55cfa79cfffd6c26f3a7493c65a52c9760b533a3188e5b6ed4b",
-      "digest_insumos": "942586a458f9a5cf1997cfd1927e2b48cd8ec290",
+      "log_ref": "docs/.evidencias/logs/TASK-CHORE-023-tipos-1796597131094.log",
+      "chave_cache": "c864bd80435138a7bf645ced6536bdefbfc04c7f07ab94fd9ec8420d24d072f8",
+      "digest_insumos": "cbddcc8093a88ec94f9fd1035e72368bbdf24f1d",
       "vermelho_dispensado": null
     },
     "testes": {
@@ -202,16 +203,16 @@
       "comando": "node testes/executar.ts --unidade",
       "codigo_saida": 0,
       "saida": "REV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-002: APROVADO · TASK-CHORE-123 · 0 achado(s)\n... [431 linhas omitidas] ...\n\n✗ Resolucao finalizada com erro: ha falhas ou marcadores de conflito pendentes fora do Git.\n! Aviso: TASK-RF-003 mantem dependencias de ex-irmas (TASK-RF-002). Verifique se ainda fazem sentido.",
-      "executado_em": "06/12/26 18:17",
-      "commit_execucao": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
-      "arvore_hash": "942586a458f9a5cf1997cfd1927e2b48cd8ec290",
+      "executado_em": "06/12/26 19:46",
+      "commit_execucao": "65fd472616a77696b3b75c90ca8c3e5d4d72f575",
+      "arvore_hash": "cbddcc8093a88ec94f9fd1035e72368bbdf24f1d",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs/.evidencias/logs/TASK-CHORE-023-testes-1796591879169.log",
-      "chave_cache": "4886e4bcfe7d79ed70a9b4668ebaa61fa9deacdbd9de15a8a996cb789d908f97",
-      "digest_insumos": "942586a458f9a5cf1997cfd1927e2b48cd8ec290",
+      "log_ref": "docs/.evidencias/logs/TASK-CHORE-023-testes-1796597185689.log",
+      "chave_cache": "e8fa81a392cc6d4234d9e9bb86144a1f7bcacf19182a59d526877043f2e10e3c",
+      "digest_insumos": "cbddcc8093a88ec94f9fd1035e72368bbdf24f1d",
       "vermelho_dispensado": null
     }
   },
@@ -225,7 +226,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-12-06--19h49--TASK-CHORE-023--estudo-humano.md",
   "plano_do_epico": null,
   "plano_ref": {
     "arquivo": "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-a-correcoes-de-campo.md",
@@ -233,40 +234,46 @@
     "secao": null,
     "manifesto": {
       "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-a-correcoes-de-campo.md": "1b574cb58eaed55723807d2454805d8e19a4f6304de78d1627b43ea3a0535899",
-      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-a-correcoes-de-campo.contrato.json": "fbdb8487f0f748d0989d860fbad49fc9dc8788c8f70a3187eaa07b3057bccd23",
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-a-correcoes-de-campo.contrato.json": "18c4de2e11330b9f7600a5d3a254a2edd5211c63e735ce4f8c83d2f1dfd37793",
       "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/README.md": "cca009dc5dd258fdff3d2b2348ab2909b58978f9cd8131aa93c226de23950192"
     }
   },
   "revisao_de_task": {
-    "em": "06/12/26 18:08",
+    "em": "06/12/26 19:47",
     "commit_base": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
-    "digest_do_codigo": "5c98428bcc0786ded35b3ce1deb9092bc7f37e99b4aab92f047ea9d8c1c16776",
-    "duracao_ms": 51,
-    "linhas_adicionadas": 947,
+    "digest_do_codigo": "90b511133731b43fcf7fff58d8adf42375296104cfa5b30245617aea908b5ddd",
+    "duracao_ms": 82,
+    "linhas_adicionadas": 731,
     "arquivos": [
-      ".mentor/scripts/cmd-tarefa.ts",
-      ".mentor/scripts/cmd-verificar.ts",
+      "testes/apoio.ts",
+      "testes/cenarios/01-ciclo-basico.ts",
+      "testes/cenarios/04-tdd.ts",
+      "testes/cenarios/09-campo.ts",
+      "testes/cenarios/12-auditoria.ts",
+      "testes/cenarios/21-concorrencia-git-e-dispensas.ts",
+      "testes/cenarios/22-cadencia-diff-e-validacao-manual.ts",
+      "testes/cenarios/26-auditoria-por-tarefa.ts",
+      "testes/cenarios/27-travas-de-fechamento-e-entrega.ts",
+      "testes/cenarios/28-wip-e-merge.ts",
       "testes/cenarios/31-testes-de-unidade.ts",
+      "testes/cenarios/33-trabalho-paralelo.ts",
+      "testes/compacidade-de-evidencias.test.ts",
       "testes/correcoes-de-campo-pos-0-18.test.ts",
       "testes/exemplos/01-ciclo-basico/docs-mentor/contexto.json",
-      "testes/exemplos/01-ciclo-basico/docs-mentor/requisitos/requisitos.json",
-      "testes/exemplos/01-ciclo-basico/docs-mentor/tarefas/abertas/TASK-RF-001.json",
-      "testes/exemplos/01-ciclo-basico/docs-mentor/tarefas/recusas.jsonl",
+      "testes/exemplos/01-ciclo-basico/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-RF-001.json",
       "testes/exemplos/02-epico-fatiado/docs-mentor/contexto.json",
       "testes/exemplos/03-recusas/docs-mentor/contexto.json",
       "testes/exemplos/03-recusas/docs-mentor/tarefas/abertas/TASK-CHORE-001.json",
       "testes/exemplos/03-recusas/docs-mentor/tarefas/recusas.jsonl",
       "testes/exemplos/04-tdd/docs-mentor/contexto.json",
-      "testes/exemplos/04-tdd/docs-mentor/tarefas/abertas/TASK-RF-001.json",
       "testes/exemplos/04-tdd/docs-mentor/tarefas/abertas/TASK-SPIKE-001.json",
-      "testes/exemplos/04-tdd/docs-mentor/tarefas/recusas.jsonl",
+      "testes/exemplos/04-tdd/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-RF-001.json",
       "testes/exemplos/05-verificacao/docs-mentor/contexto.json",
       "testes/exemplos/06-doctor/docs-mentor/contexto.json",
       "testes/exemplos/07-entrega/docs-mentor/contexto.json",
       "testes/exemplos/08-lancamento/docs-mentor/contexto.json",
       "testes/exemplos/09-campo/docs-mentor/contexto.json",
-      "testes/exemplos/09-campo/docs-mentor/tarefas/abertas/TASK-CHORE-001.json",
-      "testes/exemplos/09-campo/docs-mentor/tarefas/recusas.jsonl",
+      "testes/exemplos/09-campo/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-CHORE-001.json",
       "testes/exemplos/11-rascunho-vazio/docs-mentor/contexto.json",
       "testes/exemplos/11-rascunho/docs-mentor/contexto.json",
       "testes/exemplos/13-referencias/docs-mentor/contexto.json",
@@ -278,7 +285,8 @@
       "testes/exemplos/18-robustez-gates-e-absorcao/docs-mentor/tarefas/abertas/TASK-RF-002.json",
       "testes/exemplos/19-skills-nativas-e-seguranca/docs-mentor/contexto.json",
       "testes/exemplos/20-evidencia-externa-e-narrativa/docs-mentor/contexto.json",
-      "testes/exemplos/20-evidencia-externa-e-narrativa/docs-mentor/tarefas/abertas/TASK-RF-001.json"
+      "testes/exemplos/20-evidencia-externa-e-narrativa/docs-mentor/tarefas/abertas/TASK-RF-001.json",
+      "testes/heranca-hashes-e-revisao.test.ts"
     ],
     "carregado": [
       "habilidade:revisao",
@@ -290,7 +298,7 @@
       "nao_conferidos": [],
       "erro": null
     },
-    "escopo_examinado": "O que o comando listou (testes/correcoes-de-campo-pos-0-18.test.ts, testes/cenarios/31-testes-de-unidade.ts) e, lido a mao porque neste repositorio .mentor/ igual ao manifesto conta como pacote intacto e sai do escopo, o diff de .mentor/scripts/vistas.ts, cmd-verificar.ts, cmd-revisar.ts, cmd-tarefa.ts, cmd-pacote.ts, cmd-merge.ts, cmd-hooks.ts, laboratorio.ts e cli.ts. Habilidades carregadas: revisao (modo leve) e test-design. Lint nao declarado no contexto: nada conferido por regra.",
+    "escopo_examinado": "Depois do merge da TASK-CHORE-027 (65fd472) e do retomar. O comando listou 42 arquivos desde 678aed7, incluindo os da 027 (testes/apoio.ts, cenarios 01/04/09/12/21/22/26/27/28/33, compacidade e heranca), que foram revisados na propria TASK-CHORE-027 e nao foram reexaminados aqui. Desta tarefa: testes/correcoes-de-campo-pos-0-18.test.ts, testes/cenarios/31-testes-de-unidade.ts, os exemplos regenerados (so mudam SHA da HEAD e, nos 13/14/17, o destino entre <> de referencias.md) e, lido a mao porque .mentor/ igual ao manifesto conta como pacote intacto, o diff de .mentor/scripts (vistas, cmd-verificar, cmd-revisar, cmd-tarefa, cmd-pacote, cmd-merge, cmd-hooks, laboratorio, cli). Habilidades: revisao (modo leve) e test-design. Lint nao declarado.",
     "achados": [
       {
         "nivel": "observacao",
@@ -318,7 +326,43 @@
         "sugestao": "Avaliar em rascunho proprio se o repositorio do pacote deve tratar .mentor/ como codigo do projeto.",
         "destino": "tarefa",
         "motivo": null
+      },
+      {
+        "nivel": "recomendacao",
+        "arquivo": ".mentor/scripts/cmd-revisar.ts",
+        "linha": 117,
+        "problema": "A revisao de task mede o escopo desde o commit_base (ou o merge-base com a main) e ignora as pausas: depois de pausar a 023 e trazer a 027, ela lista os arquivos da 027 como desta tarefa, enquanto o finalizar exclui o intervalo pausa-retomada. E a entrada de 25/10/26 do motor_fisica_bolas, que a correcao de merge-base da 0.18.0 nao cobriu.",
+        "sugestao": "Fazer o escopo da revisao seguir os mesmos intervalos do finalizar (commit_base..commit_pausa e commit_retomada..arvore), com teste de pausa+merge.",
+        "destino": "tarefa",
+        "motivo": null
       }
+    ]
+  },
+  "pausas": [
+    {
+      "pausada_em": "06/12/26 19:11",
+      "retomada_em": "06/12/26 19:41",
+      "motivo": "libera a vaga para a TASK-CHORE-027, que deixa a suite verde",
+      "bloqueada_por": [],
+      "commit_pausa": "9f1b9cc58ac9a0e18f244b7f27625eaf4f4faaf1",
+      "commit_retomada": "65fd472616a77696b3b75c90ca8c3e5d4d72f575"
+    }
+  ],
+  "pausada_em": "06/12/26 19:11",
+  "pausa_motivo": "libera a vaga para a TASK-CHORE-027, que deixa a suite verde",
+  "bloqueada_por": [],
+  "memoria_operacional": {
+    "resultado": "Vista de referencias e verificar aceitam caminho com espaco, travessao, acento, parenteses e crase; git sem escape octal na revisao de task, no escopo do finalizar e nos demais leitores de caminho; instalar pela raiz para e aponta o npx; --artefatos-locais aceita arquivo de trabalho fora do laboratorio e o impedimento de escopo sugere .git/info/exclude.",
+    "aprendizados": [
+      "git so cita caminho com nao-ASCII, aspas, barra invertida ou controle; espaco passa cru. -c core.quotepath=false resolve o nao-ASCII, -z resolveria todos.",
+      "O verificar nao examinava link com espaco ou parenteses no destino: link que nao casa o regex e link aprovado pareciam iguais.",
+      "Crase no destino de link conflita com a remocao de codigo em linha do verificar; codificar como %60."
+    ],
+    "limites_conhecidos": [
+      "cmd-resolver, integracao e panorama seguem sem quotepath=false: so afetam mensagens com nomes de gerados e de tarefas.",
+      "Nome de arquivo com aspas, barra invertida ou quebra de linha continua citado pelo git.",
+      "Lista negativa de extensoes de codigo em --artefatos-locais nao e exaustiva.",
+      "A revisao de task ainda mede o escopo sem descontar pausas; o finalizar desconta."
     ]
   }
 }

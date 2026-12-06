@@ -71,6 +71,11 @@ Primeira da onda, detalhada para execução. Carga M, complexidade moderada (aco
 - `cmd-auditar.ts` já usava `core.quotepath=false` no `git()` dele: saiu da lista de mudanças reais, ficou no
   contrato como conferido.
 
+- `plano.muda` ganhou `testes/exemplos/**`: a suíte completa regenera esses exemplos rastreados, e o commit WIP
+  da pausa (`9f1b9cc`, autorizado pelo mantenedor para liberar a vaga à TASK-CHORE-027) levou os gerados pela suíte
+  ainda vermelha. No merge da 027 (`65fd472`) a pasta ficou idêntica à da 027; o que a fatia muda de fato nela são
+  os `referencias.md` dos exemplos 13, 14 e 17 (destino entre `<>`).
+
 ## Desfecho e Validação Real
 
 **Comportamento observado.** O escape octal foi reproduzido antes de corrigir: `git ls-files --others` devolve
@@ -97,12 +102,18 @@ varredura nova não acusou nada.
 de `testes/correcoes-de-campo-pos-0-18.test.ts` falham; com a correção, os 8 passam.
 
 **Gates.** `task gates`: tipos (`npx tsc --noEmit`) e testes (`node testes/executar.ts --unidade`) APROVADOS;
-`node mentor.mjs verificar` APROVADO. **`npm run verify` sai 1:** 10 de 33 cenários falham (01, 04, 09, 12, 21, 22,
-26, 27, 28, 33), e os mesmos 10 falham num clone limpo da v0.18.0 (`678aed7`). Causa principal vista nos logs: a
-validação de discordância da 0.18.0 barra o `finalizar` dos cenários, que não preenchem as três chaves. Não é
-regressão desta tarefa, mas o critério 4 ("`npm run verify` verde") **não está cumprido**; a evidência gravada
-diz isso no texto, apesar do rótulo "evidenciado" que o CLI imprime. Uma rodada intermediária mostrou 18 falhas
-porque eu editei scripts depois de o `verify` gerar o manifesto; com o manifesto regenerado, voltou às 10.
+`node mentor.mjs verificar` APROVADO; **`npm run verify` saiu 0 com 33 de 33 cenários** depois do merge da
+TASK-CHORE-027 (`65fd472`). Antes disso a suíte completa falhava em 10 cenários, os mesmos de um clone limpo da
+v0.18.0: a validação de discordância da 0.18.0 barrava o `finalizar` dos cenários. Por ordem do mantenedor, a 023
+foi pausada com commit WIP local (`9f1b9cc`) para liberar a vaga, a 027 consertou os cenários e foi commitada no
+ramo dela (`e8e0a3f`), e o merge local trouxe a correção para o `eficiente`. No merge, `testes/exemplos/` ficou
+igual ao da 027 (saída regenerada), `docs/contexto.json` passou pelo `resolver-gerados`, e o `backlog.md` da pausa
+saiu do stage para o merge ficar coerente com o WIP. Uma rodada intermediária mostrou 18 falhas porque editei
+scripts depois de o `verify` gerar o manifesto.
+
+**Achado na retomada.** A revisão de task ignora as pausas: depois do merge ela listou os arquivos da 027 como
+desta tarefa, enquanto o `finalizar` exclui o intervalo pausa-retomada. É a entrada de 25/10/26 do motor, que a
+correção de merge-base da 0.18.0 não cobriu. Registrado como recomendação com destino tarefa, não corrigido aqui.
 
 ```json mentor:memoria
 {
@@ -115,7 +126,8 @@ porque eu editei scripts depois de o `verify` gerar o manifesto; com o manifesto
   "limites_conhecidos": [
     "cmd-resolver, integracao e panorama seguem sem quotepath=false: so afetam mensagens com nomes de gerados e de tarefas.",
     "Nome de arquivo com aspas, barra invertida ou quebra de linha continua citado pelo git.",
-    "Lista negativa de extensoes de codigo em --artefatos-locais nao e exaustiva."
+    "Lista negativa de extensoes de codigo em --artefatos-locais nao e exaustiva.",
+    "A revisao de task ainda mede o escopo sem descontar pausas; o finalizar desconta."
   ]
 }
 ```

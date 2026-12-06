@@ -15,6 +15,7 @@
     ".mentor/manifesto.json",
     "testes/correcoes-de-campo-pos-0-18.test.ts",
     "testes/cenarios/31-testes-de-unidade.ts",
+    "testes/exemplos/**",
     "CHANGELOG.md"
   ],
   "criterios_aceite": [

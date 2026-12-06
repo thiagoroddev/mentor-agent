@@ -22,7 +22,7 @@
   "sem_requisito_motivo": "teste de gate",
   "criada_em": "29/08/26 14:00",
   "iniciada_em": "29/08/26 14:00",
-  "commit_base": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
+  "commit_base": "65fd472616a77696b3b75c90ca8c3e5d4d72f575",
   "concluida_em": null,
   "plano": {
     "muda": [
@@ -74,19 +74,19 @@
     "build": {
       "rotulo": "INVÁLIDO como gate",
       "vermelho_em": null,
-      "comando": "arquivo:/run/media/thiagorod/HD-Ubuntu/repo-meus-ubuntu/mentor-agent/.claude/worktrees/lucid-roentgen-3f0812/testes/exemplos/20-evidencia-externa-e-narrativa/vazio.log",
+      "comando": "arquivo:/run/media/thiagorod/HD-Ubuntu/repo-meus-ubuntu/mentor-agent/testes/exemplos/20-evidencia-externa-e-narrativa/vazio.log",
       "codigo_saida": 0,
       "saida": "",
       "executado_em": "29/08/26 14:00",
-      "commit_execucao": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
-      "arvore_hash": "d64325821c4cbc29335ea2e577b573f4a44cf3f5",
+      "commit_execucao": "65fd472616a77696b3b75c90ca8c3e5d4d72f575",
+      "arvore_hash": "3dd2542e292c0b439d0a7d1d48e8e672b6b0bffa",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": "Saída vazia: o comando não produziu evidência verificável",
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-001-build-1796595947286.log",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-001-build-1796596956582.log",
       "chave_cache": null,
-      "digest_insumos": "d64325821c4cbc29335ea2e577b573f4a44cf3f5",
+      "digest_insumos": "3dd2542e292c0b439d0a7d1d48e8e672b6b0bffa",
       "vermelho_dispensado": null
     }
   },
