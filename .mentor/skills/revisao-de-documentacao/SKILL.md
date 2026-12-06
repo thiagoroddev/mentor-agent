@@ -62,5 +62,6 @@ código (arquivo e identificador), o impacto e a proposta. Na revisão geral, o 
 
 - Não corrija o documento durante a revisão, nem "aproveite" para reescrever.
 - Não proponha documentar estrutura de pastas, lista de arquivos ou descrição de struct.
-- Não copie nem mova documentação entre a pasta do produto e `docs-mentor/`: o mapa aponta, não duplica.
+- Não copie nem mova documentação entre a pasta do produto e `docs-mentor/`: o mapa aponta, não duplica
+  (`ref nova --sistema mapa-da-documentacao --pergunta "..."`).
 - Não transforme cada achado em tarefa de documentação: agrupe por documento, e o humano decide o destino.

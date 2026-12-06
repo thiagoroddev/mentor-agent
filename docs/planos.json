@@ -201,5 +201,13 @@
     "sha256": "7b74a6b62f63ae50705152a4b1b907800f2dff04d7375a8cc5fae671e90c7a54",
     "secao": null,
     "registrado_em": "06/12/26"
+  },
+  {
+    "id": "PLAN-fatia-c-mapa-e-dono-das-pastas",
+    "titulo": "Fatia C: mapa pergunta → documento e dono das pastas",
+    "arquivo": "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-c-mapa-e-dono-das-pastas.md",
+    "sha256": "b47f53fec0b312da5907aaa193f10df1f6ef75645f25e62fac3cea0f81441afc",
+    "secao": null,
+    "registrado_em": "06/12/26"
   }
 ]

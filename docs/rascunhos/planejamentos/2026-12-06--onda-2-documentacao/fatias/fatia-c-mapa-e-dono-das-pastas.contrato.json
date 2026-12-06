@@ -1,0 +1,107 @@
+{
+  "versao": 2,
+  "muda": [
+    ".mentor/esquemas/referencia.json",
+    ".mentor/scripts/tipos.ts",
+    ".mentor/scripts/cmd-referencia.ts",
+    ".mentor/scripts/vistas.ts",
+    ".mentor/scripts/cmd-verificar.ts",
+    ".mentor/scripts/cli.ts",
+    ".mentor/processos/inicializacao.md",
+    ".mentor/skills/revisao-de-documentacao/SKILL.md",
+    ".mentor/manifesto.json",
+    "testes/mapa-da-documentacao.test.ts",
+    "testes/cenarios/31-testes-de-unidade.ts",
+    "testes/exemplos/**",
+    "CHANGELOG.md"
+  ],
+  "criterios_aceite": [
+    {
+      "texto": "ref nova --pergunta grava a pergunta e a vista lista o mapa pergunta -> documento com link que o verificar resolve, inclusive caminho com espaco.",
+      "teste": "testes/mapa-da-documentacao.test.ts > mapa na vista",
+      "evidencia": null
+    },
+    {
+      "texto": "referencias.json antigo, sem pergunta, gera a mesma tabela de referencias e nenhum achado novo.",
+      "teste": "testes/mapa-da-documentacao.test.ts > compatibilidade sem pergunta",
+      "evidencia": null
+    },
+    {
+      "texto": "Entrada mapa-da-documentacao sem pergunta vira achado no verificar e e recusada pelo ref nova; com pergunta, nao.",
+      "teste": "testes/mapa-da-documentacao.test.ts > mapa sem pergunta",
+      "evidencia": null
+    },
+    {
+      "texto": "npm run verify verde.",
+      "teste": "npm run verify",
+      "evidencia": null
+    }
+  ],
+  "impacto": "Pacote mentor-agent: campo opcional novo em referencias.json, secao nova na vista referencias.md, uma regra nova no verificar e no ref nova, e a regra de dono das pastas no processo de inicializacao. Projetos que ja usam sistema mapa-da-documentacao sem pergunta passam a receber achado no verificar ate migrar titulo para pergunta.",
+  "riscos": [
+    "Quebrar referencias.json existentes ou mudar a vista de quem nao usa pergunta.",
+    "O achado novo no verificar barrar projetos consumidores (motor_fisica_bolas tem 10 entradas a migrar).",
+    "Estourar o teto de texto de inicializacao.md."
+  ],
+  "dependencias_novas": [],
+  "proporcionalidade": "Standard. Pediram que o mapa pergunta -> documento deixe de ser convencao e que verificar barre entrada sem pergunta, com a regra de dono das pastas; proponho um campo opcional, uma secao na vista que ja existe, uma regra no verificar e no ref nova, e duas frases de processo. Nenhum comando nem arquivo de dados novo: o mapa reusa referencias.json e sua vista.",
+  "decisoes_aplicaveis": {
+    "motivo_ausencia": "Nao ha pasta de ADRs nem habilidade de consistencia gerada neste repositorio (conferido em 06/12/2026). Decisao D3 do epico aprovada pelo mantenedor em 06/12/2026."
+  },
+  "reuso": {
+    "existentes": [
+      ".mentor/scripts/vistas.ts gerarReferenciasMd, destinoDeLink e emCodigo (Fatia A)",
+      ".mentor/scripts/cmd-verificar.ts referencias() e links()",
+      ".mentor/scripts/cmd-referencia.ts novaReferencia",
+      "testes/vitest-local.ts e o padrao de CLI com MENTOR_RAIZ de testes/correcoes-de-campo-pos-0-18.test.ts"
+    ],
+    "novos": [
+      {
+        "artefato": "mapa-da-documentacao.test.ts",
+        "local": "testes",
+        "motivo": "Provas comportamentais do campo pergunta, da secao do mapa, da compatibilidade e da regra do verificar."
+      }
+    ],
+    "motivo_sem_reuso": null
+  },
+  "habilidades": {
+    "planejamento": [
+      {
+        "nome": "planejamento",
+        "motivo": "Refinar a fatia antes da execucao.",
+        "origem": ".mentor/skills/planejamento/SKILL.md"
+      }
+    ],
+    "execucao": [
+      {
+        "nome": "test-design",
+        "motivo": "Prova comportamental e caso de compatibilidade com dados antigos.",
+        "origem": ".mentor/skills/test-design/SKILL.md"
+      },
+      {
+        "nome": "data-modeling",
+        "motivo": "Campo opcional novo em registro persistido pelos projetos, sem migracao.",
+        "origem": ".mentor/skills/data-modeling/SKILL.md"
+      }
+    ]
+  },
+  "avaliacao": {
+    "planejamento": {
+      "complexidade": "moderada",
+      "dimensao_dominante": "acoplamento",
+      "justificativa": "Esquema, tipo, comando, vista e verificar compartilham o mesmo registro ja gravado nos projetos.",
+      "perfil_modelo": "geral",
+      "effort": "medio"
+    },
+    "execucao": {
+      "complexidade": "moderada",
+      "dimensao_dominante": "acoplamento",
+      "justificativa": "Mudancas pequenas em varios pontos do mesmo registro; o risco e a compatibilidade com referencias.json existentes.",
+      "perfil_modelo": "geral",
+      "effort": "medio"
+    }
+  },
+  "documentos_herdados": [
+    "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/README.md"
+  ]
+}

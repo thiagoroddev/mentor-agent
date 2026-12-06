@@ -4,7 +4,7 @@ import { caminhos, existe, lerJson, lerTexto, listar, relativo } from './arquivo
 import { comparar } from './cmd-regras.ts'
 import { conferirIntegridadePatches } from './cmd-patches.ts'
 import { carregarContexto, carregarInvariantes, carregarReferencias, carregarRequisitos, carregarTarefas } from './vistas.ts'
-import { MARCADOR } from './tipos.ts'
+import { MARCADOR, SISTEMA_MAPA_DA_DOCUMENTACAO } from './tipos.ts'
 import { problemasDoInventario } from './laboratorio.ts'
 import { AVISO_AGENTES, LIMITE_AGENTES, estadoDasSkills, estadoDoBloco, problemasDasSkills } from './instalar.mjs'
 import { verificarConsistenciaAdrs } from './adrs.ts'
@@ -232,6 +232,13 @@ function referencias(): Achado[] {
     if (!ref.id || !ref.onde) {
       achados.push({ familia: 'referencia', onde: 'docs-mentor/referencias.json', problema: 'referencia incompleta (id ou onde ausente)' })
       continue
+    }
+    if (ref.sistema === SISTEMA_MAPA_DA_DOCUMENTACAO && !ref.pergunta?.trim()) {
+      achados.push({
+        familia: 'referencia',
+        onde: 'docs-mentor/referencias.json',
+        problema: `referencia ${ref.id} do ${SISTEMA_MAPA_DA_DOCUMENTACAO} sem pergunta: diga no campo "pergunta" o que o documento responde que o codigo nao responde`,
+      })
     }
     const alvo = join(c.raiz, ref.onde)
     if (!existeComGrafiaExata(alvo, c.raiz)) {

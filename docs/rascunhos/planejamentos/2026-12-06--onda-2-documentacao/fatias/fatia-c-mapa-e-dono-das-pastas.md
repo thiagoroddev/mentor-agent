@@ -37,6 +37,16 @@ gerado mudar, `CHANGELOG.md`.
 3. Entrada `mapa-da-documentacao` sem `pergunta` vira achado; com `pergunta`, não. Prova: teste do `verificar`.
 4. `npm run verify` verde.
 
+## Refinamento ao puxar a fatia (06/12/2026)
+
+- O `ref nova` também recusa entrada `mapa-da-documentacao` sem `--pergunta`: a regra vale na escrita e no
+  `verificar`.
+- Na vista, entrada com `pergunta` vai só para o mapa; a tabela de referências externas fica com as demais. Sem
+  nenhuma `pergunta`, a vista sai idêntica à de hoje.
+- Teste novo em `testes/mapa-da-documentacao.test.ts`, registrado em `testes/cenarios/31-testes-de-unidade.ts`.
+- A regra de dono coube em `inicializacao.md` (cerca de 250 caracteres, margem de 320): a pergunta abaixo deixa de
+  ser necessária.
+
 ## Pergunta em aberto para o refinamento
 
 Se a regra de dono não couber em `inicializacao.md` sem passar o teto, prefere que ela vá para o guia (consultado

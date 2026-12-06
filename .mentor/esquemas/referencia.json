@@ -9,5 +9,7 @@
   "sistema": null,
   "sistema_nota": "Nome do sistema de origem (ex: esquadro-agents, jira, redmine, planilha).",
   "titulo": null,
+  "pergunta": null,
+  "pergunta_nota": "Pergunta que o documento responde e o codigo nao responde. Com ela, a entrada entra no mapa da documentacao (vista referencias.md). Obrigatoria quando sistema e mapa-da-documentacao.",
   "registrado_em": null
 }

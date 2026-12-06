@@ -515,8 +515,13 @@ export interface ReferenciaExterna {
   onde: string
   sistema?: string | null
   titulo?: string | null
+  /** Pergunta que o documento responde. Com ela, a entrada entra no mapa da documentacao. */
+  pergunta?: string | null
   registrado_em?: string | null
 }
+
+/** Sistema das entradas que formam o mapa pergunta -> documento: nelas a pergunta e' obrigatoria. */
+export const SISTEMA_MAPA_DA_DOCUMENTACAO = 'mapa-da-documentacao'
 
 /**
  * Invariante de dominio ou restricao arquitetural.

@@ -17,6 +17,9 @@ Correções de campo do motor_fisica_bolas (`TASK-CHORE-023`, Fatia A da Onda 2 
 ### Adicionado
 - **Revisão de documentação** (`TASK-CHORE-024`, Fatia B): skill `revisao-de-documentacao` com o critério "documentar só o necessário" (o que o código não diz se mantém; o derivável caro fica enxuto e conferido, apontando para a fonte testada; o derivável barato sai). A revisão geral ganhou o passo 5: conferir a documentação no mesmo SHA, com achados `RG-NNN-Axx` na seção "Documentação". Propõe; não edita documento do produto.
 
+- **Mapa da documentação** (`TASK-CHORE-025`, Fatia C): `referencias.json` aceita `pergunta`, o que o documento responde que o código não responde (`ref nova --pergunta "..."`). A vista `referencias.md` ganha a seção "Mapa da documentação" (pergunta → documento); sem nenhuma `pergunta`, a vista sai como antes. Entrada com `sistema: "mapa-da-documentacao"` sem `pergunta` é recusada pelo `ref nova` e vira achado no `verificar` (migre `titulo` → `pergunta`).
+- **Dono das pastas** (`processos/inicializacao.md`): a pasta de documentação do produto é do produto, `docs-mentor/` é do processo; não se copia nem se move documento entre elas, registra-se no mapa.
+
 ### Alterado
 - **Arquivo de trabalho alheio no `finalizar`.** O impedimento de escopo separa o que não é rastreado e sugere `.git/info/exclude` para arquivo local permanente. `--artefatos-locais` aceita também, com motivo, caminho exato não rastreado fora do laboratório que não seja código nem configuração (um `.blend`, por exemplo).
 

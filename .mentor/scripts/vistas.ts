@@ -398,21 +398,43 @@ export function destinoDeLink(caminho: string): string {
 export function gerarReferenciasMd(): void {
   const c = caminhos()
   const refs = carregarReferencias()
+  const linkDe = (ref: ReferenciaExterna) => ref.onde.startsWith('http')
+    ? `[${ref.onde}](${ref.onde})`
+    : `[${emCodigo(ref.onde)}](${destinoDeLink(`../${ref.onde}`)})`
+  // Entrada com pergunta vai so' para o mapa; sem nenhuma, a vista sai igual a de antes do campo existir.
+  const doMapa = refs.filter((r) => r.pergunta?.trim())
+  const externas = refs.filter((r) => !r.pergunta?.trim())
   const l = [
     '# Referencias e Documentos do Projeto',
     '',
     AVISO,
     '',
+  ]
+  if (doMapa.length) {
+    l.push(
+      '## Mapa da documentacao',
+      '',
+      '> Que pergunta cada documento responde que o codigo nao responde. O mapa aponta; nao copia.',
+      '',
+      '| Pergunta | Documento | ID |',
+      '|---|---|---|',
+      ...doMapa.map((ref) => `| ${celula(ref.pergunta!.trim())} | ${linkDe(ref)} | \`${ref.id}\` |`),
+      '',
+    )
+    if (!externas.length) {
+      escreverTexto(c.docs + '/referencias.md', l.join('\n').trimEnd())
+      return
+    }
+    l.push('## Referencias externas', '')
+  }
+  l.push(
     '> Mapa de links para documentos historicos, externos e complementares do projeto.',
     '',
     '| ID | Descricao | Link / Localizacao | Sistema |',
     '|---|---|---|---|',
-  ]
-  for (const ref of refs) {
-    const link = ref.onde.startsWith('http')
-      ? `[${ref.onde}](${ref.onde})`
-      : `[${emCodigo(ref.onde)}](${destinoDeLink(`../${ref.onde}`)})`
-    l.push(`| \`${ref.id}\` | ${celula(ref.titulo ?? '-')} | ${link} | ${celula(ref.sistema ?? '-')} |`)
+  )
+  for (const ref of externas) {
+    l.push(`| \`${ref.id}\` | ${celula(ref.titulo ?? '-')} | ${linkDe(ref)} | ${celula(ref.sistema ?? '-')} |`)
   }
   if (refs.length === 0) l.push('| | | Nenhuma referencia externa registrada | |')
   escreverTexto(c.docs + '/referencias.md', l.join('\n'))

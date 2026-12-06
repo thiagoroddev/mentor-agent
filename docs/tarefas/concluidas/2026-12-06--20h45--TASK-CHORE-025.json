@@ -1,0 +1,329 @@
+{
+  "id": "TASK-CHORE-025",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Fatia C: mapa pergunta-documento em referencias.json e regra de dono das pastas",
+  "fatia_de": "TASK-CHORE-022",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "G",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-CHORE-023",
+    "TASK-CHORE-024"
+  ],
+  "ordem_motivo": "A e C mexem em gerarReferenciasMd e links(); C acrescenta linhas a habilidade criada em B; o roteiro de D cita a regra de dono das pastas decidida em C",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "06/12/26 18:00",
+  "iniciada_em": "06/12/26 20:32",
+  "commit_base": "53956ab9ba2df507efba4b8978c802510b512f9d",
+  "concluida_em": "06/12/26 20:45",
+  "plano": {
+    "muda": [
+      ".mentor/esquemas/referencia.json",
+      ".mentor/scripts/tipos.ts",
+      ".mentor/scripts/cmd-referencia.ts",
+      ".mentor/scripts/vistas.ts",
+      ".mentor/scripts/cmd-verificar.ts",
+      ".mentor/scripts/cli.ts",
+      ".mentor/processos/inicializacao.md",
+      ".mentor/skills/revisao-de-documentacao/SKILL.md",
+      ".mentor/manifesto.json",
+      "testes/mapa-da-documentacao.test.ts",
+      "testes/cenarios/31-testes-de-unidade.ts",
+      "testes/exemplos/**",
+      "CHANGELOG.md"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "ref nova --pergunta grava a pergunta e a vista lista o mapa pergunta -> documento com link que o verificar resolve, inclusive caminho com espaco.",
+        "teste": "testes/mapa-da-documentacao.test.ts > mapa na vista",
+        "evidencia": {
+          "comando": "node --input-type=module -e 'import \"./testes/mapa-da-documentacao.test.ts\"; const { executarSuites } = await import(\"./testes/vitest-local.ts\"); const r = await executarSuites(); console.log(r.total + \" testes, \" + r.falhas.length + \" falhas\"); process.exitCode = r.total > 0 && r.falhas.length === 0 ? 0 : 1;'",
+          "codigo_saida": 0,
+          "saida": "5 testes, 0 falhas",
+          "log_ref": "docs/.evidencias/logs/TASK-CHORE-025-criterio-0-1796600387832.log",
+          "executado_em": "06/12/26 20:39"
+        }
+      },
+      {
+        "texto": "referencias.json antigo, sem pergunta, gera a mesma tabela de referencias e nenhum achado novo.",
+        "teste": "testes/mapa-da-documentacao.test.ts > compatibilidade sem pergunta",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Coberto pela execucao do criterio 0 (C-3: referencias.json sem pergunta gera a vista identica, conferida linha a linha, e verificar sem achado novo; C-3 passa tambem com o codigo anterior, como deve).",
+          "log_ref": null,
+          "executado_em": "06/12/26 20:39"
+        }
+      },
+      {
+        "texto": "Entrada mapa-da-documentacao sem pergunta vira achado no verificar e e recusada pelo ref nova; com pergunta, nao.",
+        "teste": "testes/mapa-da-documentacao.test.ts > mapa sem pergunta",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Coberto pela execucao do criterio 0 (C-4 achado no verificar; C-5 recusa no ref nova sem gravar). Com os scripts da Fatia B, C-1, C-2, C-4 e C-5 falham.",
+          "log_ref": null,
+          "executado_em": "06/12/26 20:39"
+        }
+      },
+      {
+        "texto": "npm run verify verde.",
+        "teste": "npm run verify",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "npm run verify saiu 0 em 06/12/26: manifesto (101 arquivos), tipos e 33 de 33 cenarios verdes.",
+          "log_ref": null,
+          "executado_em": "06/12/26 20:39"
+        }
+      }
+    ],
+    "pedido_original": "Regra de dono das pastas + mapa como vista gerada. No guia: docs/ (ou a pasta do projeto) e do produto, docs-mentor/ e do processo; nao copiar nem mover documentacao entre elas ao instalar o mentor num projeto em andamento. referencias.json ganha campo de pergunta que o documento responde (hoje usa-se titulo para isso) e gera um mapa; verificar barra link quebrado e entrada sem pergunta. Manter compatibilidade com desinstalar (nada do produto passa a depender de docs-mentor/). Pedido de execucao em 06/12/2026: \"Comece a Fatia C (TASK-CHORE-025): refine o estudo, implemente e pare no Portao 2.\"",
+    "solucao_sugerida": "Campo de pergunta em referencias.json que gera um mapa, e verificar barrando link quebrado e entrada sem pergunta.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Metadado no frontmatter de cada documento do produto (responde: ...), lido por um gerador de indice.",
+        "pegaria_o_caso": "Pegaria, mas poe metadado do mentor dentro dos documentos do produto e cria dependencia ao desinstalar.",
+        "custo": "Editar todo documento do produto e parsear frontmatter de formatos variados."
+      },
+      {
+        "pratica": "Arquivo de mapa separado (mapa.json) com vista propria.",
+        "pegaria_o_caso": "Pegaria, mas duplica referencias.json, que ja tem id, onde, verificacao de destino e vista gerada.",
+        "custo": "Novo esquema, comando, vista e checagem paralelos aos existentes."
+      }
+    ],
+    "problema_canonico": "Registro de metadados de documentacao (catalogo/indice) com campo opcional e compatibilidade retroativa de esquema.",
+    "discordancia": {
+      "o_que_faria_diferente": "Exigir pergunta em toda referencia daria um mapa mais completo, mas quebraria as referencias externas historicas (IDs de outros sistemas), que nao respondem pergunta; por isso a exigencia vale so para sistema mapa-da-documentacao (D3).",
+      "o_que_preocupa": "O achado novo no verificar vai aparecer no motor_fisica_bolas ate ele migrar titulo para pergunta nas 10 entradas MAPA-*: e o aviso desejado, mas e trabalho do projeto depois da proxima versao.",
+      "o_que_existe_pronto_80_porcento": "referencias.json, a vista referencias.md e a checagem de onde inexistente ja existiam; faltava so o campo e a secao."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Indice/sitemap gerado a partir de metadados (mkdocs nav, Docusaurus sidebars)",
+        "Frontmatter com descricao por documento (Diataxis, docs-as-code)"
+      ],
+      "motivo_descarte": "Geradores de site pressupoem uma pasta de documentacao propria e um build; o pacote nao e dono da pasta do produto e so precisa de um indice que a IA leia. Frontmatter mexe nos documentos do produto.",
+      "o_que_resta_construir": "Campo pergunta, secao do mapa na vista existente e a regra no verificar e no ref nova."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Nada que caiba sem build nem dependencia: referencias.json e a vista ja eram 80% do mapa.",
+      "custo_estimado": "zero (sem licenca nem dependencia)",
+      "dependencias_ou_infra": "nenhuma",
+      "tempo_substituido": "nenhum: a alternativa pronta exigiria mais trabalho que o campo"
+    },
+    "impacto": "Pacote mentor-agent: campo opcional novo em referencias.json, secao nova na vista referencias.md, uma regra nova no verificar e no ref nova, e a regra de dono das pastas no processo de inicializacao. Projetos que ja usam sistema mapa-da-documentacao sem pergunta passam a receber achado no verificar ate migrar titulo para pergunta.",
+    "riscos": [
+      "Quebrar referencias.json existentes ou mudar a vista de quem nao usa pergunta.",
+      "O achado novo no verificar barrar projetos consumidores (motor_fisica_bolas tem 10 entradas a migrar).",
+      "Estourar o teto de texto de inicializacao.md."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Standard. Pediram que o mapa pergunta -> documento deixe de ser convencao e que verificar barre entrada sem pergunta, com a regra de dono das pastas; proponho um campo opcional, uma secao na vista que ja existe, uma regra no verificar e no ref nova, e duas frases de processo. Nenhum comando nem arquivo de dados novo: o mapa reusa referencias.json e sua vista.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Campo pergunta em referencias.json, secao Mapa da documentacao na vista, regra no verificar e no ref nova, e a regra de dono das pastas em processos/inicializacao.md e na skill revisao-de-documentacao. A Fatia D cita essa regra no roteiro de desinstalar.",
+      "a_direcao_se_mantem": true,
+      "porque": "O campo coube no registro e na vista existentes sem quebrar referencias antigas (C-3 prova a vista identica), e a regra de dono coube no processo dentro do teto. A Fatia D pode citar a regra no roteiro de desinstalar."
+    },
+    "versao": 2,
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Nao ha pasta de ADRs nem habilidade de consistencia gerada neste repositorio (conferido em 06/12/2026). Decisao D3 do epico aprovada pelo mantenedor em 06/12/2026."
+    },
+    "reuso": {
+      "existentes": [
+        ".mentor/scripts/vistas.ts gerarReferenciasMd, destinoDeLink e emCodigo (Fatia A)",
+        ".mentor/scripts/cmd-verificar.ts referencias() e links()",
+        ".mentor/scripts/cmd-referencia.ts novaReferencia",
+        "testes/vitest-local.ts e o padrao de CLI com MENTOR_RAIZ de testes/correcoes-de-campo-pos-0-18.test.ts"
+      ],
+      "novos": [
+        {
+          "artefato": "mapa-da-documentacao.test.ts",
+          "local": "testes",
+          "motivo": "Provas comportamentais do campo pergunta, da secao do mapa, da compatibilidade e da regra do verificar."
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Refinar a fatia antes da execucao.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Prova comportamental e caso de compatibilidade com dados antigos.",
+          "origem": ".mentor/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "data-modeling",
+          "motivo": "Campo opcional novo em registro persistido pelos projetos, sem migracao.",
+          "origem": ".mentor/skills/data-modeling/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Esquema, tipo, comando, vista e verificar compartilham o mesmo registro ja gravado nos projetos.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Mudancas pequenas em varios pontos do mesmo registro; o risco e a compatibilidade com referencias.json existentes.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    },
+    "documentos_herdados": [
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/README.md"
+    ]
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npx tsc --noEmit",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "06/12/26 20:38",
+      "commit_execucao": "53956ab9ba2df507efba4b8978c802510b512f9d",
+      "arvore_hash": "9b3693b8eb7dea8c82e5271b1098582ac1ab508b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-CHORE-025-tipos-1796600333748.log",
+      "chave_cache": "098a884287a8274efffecaf479be1c46e8cb419be20c953b045757670c5f8ca7",
+      "digest_insumos": "9b3693b8eb7dea8c82e5271b1098582ac1ab508b",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "node testes/executar.ts --unidade",
+      "codigo_saida": 0,
+      "saida": "REV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-002: APROVADO · TASK-CHORE-123 · 0 achado(s)\n... [463 linhas omitidas] ...\n\n✗ Resolucao finalizada com erro: ha falhas ou marcadores de conflito pendentes fora do Git.\n! Aviso: TASK-RF-003 mantem dependencias de ex-irmas (TASK-RF-002). Verifique se ainda fazem sentido.",
+      "executado_em": "06/12/26 20:39",
+      "commit_execucao": "53956ab9ba2df507efba4b8978c802510b512f9d",
+      "arvore_hash": "9b3693b8eb7dea8c82e5271b1098582ac1ab508b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-CHORE-025-testes-1796600384911.log",
+      "chave_cache": "cb7fdf7ff04e102917b9fd826a4ab1cec3979aae41e7497ef7e95620c4570105",
+      "digest_insumos": "9b3693b8eb7dea8c82e5271b1098582ac1ab508b",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-12-06--20h45--TASK-CHORE-025--estudo-humano.md",
+  "plano_do_epico": null,
+  "plano_ref": {
+    "arquivo": "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-c-mapa-e-dono-das-pastas.md",
+    "sha256": "b47f53fec0b312da5907aaa193f10df1f6ef75645f25e62fac3cea0f81441afc",
+    "secao": null,
+    "manifesto": {
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-c-mapa-e-dono-das-pastas.md": "b47f53fec0b312da5907aaa193f10df1f6ef75645f25e62fac3cea0f81441afc",
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-c-mapa-e-dono-das-pastas.contrato.json": "ff4ee2f1f45855eb7456c10eecfb9536c375cdde522f8ff3c4bd7264c337877d",
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/README.md": "cca009dc5dd258fdff3d2b2348ab2909b58978f9cd8131aa93c226de23950192"
+    }
+  },
+  "revisao_de_task": {
+    "em": "06/12/26 20:41",
+    "commit_base": "53956ab9ba2df507efba4b8978c802510b512f9d",
+    "digest_do_codigo": "3e4aae98e84c97277107b341462d5ae985aff6c62117c5aa44b7b55a08783cc0",
+    "duracao_ms": 40,
+    "linhas_adicionadas": 171,
+    "arquivos": [
+      "testes/cenarios/31-testes-de-unidade.ts",
+      "testes/exemplos/01-ciclo-basico/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-RF-001.json",
+      "testes/exemplos/03-recusas/docs-mentor/tarefas/abertas/TASK-CHORE-001.json",
+      "testes/exemplos/04-tdd/docs-mentor/tarefas/abertas/TASK-SPIKE-001.json",
+      "testes/exemplos/04-tdd/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-RF-001.json",
+      "testes/exemplos/09-campo/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-CHORE-001.json",
+      "testes/exemplos/18-robustez-gates-e-absorcao/docs-mentor/tarefas/abertas/TASK-RF-002.json",
+      "testes/exemplos/20-evidencia-externa-e-narrativa/docs-mentor/tarefas/abertas/TASK-RF-001.json",
+      "testes/mapa-da-documentacao.test.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:data-modeling"
+    ],
+    "mecanica": {
+      "declarada": false,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "O que o comando listou (testes/cenarios/31-testes-de-unidade.ts, testes/mapa-da-documentacao.test.ts e exemplos regenerados, que so mudam SHA da HEAD) e, lido a mao porque .mentor/ igual ao manifesto conta como pacote intacto, o diff de .mentor/esquemas/referencia.json, scripts/tipos.ts, cmd-referencia.ts, vistas.ts, cmd-verificar.ts, cli.ts, processos/inicializacao.md e skills/revisao-de-documentacao/SKILL.md. Habilidades: revisao (modo leve), test-design e data-modeling. Lint nao declarado.",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": ".mentor/scripts/vistas.ts",
+        "linha": 380,
+        "problema": "celula() escapa a barra vertical mas nao quebra de linha: uma pergunta com quebra de linha escrita a mao no JSON quebraria a tabela do mapa. O ref nova so recebe uma linha.",
+        "sugestao": "Trocar quebra de linha por espaco em celula() se aparecer caso real.",
+        "destino": "descartar",
+        "motivo": "Entrada pelo CLI e de uma linha; edicao manual com quebra de linha nao foi vista em campo."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": ".mentor/scripts/cmd-verificar.ts",
+        "linha": 228,
+        "problema": "O verificar confere que a pergunta existe, nao que o documento a responde.",
+        "sugestao": "Fica para a revisao de documentacao (skill), que confere o acervo contra o codigo.",
+        "destino": "descartar",
+        "motivo": "Conferir resposta exige leitura humana ou da IA; e o papel da skill revisao-de-documentacao, nao do verificar."
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "referencias.json aceita pergunta; a vista tem a secao Mapa da documentacao; entrada mapa-da-documentacao sem pergunta e recusada pelo ref nova e acusada pelo verificar; a regra de dono das pastas esta em processos/inicializacao.md e na skill revisao-de-documentacao.",
+    "aprendizados": [
+      "Campo opcional gravado so quando existe preserva a forma dos JSON antigos e deixa o teste de compatibilidade exato.",
+      "Iniciar antes de vincular o plano semeia o esqueleto do modelo, que o verificar cobra como marcador."
+    ],
+    "limites_conhecidos": [
+      "O motor_fisica_bolas precisa migrar titulo para pergunta nas entradas MAPA-* depois da proxima versao.",
+      "Nada confere se a pergunta e de fato respondida pelo documento."
+    ]
+  }
+}

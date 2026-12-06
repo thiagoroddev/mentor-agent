@@ -28,6 +28,9 @@ errado, e ele deixa de responder o que só ele sabe.
 3. Migrar pendências vivas para `docs-mentor/requisitos/requisitos.json` e tarefas abertas em `docs-mentor/tarefas/abertas/` (fatiadas com `fatia_de`, sem decimais; ignorando histórico concluído).
 4. Entrevistar apenas as lacunas humanas e regulatórias reais que não estão no código.
 
+A pasta de documentação do produto é do produto; `docs-mentor/` é do processo. Não copie nem mova documentos
+entre elas: registre no mapa (`ref nova --pergunta`) que pergunta cada um responde. Remover o mentor não quebra o produto.
+
 **2 · Entrevistar pelos portões, nesta ordem.** `V` → `C` → `0` primeiro, sempre, porque os três
 juntos decidem o nível de rigor, e o rigor decide o que é obrigatório em todos os outros. Os demais
 (`P` `I` `A` `N` `S` `O`) entram conforme a fase do projeto.
