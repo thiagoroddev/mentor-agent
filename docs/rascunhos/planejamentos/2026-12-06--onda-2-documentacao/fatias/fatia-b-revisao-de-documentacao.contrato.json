@@ -1,0 +1,99 @@
+{
+  "versao": 2,
+  "muda": [
+    ".mentor/skills/revisao-de-documentacao/SKILL.md",
+    ".mentor/processos/revisao-geral.md",
+    ".mentor/skills/revisao/SKILL.md",
+    ".mentor/nucleo.md",
+    ".mentor/manifesto.json",
+    "testes/cenarios/19-skills-nativas-e-seguranca.ts",
+    "testes/cenarios/32-carregamento-nas-ferramentas.ts",
+    "testes/exemplos/**",
+    "CHANGELOG.md"
+  ],
+  "criterios_aceite": [
+    {
+      "texto": "A habilidade tem frontmatter valido, entra no catalogo de skills nativas e o verificar (carregamento e tetos) passa.",
+      "teste": "testes/cenarios/19-skills-nativas-e-seguranca.ts e node mentor.mjs verificar",
+      "evidencia": null
+    },
+    {
+      "texto": "Ensaio de campo somente leitura: aplicada ao motor_fisica_bolas no SHA anterior ao e32d757, a habilidade encontra a divergencia das teclas do sorteio entre README e src/sorteio/atalhos.rs.",
+      "teste": "nao se aplica: ensaio manual somente leitura, achados registrados no Desfecho",
+      "evidencia": null
+    },
+    {
+      "texto": "No mesmo ensaio, a proposta nao sugere documentar estrutura de pastas nem descricao de struct.",
+      "teste": "nao se aplica: conferido nos achados do ensaio registrados no Desfecho",
+      "evidencia": null
+    },
+    {
+      "texto": "npm run verify verde.",
+      "teste": "npm run verify",
+      "evidencia": null
+    }
+  ],
+  "impacto": "Pacote mentor-agent: habilidade nova copiada para os projetos na instalacao, um passo novo na revisao geral e uma palavra no nucleo. Nenhum script muda.",
+  "riscos": [
+    "A habilidade virar fabrica de tarefa DOC que descreve o derivavel.",
+    "A revisao geral ficar cara demais com a conferencia de documentacao.",
+    "Estourar o teto de texto de revisao-geral.md ou do nucleo."
+  ],
+  "dependencias_novas": [],
+  "proporcionalidade": "Standard. Pediram revisao de documentacao encadeada na revisao geral, com criterio de documentar so o necessario; proponho uma habilidade (~4.500 caracteres), um passo curto no processo e uma linha na skill revisao. A habilidade e do tamanho do pedido porque o criterio ja existe em ANALISE-DOCUMENTACAO.md e no nucleo: ela so o torna aplicavel.",
+  "decisoes_aplicaveis": {
+    "motivo_ausencia": "Nao ha pasta de ADRs nem habilidade de consistencia gerada neste repositorio (conferido em 06/12/2026). Decisoes D1 e D2 do epico aprovadas pelo mantenedor em 06/12/2026."
+  },
+  "reuso": {
+    "existentes": [
+      "ANALISE-DOCUMENTACAO.md (criterio das tres classes e teste do apague mentalmente)",
+      ".mentor/nucleo.md principio 2 (codigo e a verdade primaria)",
+      ".mentor/processos/revisao-geral.md (SHA fixado, cobertura declarada, RG-NNN-Axx)",
+      ".mentor/skills/revisao/SKILL.md (niveis de achado, propor sem corrigir)",
+      "sincronizacao de skills existente em .mentor/scripts/instalar.mjs"
+    ],
+    "novos": [
+      {
+        "artefato": "revisao-de-documentacao/SKILL.md",
+        "local": ".mentor/skills",
+        "motivo": "Competencia duravel e recorrente (toda revisao geral e toda chegada em projeto com documentacao previa), com gatilho distinto da revisao de codigo; a skill revisao ja tem 4.399 caracteres e trata de mudanca, nao de acervo."
+      }
+    ],
+    "motivo_sem_reuso": null
+  },
+  "habilidades": {
+    "planejamento": [
+      {
+        "nome": "planejamento",
+        "motivo": "Refinar a fatia antes da execucao.",
+        "origem": ".mentor/skills/planejamento/SKILL.md"
+      }
+    ],
+    "execucao": [
+      {
+        "nome": "revisao",
+        "motivo": "Manter niveis de achado e a regra de propor sem corrigir coerentes com a revisao existente.",
+        "origem": ".mentor/skills/revisao/SKILL.md"
+      }
+    ]
+  },
+  "avaliacao": {
+    "planejamento": {
+      "complexidade": "moderada",
+      "dimensao_dominante": "incerteza",
+      "justificativa": "O criterio precisa ser aplicavel sem virar gerador de tarefa DOC; a prova e um ensaio de campo, nao um teste deterministico.",
+      "perfil_modelo": "geral",
+      "effort": "medio"
+    },
+    "execucao": {
+      "complexidade": "moderada",
+      "dimensao_dominante": "validacao_discriminatoria",
+      "justificativa": "Texto normativo curto; a discriminacao vem do ensaio no motor, que precisa achar a divergencia real.",
+      "perfil_modelo": "geral",
+      "effort": "medio"
+    }
+  },
+  "documentos_herdados": [
+    "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/README.md"
+  ]
+}

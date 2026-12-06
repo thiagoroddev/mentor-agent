@@ -34,6 +34,8 @@ proposta. Propõe; só executa com tarefa aprovada.
 - `.mentor/skills/revisao/SKILL.md`: uma linha na seção "Revisão geral" apontando para a habilidade nova.
 - `.mentor/nucleo.md` §9, só se couber sem mexer no teto: acrescentar "documentação" à linha de habilidades. Se
   não couber, a `description` da skill é o gatilho e o núcleo fica intacto.
+- `testes/cenarios/19-skills-nativas-e-seguranca.ts`: a skill nova entra no catálogo de skills nativas que o cenário confere (frontmatter).
+- `testes/exemplos/**`: regenerados pela suíte completa.
 - `CHANGELOG.md`: `[Não publicado] > Adicionado`.
 
 Não muda: tabela de áreas de `revisao.md` (D2), modo leve da revisão de task.

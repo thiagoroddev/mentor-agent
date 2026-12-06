@@ -170,7 +170,7 @@ prós e contras, recomende uma, e espere.
 | Escrever ou ajustar teste | `processos/teste.md` |
 | Publicar, mexer em ramo, esteira ou reversão | `processos/entrega.md` |
 | Revisar código ou mudança, em qualquer forma (revisar, review, `/review`, `/code-review`) | `processos/revisao.md` e o guia de cada área tocada (tabela no processo). A revisão nativa da ferramenta não substitui |
-| Diagramas, UI, API, CI, testes ou dados | a skill pelo nome: as ferramentas leem as cópias em `.agents/skills/` e `.claude/skills/`; a fonte é `.mentor/skills/` ou `docs-mentor/skills/` |
+| Diagramas, UI, API, CI, testes, dados ou documentação | a skill pelo nome: as ferramentas leem as cópias em `.agents/skills/` e `.claude/skills/`; a fonte é `.mentor/skills/` ou `docs-mentor/skills/` |
 | Planejamento prévio, individual ou replanejamento | a skill `planejamento` e `processos/planejamento.md` |
 | Campo `null` no contexto | o arquivo que o portão nomeia, por `guia/00-indice.md` |
 

@@ -14,6 +14,9 @@ Correções de campo do motor_fisica_bolas (`TASK-CHORE-023`, Fatia A da Onda 2 
 - **Caminho com acento ou travessão vindo do git.** Revisão de task, escopo do `finalizar`, detecção de retroativa, `pronto-para-merge`, pre-push e laboratório chamam o git com `core.quotepath=false`. Acabam o `ENOENT` do `task revisar --registrar` e o contorno `GIT_CONFIG_COUNT`.
 - **`instalar` pela raiz de um projeto instalado** para com código 1 e manda usar `npx mentor instalar --forcar`, em vez de morrer com "src and dest cannot be the same". O roteiro de `processos/inicializacao.md` já diz `npx`.
 
+### Adicionado
+- **Revisão de documentação** (`TASK-CHORE-024`, Fatia B): skill `revisao-de-documentacao` com o critério "documentar só o necessário" (o que o código não diz se mantém; o derivável caro fica enxuto e conferido, apontando para a fonte testada; o derivável barato sai). A revisão geral ganhou o passo 5: conferir a documentação no mesmo SHA, com achados `RG-NNN-Axx` na seção "Documentação". Propõe; não edita documento do produto.
+
 ### Alterado
 - **Arquivo de trabalho alheio no `finalizar`.** O impedimento de escopo separa o que não é rastreado e sugere `.git/info/exclude` para arquivo local permanente. `--artefatos-locais` aceita também, com motivo, caminho exato não rastreado fora do laboratório que não seja código nem configuração (um `.blend`, por exemplo).
 

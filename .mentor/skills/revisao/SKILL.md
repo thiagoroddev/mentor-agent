@@ -32,7 +32,8 @@ substitui o processo; pode complementar, depois.
 
 Pedido de revisão do projeto inteiro, auditoria geral ou do código atual segue
 `.mentor/processos/revisao-geral.md`: a `main` fixada num SHA, inventário, áreas por risco, cobertura
-declarada e relatório `RG-NNN`. Não monte lote de diffs de tarefas antigas.
+declarada e relatório `RG-NNN`. Não monte lote de diffs de tarefas antigas. A documentação se confere no
+mesmo SHA, pela skill `revisao-de-documentacao`.
 
 ## Modo leve: revisão de task
 

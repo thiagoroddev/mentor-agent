@@ -193,5 +193,13 @@
     "sha256": "1b574cb58eaed55723807d2454805d8e19a4f6304de78d1627b43ea3a0535899",
     "secao": null,
     "registrado_em": "06/12/26"
+  },
+  {
+    "id": "PLAN-fatia-b-revisao-de-documentaca",
+    "titulo": "Fatia B: revisão de documentação",
+    "arquivo": "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-b-revisao-de-documentacao.md",
+    "sha256": "7b74a6b62f63ae50705152a4b1b907800f2dff04d7375a8cc5fae671e90c7a54",
+    "secao": null,
+    "registrado_em": "06/12/26"
   }
 ]

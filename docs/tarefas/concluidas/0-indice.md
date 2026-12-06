@@ -4,10 +4,11 @@
 
 Historico completo por mes: [2026-12](./0-indice-2026-12.md) · [2026-10](./0-indice-2026-10.md)
 
-As 23 mais recentes, da mais nova para a mais antiga.
+As 24 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 06/12/26 20:30 | [`TASK-CHORE-024`](./2026-12-06--20h30--TASK-CHORE-024--estudo-humano.md) | CHORE | Fatia B: revisao de documentacao (habilidade revisao-de-documentacao e passo na revisao geral) | 2/4 de TASK-CHORE-022 | concluida | nao_requer |
 | 06/12/26 19:49 | [`TASK-CHORE-023`](./2026-12-06--19h49--TASK-CHORE-023--estudo-humano.md) | CHORE | Fatia A: correcoes de campo do motor_fisica_bolas (links da vista, escape octal do git, instalar pela raiz, arquivos alheios no finalizar) | 1/4 de TASK-CHORE-022 | concluida | nao_requer |
 | 06/12/26 19:31 | [`TASK-CHORE-027`](./2026-12-06--19h31--TASK-CHORE-027--estudo-humano.md) | CHORE | Devolver o verde a suite completa: cenarios sem discordancia desde a 0.18.0, posse dos exemplos contaminada por outros worktrees e testes de unidade que gravam em docs/tarefas/abertas inexistente | - | concluida | nao_requer |
 | 18/10/26 09:51 | [`TASK-CHORE-021`](./2026-10-18--09h51--TASK-CHORE-021--estudo-humano.md) | CHORE | Levar ao pacote as correcoes de campo do Eu Roteirizo (CHORE-044 a CHORE-073) e publicar a v0.17.0 | - | concluida | nao_requer |

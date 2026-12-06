@@ -32,9 +32,12 @@ bloqueia. A revisão só começa quando o humano pede; a IA pode sugerir, não i
    declaração a conferir. Divergência entre `docs-mentor/requisitos/requisitos.json` e documentos
    antigos é achado de documentação; a revisão propõe, não reescreve requisito nem promove
    comportamento acidental a regra.
-5. **Declare a cobertura.** Por área: completa, amostrada ou não examinada, com motivo. Orçamento de
+5. **Confira a documentação** no mesmo SHA, pela skill `revisao-de-documentacao`: o que o código desmente, o
+   que falta e o que cortar. Vai na seção "Documentação" do relatório, com achados `RG-NNN-Axx`. Propõe; não
+   edita documento do produto.
+6. **Declare a cobertura.** Por área: completa, amostrada ou não examinada, com motivo. Orçamento de
    leitura que acabou vira cobertura parcial explícita, não fila de tarefas antigas.
-6. **Registre** em `docs-mentor/arquitetura/revisoes-gerais/RG-NNN.md`, com cabeçalho gerado:
+7. **Registre** em `docs-mentor/arquitetura/revisoes-gerais/RG-NNN.md`, com cabeçalho gerado:
 
    ```
    ---

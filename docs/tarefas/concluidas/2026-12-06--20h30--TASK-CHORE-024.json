@@ -1,0 +1,282 @@
+{
+  "id": "TASK-CHORE-024",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Fatia B: revisao de documentacao (habilidade revisao-de-documentacao e passo na revisao geral)",
+  "fatia_de": "TASK-CHORE-022",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": "A e C mexem em gerarReferenciasMd e links(); C acrescenta linhas a habilidade criada em B; o roteiro de D cita a regra de dono das pastas decidida em C",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "06/12/26 18:00",
+  "iniciada_em": "06/12/26 19:53",
+  "commit_base": "c34537dcd87d7f89b8917c7b3c3b97db831ab942",
+  "concluida_em": "06/12/26 20:30",
+  "plano": {
+    "muda": [
+      ".mentor/skills/revisao-de-documentacao/SKILL.md",
+      ".mentor/processos/revisao-geral.md",
+      ".mentor/skills/revisao/SKILL.md",
+      ".mentor/nucleo.md",
+      ".mentor/manifesto.json",
+      "testes/cenarios/19-skills-nativas-e-seguranca.ts",
+      "testes/cenarios/32-carregamento-nas-ferramentas.ts",
+      "testes/exemplos/**",
+      "CHANGELOG.md"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "A habilidade tem frontmatter valido, entra no catalogo de skills nativas e o verificar (carregamento e tetos) passa.",
+        "teste": "testes/cenarios/19-skills-nativas-e-seguranca.ts e node mentor.mjs verificar",
+        "evidencia": {
+          "comando": "node mentor.mjs verificar",
+          "codigo_saida": 0,
+          "saida": "APROVADO. Cinco familias: marcadores, tetos de texto, integridade referencial (ponteiros, links e inventario de regras), carregamento (nucleo no AGENTS.md e copias das skills) e diretrizes arquiteturais (ADRs).",
+          "log_ref": "docs/.evidencias/logs/TASK-CHORE-024-criterio-0-1796598463118.log",
+          "executado_em": "06/12/26 20:07"
+        }
+      },
+      {
+        "texto": "Ensaio de campo somente leitura: aplicada ao motor_fisica_bolas no SHA anterior ao e32d757, a habilidade encontra a divergencia das teclas do sorteio entre README e src/sorteio/atalhos.rs.",
+        "teste": "nao se aplica: ensaio manual somente leitura, achados registrados no Desfecho",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Ensaio somente leitura no motor_fisica_bolas em 3ebbf7d: achados A01, A02 e A03 (teclas 1..6, F2/F e X/F10 do globo de sorteio) entre a linha Teclas do README e src/sorteio/atalhos.rs. Detalhes no Desfecho.",
+          "log_ref": null,
+          "executado_em": "06/12/26 20:03"
+        }
+      },
+      {
+        "texto": "No mesmo ensaio, a proposta nao sugere documentar estrutura de pastas nem descricao de struct.",
+        "teste": "nao se aplica: conferido nos achados do ensaio registrados no Desfecho",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Nos achados A01 a A06 nenhuma proposta de documentar estrutura de pastas ou struct; a unica proposta de corte (A06) troca caminho absoluto por relativo.",
+          "log_ref": null,
+          "executado_em": "06/12/26 20:03"
+        }
+      },
+      {
+        "texto": "npm run verify verde.",
+        "teste": "npm run verify",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "npm run verify saiu 0 em 06/12/26: manifesto (101 arquivos), tipos e 33 de 33 cenarios verdes. Rodada anterior falhou so no cenario 32 (B4 contava 11 skills), ajustado para 12 nesta tarefa.",
+          "log_ref": null,
+          "executado_em": "06/12/26 20:03"
+        }
+      }
+    ],
+    "impacto": "Pacote mentor-agent: habilidade nova copiada para os projetos na instalacao, um passo novo na revisao geral e uma palavra no nucleo. Nenhum script muda.",
+    "riscos": [
+      "A habilidade virar fabrica de tarefa DOC que descreve o derivavel.",
+      "A revisao geral ficar cara demais com a conferencia de documentacao.",
+      "Estourar o teto de texto de revisao-geral.md ou do nucleo."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Standard. Pediram revisao de documentacao encadeada na revisao geral, com criterio de documentar so o necessario; proponho uma habilidade (~4.500 caracteres), um passo curto no processo e uma linha na skill revisao. A habilidade e do tamanho do pedido porque o criterio ja existe em ANALISE-DOCUMENTACAO.md e no nucleo: ela so o torna aplicavel.",
+    "versao": 2,
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Nao ha pasta de ADRs nem habilidade de consistencia gerada neste repositorio (conferido em 06/12/2026). Decisoes D1 e D2 do epico aprovadas pelo mantenedor em 06/12/2026."
+    },
+    "reuso": {
+      "existentes": [
+        "ANALISE-DOCUMENTACAO.md (criterio das tres classes e teste do apague mentalmente)",
+        ".mentor/nucleo.md principio 2 (codigo e a verdade primaria)",
+        ".mentor/processos/revisao-geral.md (SHA fixado, cobertura declarada, RG-NNN-Axx)",
+        ".mentor/skills/revisao/SKILL.md (niveis de achado, propor sem corrigir)",
+        "sincronizacao de skills existente em .mentor/scripts/instalar.mjs"
+      ],
+      "novos": [
+        {
+          "artefato": "revisao-de-documentacao/SKILL.md",
+          "local": ".mentor/skills",
+          "motivo": "Competencia duravel e recorrente (toda revisao geral e toda chegada em projeto com documentacao previa), com gatilho distinto da revisao de codigo; a skill revisao ja tem 4.399 caracteres e trata de mudanca, nao de acervo."
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Refinar a fatia antes da execucao.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "revisao",
+          "motivo": "Manter niveis de achado e a regra de propor sem corrigir coerentes com a revisao existente.",
+          "origem": ".mentor/skills/revisao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "O criterio precisa ser aplicavel sem virar gerador de tarefa DOC; a prova e um ensaio de campo, nao um teste deterministico.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Texto normativo curto; a discriminacao vem do ensaio no motor, que precisa achar a divergencia real.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    },
+    "documentos_herdados": [
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/README.md"
+    ],
+    "pedido_original": "Revisao de documentacao como etapa da revisao geral (em .mentor/processos/revisao-geral.md, logo apos a revisao de codigo, registrada no mesmo RG-NNN em secao propria: inventariar os documentos vigentes, conferir cada um contra o codigo, apontar o que falta registrar e propor reorganizacao; propoe, so executa com tarefa aprovada) e skill canonica revisao-de-documentacao em .mentor/skills/ com o criterio \"documentar so o necessario\" tirado de ANALISE-DOCUMENTACAO.md. Aprovacao do epico em 06/12/2026 (D1, D2) e pedido de execucao: \"Comece a Fatia B (TASK-CHORE-024): refine o estudo, apresente o plano e pare no Portao 2.\"",
+    "problema_canonico": "Deriva de documentacao (documentation drift); docs-as-code.",
+    "discordancia": {
+      "o_que_faria_diferente": "Um verificador automatico de deriva seria mais forte, mas depende da stack de cada projeto; a habilidade recomenda ao projeto apontar para catalogo testado ou gerar do --help.",
+      "o_que_preocupa": "O ensaio de campo e feito por quem ja sabe onde esta a divergencia do sorteio: o vies de quem conhece a resposta. Mitigado aplicando o inventario ao README inteiro e registrando todos os achados, nao so o esperado.",
+      "o_que_existe_pronto_80_porcento": "O criterio ja existe (ANALISE-DOCUMENTACAO.md, nucleo principio 2); Diataxis classifica tipos de documento mas nao diz o que cortar."
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Habilidade revisao-de-documentacao e passo da revisao geral que a aplica ao mesmo SHA, com achados RG-NNN-Axx na secao Documentacao. A Fatia C acrescenta a linha do mapa com --pergunta.",
+      "a_direcao_se_mantem": true,
+      "porque": "O ensaio no motor achou a divergencia real das teclas do sorteio e duas coisas nao esperadas (lacuna dos modos e links file:///), sem propor documentar o derivavel barato. A Fatia C pode acrescentar o mapa com --pergunta sobre esta skill."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npx tsc --noEmit",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "06/12/26 20:06",
+      "commit_execucao": "c34537dcd87d7f89b8917c7b3c3b97db831ab942",
+      "arvore_hash": "2ee09a093af127cebf6004220b709f76b5fa56a1",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-CHORE-024-tipos-1796598413625.log",
+      "chave_cache": "b63e9d7f4b61cb32e56812af6975d688a8293d77fdd651eead993addb6945263",
+      "digest_insumos": "2ee09a093af127cebf6004220b709f76b5fa56a1",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "node testes/executar.ts --unidade",
+      "codigo_saida": 0,
+      "saida": "REV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-002: APROVADO · TASK-CHORE-123 · 0 achado(s)\n... [447 linhas omitidas] ...\n\n✗ Resolucao finalizada com erro: ha falhas ou marcadores de conflito pendentes fora do Git.\n! Aviso: TASK-RF-003 mantem dependencias de ex-irmas (TASK-RF-002). Verifique se ainda fazem sentido.",
+      "executado_em": "06/12/26 20:07",
+      "commit_execucao": "c34537dcd87d7f89b8917c7b3c3b97db831ab942",
+      "arvore_hash": "2ee09a093af127cebf6004220b709f76b5fa56a1",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-CHORE-024-testes-1796598462605.log",
+      "chave_cache": "7c2d833742f78cbef4501b94012c28e9a21a36f6975753943480fd76b60b9b6a",
+      "digest_insumos": "2ee09a093af127cebf6004220b709f76b5fa56a1",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-12-06--20h30--TASK-CHORE-024--estudo-humano.md",
+  "plano_do_epico": null,
+  "plano_ref": {
+    "arquivo": "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-b-revisao-de-documentacao.md",
+    "sha256": "7b74a6b62f63ae50705152a4b1b907800f2dff04d7375a8cc5fae671e90c7a54",
+    "secao": null,
+    "manifesto": {
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-b-revisao-de-documentacao.md": "7b74a6b62f63ae50705152a4b1b907800f2dff04d7375a8cc5fae671e90c7a54",
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-b-revisao-de-documentacao.contrato.json": "2c90387fece0d112a4622f7209409367ee5d653c6a8317b30bf508b44f19eab3",
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/README.md": "cca009dc5dd258fdff3d2b2348ab2909b58978f9cd8131aa93c226de23950192"
+    }
+  },
+  "revisao_de_task": {
+    "em": "06/12/26 20:07",
+    "commit_base": "c34537dcd87d7f89b8917c7b3c3b97db831ab942",
+    "digest_do_codigo": "427048d74e7a8b1f98572625184360b6db434d6e11e1937878375a372a11b9a0",
+    "duracao_ms": 36,
+    "linhas_adicionadas": 46,
+    "arquivos": [
+      "testes/cenarios/19-skills-nativas-e-seguranca.ts",
+      "testes/cenarios/32-carregamento-nas-ferramentas.ts",
+      "testes/exemplos/01-ciclo-basico/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-RF-001.json",
+      "testes/exemplos/03-recusas/docs-mentor/tarefas/abertas/TASK-CHORE-001.json",
+      "testes/exemplos/04-tdd/docs-mentor/tarefas/abertas/TASK-SPIKE-001.json",
+      "testes/exemplos/04-tdd/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-RF-001.json",
+      "testes/exemplos/09-campo/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-CHORE-001.json",
+      "testes/exemplos/18-robustez-gates-e-absorcao/docs-mentor/tarefas/abertas/TASK-RF-002.json",
+      "testes/exemplos/20-evidencia-externa-e-narrativa/docs-mentor/tarefas/abertas/TASK-RF-001.json"
+    ],
+    "carregado": [
+      "habilidade:revisao"
+    ],
+    "mecanica": {
+      "declarada": false,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "O que o comando listou (cenarios 19 e 32 e exemplos regenerados, que so mudam SHA da HEAD) e, lido a mao porque .mentor/ igual ao manifesto conta como pacote intacto, .mentor/skills/revisao-de-documentacao/SKILL.md inteiro, o passo 5 de .mentor/processos/revisao-geral.md, a linha nova de .mentor/skills/revisao/SKILL.md e o par 9 do nucleo. Habilidade carregada: revisao. Lint nao declarado.",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": ".mentor/skills/revisao-de-documentacao/SKILL.md",
+        "linha": 1,
+        "problema": "A revisao de documentacao nao tem verificador automatico: depende de a sessao seguir a skill, e o ensaio que a validou nao foi cego.",
+        "sugestao": "Na proxima revisao geral real de um projeto, registrar no RG se a secao Documentacao achou algo; se nao achar o que um humano depois encontrar, revisar a skill.",
+        "destino": "descartar",
+        "motivo": "Limite declarado no plano e na discordancia; nao ha verificador generico de deriva sem depender da stack do projeto."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": ".mentor/skills/revisao-de-documentacao/SKILL.md",
+        "linha": 26,
+        "problema": "O passo 2 listava caminho, mas nao link; na primeira passada do ensaio os 4 links file:/// do README do motor passaram.",
+        "sugestao": "Nomear link na lista de afirmacoes conferiveis.",
+        "destino": "corrigir",
+        "motivo": null
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "Skill revisao-de-documentacao e passo 5 da revisao geral; o ensaio no motor_fisica_bolas (3ebbf7d) achou as tres teclas do sorteio que o README desmentia, a lacuna dos modos --falta e --biomecanica e links file:/// para caminho de outra maquina.",
+    "aprendizados": [
+      "Conferir por afirmacao verificavel contra o catalogo testado acha divergencia que leitura corrida nao acha.",
+      "Uma passada so por comandos e teclas deixa passar links quebrados em secoes de referencia; o inventario precisa listar tambem os links.",
+      "Exemplo de projeto real dentro da skill do pacote vira regra de projeto e entrega a resposta do ensaio."
+    ],
+    "limites_conhecidos": [
+      "O ensaio nao foi cego.",
+      "A revisao de documentacao nao tem verificador automatico: depende da sessao seguir a skill."
+    ]
+  }
+}

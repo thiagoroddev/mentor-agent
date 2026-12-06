@@ -28,6 +28,7 @@ export function rodar(): Cenario {
     'data-modeling',
     'spike-e-investigacao',
     'revisao',
+    'revisao-de-documentacao',
   ]
 
   for (const skill of skillsEsperadas) {
