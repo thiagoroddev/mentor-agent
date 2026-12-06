@@ -62,16 +62,28 @@ export function obterLogDeEvidencia(
 
 type Flags = Record<string, string | undefined>
 
-/** Exclusao explicita de entradas locais: nunca automatica por extensao ou por pasta. */
+/**
+ * Codigo, configuracao e texto que vira codigo: nunca sai do escopo como artefato local fora do laboratorio.
+ * Lista negativa porque o que fica de fora e' o que nao se le (`.blend`, `.psd`, video), e esse conjunto nao fecha.
+ */
+const CODIGO_OU_CONFIGURACAO = /\.(?:[cm]?[jt]sx?|rs|py|go|java|kt|kts|swift|c|h|cc|cpp|hpp|cs|rb|php|sh|bash|ps1|bat|css|scss|sass|less|html?|vue|svelte|astro|sql|prisma|graphql|gql|json|jsonc|ya?ml|toml|ini|env|lock|xml|gradle|cmake|mk|md|mdx|txt|wgsl|glsl|hlsl)$/i
+
+/**
+ * Exclusao explicita de entradas locais: nunca automatica por extensao ou por pasta. No laboratorio, dados
+ * (planilha, imagem, JSON de saida). Fora dele, arquivo de trabalho que nao e' codigo nem configuracao, como o
+ * `.blend` do motor_fisica_bolas (06/12/26), que obrigava a stash e `.git/info/exclude` temporario.
+ */
 export function artefatosLocaisForaDaTarefa(candidatos: string[], naoRastreados: Set<string>, caminhosDoLab: string[]): string[] {
   return [...new Set(candidatos)].map((candidato) => {
     const arquivo = candidato.trim().replace(/\\/g, '/')
     const nome = arquivo.split('/').at(-1) ?? ''
+    const noLaboratorio = caminhoCorrespondeDeclaracao(arquivo, caminhosDoLab)
+    const dadoDoLaboratorio = noLaboratorio && /\.(?:xlsx|csv|tsv|pdf|png|jpe?g|webp|json)$/i.test(nome) &&
+      !/^(?:package(?:-lock)?|(?:ts|js)config(?:\..*)?|.*(?:config|settings))\.json$/i.test(nome)
+    const trabalhoForaDoLaboratorio = !noLaboratorio && /\.[^./]+$/.test(nome) && !CODIGO_OU_CONFIGURACAO.test(nome)
     if (!arquivo || isAbsolute(arquivo) || arquivo.split('/').includes('..') || /[*?]/.test(arquivo) ||
-      !naoRastreados.has(arquivo) || !caminhoCorrespondeDeclaracao(arquivo, caminhosDoLab) ||
-      !/\.(?:xlsx|csv|tsv|pdf|png|jpe?g|webp|json)$/i.test(nome) || nome.startsWith('.') ||
-      /^(?:package(?:-lock)?|(?:ts|js)config(?:\..*)?|.*(?:config|settings))\.json$/i.test(nome)) {
-      throw new Error(`Artefato local invalido: ${arquivo}. Indique somente caminhos exatos de dados nao rastreados no laboratorio; fontes, configuracoes e arquivos rastreados continuam no plano.`)
+      !naoRastreados.has(arquivo) || nome.startsWith('.') || !(dadoDoLaboratorio || trabalhoForaDoLaboratorio)) {
+      throw new Error(`Artefato local invalido: ${arquivo}. Indique somente caminhos exatos nao rastreados: dados no laboratorio, ou arquivo de trabalho que nao e' codigo nem configuracao. Fontes, configuracoes e arquivos rastreados continuam no plano.`)
     }
     return arquivo
   })
@@ -1617,7 +1629,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
       let pontoAnterior: string | null = tarefa.commit_base
       for (const p of tarefa.pausas) {
         if (pontoAnterior && p.commit_pausa && pontoAnterior !== p.commit_pausa) {
-          const r = spawnSync('git', ['diff', '--name-only', pontoAnterior, p.commit_pausa, '--relative'], {
+          const r = spawnSync('git', ['-c', 'core.quotepath=false', 'diff', '--name-only', pontoAnterior, p.commit_pausa, '--relative'], {
             cwd: caminhos().raiz,
             encoding: 'utf8',
           })
@@ -1628,7 +1640,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
         pontoAnterior = p.commit_retomada
       }
       if (pontoAnterior) {
-        const r = spawnSync('git', ['diff', '--name-only', pontoAnterior, '--relative'], {
+        const r = spawnSync('git', ['-c', 'core.quotepath=false', 'diff', '--name-only', pontoAnterior, '--relative'], {
           cwd: caminhos().raiz,
           encoding: 'utf8',
         })
@@ -1639,7 +1651,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
     } else {
       const ramoPrincipal = (ctx['versionamento'] as { ramo_principal?: string } | undefined)?.ramo_principal ?? 'main'
       const base = baseDoEscopoDaTarefa(caminhos().raiz, tarefa.commit_base, ramoPrincipal)
-      const rDiff = spawnSync('git', ['diff', '--name-only', base, '--relative'], {
+      const rDiff = spawnSync('git', ['-c', 'core.quotepath=false', 'diff', '--name-only', base, '--relative'], {
         cwd: caminhos().raiz,
         encoding: 'utf8',
       })
@@ -1647,7 +1659,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
         rDiff.stdout.split('\n').forEach((f) => arquivosSet.add(f.trim().replace(/\\/g, '/')))
       }
     }
-    const rUntracked = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], {
+    const rUntracked = spawnSync('git', ['-c', 'core.quotepath=false', 'ls-files', '--others', '--exclude-standard'], {
       cwd: caminhos().raiz,
       encoding: 'utf8',
     })
@@ -1710,6 +1722,12 @@ export function finalizar(id: string, flags: Flags = {}): void {
       impedimentos.push(
         `${naoDeclarados.length} arquivo(s) de codigo modificado(s) no Git fora do plano.muda: ${naoDeclarados.slice(0, 5).join(', ')}. Declare-os no plano antes de fechar a tarefa para manter o escopo rastreado (AUD-001-B05).`,
       )
+      const alheios = naoDeclarados.filter((arq) => naoRastreados.has(arq))
+      if (alheios.length > 0) {
+        impedimentos.push(
+          `${alheios.length} sem rastreio no git: ${alheios.slice(0, 5).join(', ')}. Se e' arquivo local de trabalho que nunca vai para o git, ponha em .git/info/exclude; se e' so' desta vez, --artefatos-locais "<caminho>" --motivo-artefatos-locais "...".`,
+        )
+      }
     }
 
     // Deteccao de tarefa retroativa (AUD-002-B02): a tarefa nao tocou nada do que declarou, e o commit
@@ -1720,7 +1738,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
       if (declarados.length > 0) {
         const tocouDeclarados = arquivosModificados.some((a) => caminhoCorrespondeDeclaracao(a, declarados))
         if (!tocouDeclarados) {
-          const rPrev = spawnSync('git', ['diff', '--name-only', `${tarefa.commit_base}~1..${tarefa.commit_base}`], {
+          const rPrev = spawnSync('git', ['-c', 'core.quotepath=false', 'diff', '--name-only', `${tarefa.commit_base}~1..${tarefa.commit_base}`], {
             cwd: caminhos().raiz,
             encoding: 'utf8',
           })

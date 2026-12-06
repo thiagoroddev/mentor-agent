@@ -4,7 +4,7 @@
   "tipo": "SPIKE",
   "titulo": "A biblioteca de PDF roda no navegador?",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "aberta",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -21,59 +21,16 @@
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "29/08/26 14:00",
-  "iniciada_em": "29/08/26 14:00",
-  "commit_base": "830109f2576d822c2af85d10fc1739210fa9f90a",
+  "iniciada_em": null,
+  "commit_base": null,
   "concluida_em": null,
   "plano": {
-    "muda": [
-      "PREENCHER: caminho/arquivo.ext - o que muda nele, em uma linha"
-    ],
-    "criterios_aceite": [
-      {
-        "texto": "PREENCHER: a pergunta que este spike responde",
-        "teste": "nao se aplica: spike"
-      }
-    ],
-    "pedido_original": "PREENCHER: as palavras do humano, antes de qualquer reformulacao",
-    "solucao_sugerida": "PREENCHER: a solucao que o humano sugeriu, ou null se ele so descreveu o problema",
-    "alternativas_profissionais": [
-      {
-        "pratica": "PREENCHER: pratica profissional consolidada 1, comparada a sugestao (ou [] se solucao_sugerida for null)",
-        "pegaria_o_caso": "PREENCHER: resolveria o caso concreto do pedido? por que",
-        "custo": "PREENCHER: custo de adotar"
-      },
-      {
-        "pratica": "PREENCHER: pratica profissional consolidada 2, comparada a sugestao (ou [] se solucao_sugerida for null)",
-        "pegaria_o_caso": "PREENCHER: resolveria o caso concreto do pedido? por que",
-        "custo": "PREENCHER: custo de adotar"
-      }
-    ],
-    "saida_do_laboratorio": {
-      "tipo": "PREENCHER: \"relatorio\" (fica no laboratorio) ou \"importavel\" (o produto consegue ler)",
-      "artefato": "PREENCHER: o que o produto importa, ou null",
-      "teste_de_contrato": "PREENCHER: arquivo > nome do teste de contrato, ou null"
-    },
-    "problema_canonico": "PREENCHER: nome canonico na literatura (ex: TSP, CRDT), ou \"sem nome canonico\"",
-    "discordancia": {
-      "o_que_faria_diferente": "PREENCHER: o que eu faria diferente, ou \"Nada a objetar\"",
-      "o_que_preocupa": "PREENCHER: o que me preocupa neste plano, ou \"Nada a objetar\"",
-      "o_que_existe_pronto_80_porcento": "PREENCHER: ferramenta/lib consolidada que resolve 80%, ou \"Nenhuma conhecida\""
-    },
-    "impacto": "PREENCHER: modulos afetados",
-    "riscos": [
-      "PREENCHER: o que pode dar errado, ou \"nenhum identificado\""
-    ],
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [],
     "dependencias_novas": [],
-    "proporcionalidade": "PREENCHER: pediram X, proponho Y, e Y e do tamanho de X porque...",
-    "restricoes_reavaliadas": [],
-    "meio_de_validacao": {
-      "tipo": "testes_automatizados",
-      "porque_nao_automatizado": null,
-      "roteiro": null,
-      "artefato": null,
-      "casos": null
-    },
-    "composicao": null
+    "proporcionalidade": null
   },
   "gates": {},
   "achados": [],

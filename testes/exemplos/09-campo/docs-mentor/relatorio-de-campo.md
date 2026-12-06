@@ -1,6 +1,6 @@
 # Relatorio de campo · hospedeiro · 29/08/26 14:00
 
-Pacote **mentor-agent 0.14.0** · 1 tarefas concluidas
+Pacote **mentor-agent 0.18.0** · 0 tarefas concluidas
 
 > Partes A e C sao geradas. A parte B e escrita, e item sem ancora e data **nao entra**.
 > Modo limpo: so metadado de processo. Use `--detalhado` quando voce for dono do
@@ -14,9 +14,8 @@ Pacote **mentor-agent 0.14.0** · 1 tarefas concluidas
 
 | Tipo | Qtd | % |
 |---|---|---|
-| CHORE | 1 | 100% |
 
-**Funcionalidade (RF+RN+RNF): 0%.** Abaixo de 50% indica pacote consumindo o projeto.
+**Funcionalidade (RF+RN+RNF): sem dados.** Nenhuma tarefa concluida ainda: a proporcao so passa a medir alguma coisa a partir da primeira.
 
 ### A.2 Regras do pacote: escrita x comando
 
@@ -33,23 +32,20 @@ entre uma versao e outra.
 |---|---|
 | origem que nao resolve | 1 |
 | XG sem fatiar | 1 |
+| outro | 1 |
 
-2 recusa(s) no total. **Mede onde a IA falha, sem ninguem opinar:** se um
+3 recusa(s) no total. **Mede onde a IA falha, sem ninguem opinar:** se um
 impedimento domina, o defeito esta no que o pacote pede, nao em quem preenche.
 
 ### A.4 Rotulos de gate
 
-| Rotulo | Vezes |
-|---|---|
-| APROVADO | 1 |
+Nenhum gate registrado.
 
-Tarefas com vermelho registrado antes do verde: **0 de 1**.
+Tarefas com vermelho registrado antes do verde: **0 de 0**.
 
 ### A.5 Achados
 
-| Destino | Vezes |
-|---|---|
-| divida_tecnica | 1 |
+Nenhum achado registrado.
 
 ### A.6 Divida tecnica e risco aceito
 
@@ -70,7 +66,7 @@ Nesse caso quem muda e o pacote, nao quem usa.
 
 | Dias parada antes de iniciar (mediana) | Dias em execucao (mediana) |
 |---|---|
-| 0 | 0 |
+| 0 | - |
 
 ### A.9 Tetos de texto
 
@@ -104,8 +100,8 @@ Nenhum estouro.
 ## C · O que funcionou
 
 - 494 regras no inventario, 0 com comando
-- -1 de 1 tarefas encerradas sem nenhuma recusa
-- 1 gates aprovados por execucao, nao por declaracao
+- -3 de 0 tarefas encerradas sem nenhuma recusa
+- 0 gates aprovados por execucao, nao por declaracao
 
 > Analise honesta reconhece o que funciona, senao vira reescrita gratuita. Sem esta secao, todo
 > relatorio vira lista de defeitos, e a leitura seguinte conclui que nada presta.

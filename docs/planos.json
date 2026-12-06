@@ -170,5 +170,28 @@
     "sha256": "da8a68b14ae70357ea4e1469c1ca1bbd39b027529f13217f14b37d84c5fc5ce8",
     "secao": null,
     "registrado_em": "04/10/26"
+  },
+  {
+    "id": "PLAN-2026-12-06--onda-2-documentaca",
+    "titulo": "Onda 2 da organizacao da documentacao",
+    "arquivo": "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao",
+    "sha256": "cca009dc5dd258fdff3d2b2348ab2909b58978f9cd8131aa93c226de23950192",
+    "secao": null,
+    "registrado_em": "06/12/26",
+    "manifesto": {
+      "README.md": "cca009dc5dd258fdff3d2b2348ab2909b58978f9cd8131aa93c226de23950192",
+      "fatias/fatia-a-correcoes-de-campo.md": "442bdb4f4725a808d578654516575cf5ac8d3600302154db6fad9f54dd1a20db",
+      "fatias/fatia-b-revisao-de-documentacao.md": "dee103089ed4ca9cfe47b691f59697f44fc3cbb7936b0511827d1edaa3531732",
+      "fatias/fatia-c-mapa-e-dono-das-pastas.md": "99004dcfcbc516a6838a7c68c1bc870078411e6b552611c967e6eaebda671625",
+      "fatias/fatia-d-desinstalar.md": "9c21b45ba3b4ab4c25e1cb442d4e039549ffc1f994d952dc4950c268b830a8d4"
+    }
+  },
+  {
+    "id": "PLAN-fatia-a-correcoes-de-campo-md",
+    "titulo": "Fatia A: correções de campo do motor_fisica_bolas",
+    "arquivo": "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-a-correcoes-de-campo.md",
+    "sha256": "1b574cb58eaed55723807d2454805d8e19a4f6304de78d1627b43ea3a0535899",
+    "secao": null,
+    "registrado_em": "06/12/26"
   }
 ]

@@ -61,7 +61,9 @@ interface ConfiguracaoDaRevisao {
 }
 
 function git(raiz: string, args: string[]): string {
-  const r = spawnSync('git', args, { cwd: raiz, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  // Sem quotepath=false, caminho com acento ou travessao chega com escape octal entre aspas e o ENOENT vem
+  // ao abrir o arquivo (motor_fisica_bolas, 25/10 e 05/12/26).
+  const r = spawnSync('git', ['-c', 'core.quotepath=false', ...args], { cwd: raiz, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
   // Buffer estourado chega em `r.error` (ENOBUFS) com stderr vazio: sem ele a mensagem so' repetia o comando.
   if (r.error || r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.error?.message ?? (r.stderr ?? '').trim()}`)
   return r.stdout ?? ''
@@ -292,7 +294,7 @@ function quemUsaOQueMudou(raiz: string, escopo: ArquivoTocado[]): Array<{ nome: 
       for (const linha of linhas.slice(i - 1, f)) {
         const m = /^export\s+(?:default\s+)?(?:async\s+)?(?:function\*?|const|let|class|type|interface|enum)\s+([A-Za-z_$][\w$]*)/.exec(linha)
         if (!m) continue
-        const r = spawnSync('git', ['grep', '-l', '-w', m[1]!, '--', '.'], { cwd: raiz, encoding: 'utf8' })
+        const r = spawnSync('git', ['-c', 'core.quotepath=false', 'grep', '-l', '-w', m[1]!, '--', '.'], { cwd: raiz, encoding: 'utf8' })
         const usado_em = (r.stdout ?? '').split('\n').filter((x) => x && x !== a.caminho && arquivoEhCodigo(x))
         usos.push({ nome: m[1]!, arquivo: a.caminho, usado_em })
       }

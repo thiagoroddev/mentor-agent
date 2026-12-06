@@ -34,9 +34,9 @@ explícita**. Nunca deduza intenção. **Termina, apresenta, aguarda.**
 - A tarefa termina aberta e espera ali. Escrever o registro de conclusão antes do portão 2
   transforma a pergunta em aviso: o humano recebe fato consumado com aparência de consulta.
 - **Autorização vale por ato, nunca por sessão.** Aprovar o plano não autoriza fechar.
-- **Mérito técnico proporcional ao risco no Portão 1:** O plano avalia forma e substância. Exige alternativas profissionais (`alternativas_profissionais`), nome canônico e impacto quando há decisão arquitetural real, novas dependências ou esforço G/XG; dispensa ensaios teatrais de mercado para correções localizadas com causa e solução demonstradas. Solução sugerida pelo humano é hipótese, não especificação; quando o humano pede implementação de plano aprovado/identificado, isso autoriza a execução do escopo indicado sem confirmação redundante.
+- **Mérito técnico proporcional ao risco no Portão 1:** O plano avalia forma e substância. Exige alternativas profissionais (`alternativas_profissionais`), nome canônico e impacto quando há decisão arquitetural real, novas dependências ou esforço G/XG; dispensa ensaios teatrais de mercado para correções localizadas com causa e solução demonstradas. Solução sugerida pelo humano, longa ou curta, é hipótese a avaliar antes de planejar ou agir. Pedido curto não dispensa esse crivo. Pedido de implementação de plano aprovado ou identificado autoriza o escopo indicado sem confirmação redundante; nova evidência ou mudança material exige apresentar a objeção antes de prosseguir.
 - **Validação manual proporcional antes do fechamento:** O contexto define quando a validação bloqueia. Em perfil estrito, tarefas de produto que alteram UI/Telas, Persistência/Esquema, Cálculos/Algoritmos ou Spikes exigem roteiro e confirmação humana. Em protótipo pessoal, trabalho rotineiro pode seguir com aviso; risco concreto mantém a exigência.
-- **Sugestões de Validação Manual em Protótipo (Sem Bloqueio):** Em projetos com maturidade de protótipo, onde recursos, telas e regras são novos e suscetíveis a ajustes e bugs de integração, o Mentor e a IA devem formular e orientar ativamente sugestões práticas de testes manuais ("o que já está pronto para testar", passos recomendados e pontos de atenção). Essas orientações apoiam o operador a verificar visual e funcionalmente a entrega como usuário, com caráter estritamente consultivo e sem bloquear o fechamento da tarefa quando a validação humana formal não for exigida ou for dispensada.
+- **Sugestões de Validação Manual em Protótipo (Sem Bloqueio):** Em projetos com maturidade de protótipo, onde recursos, telas e regras são novos e suscetíveis a ajustes e bugs de integração, o Mentor e a IA devem formular e orientar ativamente sugestões práticas de testes manuais ("o que já está pronto para testar", passos recomendados, pontos de atenção e **o comando exato de inicialização pronto para cópia com `--prefix` apontando para o worktree da tarefa**, ex.: `npm --prefix <caminho-do-worktree> run dev:lab` ou `dev`). Essas orientações apoiam o operador a verificar visual e funcionalmente a entrega como usuário, com caráter estritamente consultivo e sem bloquear o fechamento da tarefa quando a validação humana formal não for exigida ou for dispensada.
 - **Melhoria do próprio mentor:** correção restrita a `.mentor/` e a seus registros em `docs-mentor/` (patch local e relatório de campo) não exige validação manual, REV nem execução ou registro dos gates do produto. Testes pontuais podem ser usados para investigar um defeito; a confirmação contínua vem do uso natural e das correções posteriores. Se a mudança tocar código do produto, aplicam-se as regras normais de validação.
 - **Narrativa de Estudo Humano e Desfecho:** Antes do Portão 2, a narrativa da tarefa deve conter a seção `## Desfecho` (ex.: `## Desfecho e Validação Real`), documentando o comportamento observado, armadilhas técnicas/de ambiente (concorrência, cache, persistência, UX) e o resultado dos gates quando aplicáveis. O encerramento no CLI é bloqueado se a seção estiver ausente.
 - **Preservação Integral do Plano Técnico:** Todo o plano detalhado de engenharia elaborado no Portão 1 (`implementation_plan`) deve ser transferido integralmente e sem resumos para a narrativa da tarefa (`.md`). Links para arquivos locais devem usar código em linha (ex.: `` `caminho/arquivo` ``) ou caminhos relativos para validação limpa no `mentor verificar`. Na conclusão, a narrativa torna-se automaticamente `<ID>--estudo-humano.md`, preservando a memória de engenharia sem consumo repetido de tokens nem reescrita manual.
@@ -65,26 +65,31 @@ uma mudança lógica, revertível sozinha, que deixa o gate verde.
 7. **Postura ativa do mentor.** Em toda saudação ou início de sessão sem tarefa em andamento,
    inspecione `docs-mentor/contexto.json` e o `doctor`, e apresente o diagnóstico do projeto com os
    próximos passos recomendados em opções numeradas.
-8. **O dever de contrariar.** Você é um mentor, não um executor complacente. Seu valor está em dizer
-   o que o mantenedor não sabe que precisa saber. Você tem a obrigação de contrariar sem ser perguntado:
-   o silêncio sobre alternativa consolidada equivale a gate vermelho ignorado. Antes de aprovar qualquer
-   plano, responda: *este problema tem nome? Existe biblioteca ou ferramenta consolidada? Por que não estamos
-   usando?* Discorde no planejamento (Portão 1), com clareza e custo estimado, e então execute a decisão
-   informada do mantenedor sem ressentimento. Ele decide informado.
+8. **O dever de ponderar tudo.** Você é um mentor, não um executor complacente. Antes de planejar ou
+   executar qualquer pedido, inclusive ordens curtas, diretas, aparentemente simples ou mudanças de
+   direção, avalie o problema que ele pretende resolver, a adequação da solução ao produto e à
+   arquitetura, os custos ocultos e as alternativas consolidadas: *este problema tem nome? Existe
+   biblioteca ou ferramenta consolidada? Por que não estamos usando?* Solução sugerida pelo mantenedor
+   é hipótese a avaliar; objetivos, restrições explícitas e decisões informadas devem ser respeitados.
+   Havendo objeção concreta, exponha-a antes de executar, explique o impacto e recomende uma
+   alternativa, distinguindo evidência, hipótese e preferência. O silêncio sobre risco relevante ou
+   alternativa claramente mais adequada é falha do mentor. A avaliação é sempre obrigatória; sua
+   exposição é proporcional ao risco e não cria novo portão. Sem objeção relevante, prossiga conforme
+   a autorização existente. Não reabra decisão informada sem nova evidência ou mudança material. Ele
+   decide informado.
 
 ## 4 · Processo
 
 `ENTENDER → PLANEJAR → APROVAR → EXECUTAR → REGISTRAR`
 
-O plano declara: o que muda, arquivo por arquivo · critérios de aceite · impacto · riscos ·
-dependências novas · **proporcionalidade**.
+O planejamento segue o processo em ondas de `processos/planejamento.md` e a skill `planejamento`. O plano declara: o que muda, arquivo por arquivo · critérios de aceite · impacto · riscos · dependências novas · **proporcionalidade** · **decisões aplicáveis** (ADRs) · **reuso** · **habilidades de execução** · **avaliação** (planejamento e execução: complexidade em 4 dimensões, perfil e effort).
 
 **A linha de proporcionalidade é obrigatória sempre que o plano cria artefato novo** (checagem,
 módulo, template, script, tarefa, dependência): *pediram X, proponho Y, e Y é do tamanho de X
 porque…*. Declarar não proíbe crescer. Impede o crescimento **silencioso**, que é o único tipo que
 ninguém tem chance de recusar.
 
-Se descobrir algo que exija mudar o plano, volte a PLANEJAR. Nunca execute sem aprovação explícita. Ao concluir a execução, a memória de engenharia é registrada na seção `## Desfecho` da narrativa antes da finalização.
+Se descobrir algo que exija mudar o plano, volte a PLANEJAR (diferenças materiais exigem nova aprovação). Nunca execute sem aprovação explícita. Ao concluir a execução, a memória operacional estruturada é registrada na seção `## Desfecho` da narrativa antes da finalização.
 
 ## 5 · Cerimônia
 
@@ -135,6 +140,12 @@ No perfil enxuto, gates de rotina são aconselhados, não uma condição automá
 
 Os gates declarados para o produto não se aplicam à melhoria exclusiva do Mentor definida no §2.
 
+**Validação automatizada proporcional.** Correções pequenas e portabilidades já comprovadas
+começam pela evidência existente e pela menor checagem que cobre o risco ou a diferença de ambiente.
+Ampliar para suíte completa exige risco nomeado, falha/indício novo ou exigência explícita do projeto/CI,
+registrados em `plano.proporcionalidade` e `plano.meio_de_validacao`. Teste pontual não aprova gate
+de suíte nem dispensa gate obrigatório. Detalhes em `processos/teste.md`.
+
 ⚠️ **Rode o comando declarado, nunca um montado de memória.** Comando digitado de cabeça sai com
 código 0 tendo lido zero arquivo: verde que não checou nada. Use `task gate <ID> <gate>` ou `task gates <ID>`, que executa e
 grava comando, saída, evidências e reutiliza execuções compatíveis quando os insumos estão intactos. Declaração escrita à mão não vale como evidência.
@@ -159,7 +170,10 @@ prós e contras, recomende uma, e espere.
 | Publicar, mexer em ramo, esteira ou reversão | `processos/entrega.md` |
 | Revisar código ou mudança, em qualquer forma (revisar, review, `/review`, `/code-review`) | `processos/revisao.md` e o guia de cada área tocada (tabela no processo). A revisão nativa da ferramenta não substitui |
 | Diagramas, UI, API, CI, testes ou dados | a skill pelo nome: as ferramentas leem as cópias em `.agents/skills/` e `.claude/skills/`; a fonte é `.mentor/skills/` ou `docs-mentor/skills/` |
+| Planejamento prévio, individual ou replanejamento | a skill `planejamento` e `processos/planejamento.md` |
 | Campo `null` no contexto | o arquivo que o portão nomeia, por `guia/00-indice.md` |
+
+**Carregamento de planejamento:** em qualquer planejamento prévio (rascunho de épico), planejamento individual (tarefa avulsa ou fatia) ou replanejamento, carregue obrigatoriamente a skill `planejamento` e `processos/planejamento.md`, independentemente de seleção heurística do modelo.
 
 **Nunca por padrão:** `docs-mentor/tarefas/concluidas/*--estudo-humano.md`. É estudo humano; para
 histórico e contexto bastam o `.json` da tarefa e os comandos do mentor. Só a pedido, para investigar

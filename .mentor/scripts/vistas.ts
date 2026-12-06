@@ -370,6 +370,31 @@ export function gerarVistasDeRequisitos(): void {
   escreverTexto(base + '/pendentes.md', monta('Requisitos ainda nao implementados', reqs.filter((r) => r.status !== 'implementado' && r.status !== 'cancelado'), 'Tarefa prevista'))
 }
 
+/** Barra vertical dentro de celula fecha a coluna da tabela antes do fim. */
+const celula = (texto: string): string => texto.replace(/\|/g, '\\|')
+
+/**
+ * Codigo em linha que aguenta crase no caminho: o delimitador e' uma crase a mais que a maior sequencia do
+ * texto, com espaco nas pontas (CommonMark). Caminho do motor_fisica_bolas com `BALL_PROFILES` no nome
+ * quebrava o codigo em linha da vista (06/12/26).
+ */
+export function emCodigo(texto: string): string {
+  const maior = Math.max(0, ...(texto.match(/`+/g) ?? []).map((s) => s.length))
+  if (maior === 0) return celula(`\`${texto}\``)
+  const cerca = '`'.repeat(maior + 1)
+  return celula(`${cerca} ${texto} ${cerca}`)
+}
+
+/**
+ * Destino de link entre `<>`, que aceita espaco e parenteses. Sem os `<>`, caminho com espaco nao abria no
+ * GitHub (06/12/26). Codifica so' o que quebraria mesmo assim: `%` (o `verificar` decodifica), crase (cerca
+ * de codigo), `<` `>` (fecham o destino) e `|` (fecha a celula).
+ */
+export function destinoDeLink(caminho: string): string {
+  const codificado = caminho.replace(/[%`<>|]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`)
+  return `<${codificado}>`
+}
+
 export function gerarReferenciasMd(): void {
   const c = caminhos()
   const refs = carregarReferencias()
@@ -386,8 +411,8 @@ export function gerarReferenciasMd(): void {
   for (const ref of refs) {
     const link = ref.onde.startsWith('http')
       ? `[${ref.onde}](${ref.onde})`
-      : `[\`${ref.onde}\`](../${ref.onde})`
-    l.push(`| \`${ref.id}\` | ${ref.titulo ?? '-'} | ${link} | ${ref.sistema ?? '-'} |`)
+      : `[${emCodigo(ref.onde)}](${destinoDeLink(`../${ref.onde}`)})`
+    l.push(`| \`${ref.id}\` | ${celula(ref.titulo ?? '-')} | ${link} | ${celula(ref.sistema ?? '-')} |`)
   }
   if (refs.length === 0) l.push('| | | Nenhuma referencia externa registrada | |')
   escreverTexto(c.docs + '/referencias.md', l.join('\n'))

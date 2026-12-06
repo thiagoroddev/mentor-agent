@@ -255,7 +255,7 @@ export function prePush(): number {
   }
 
   // 3.3. Consistencia entre working tree e commit enviado
-  const rStatus = spawnSync('git', ['status', '--porcelain'], { cwd: c.raiz, encoding: 'utf8' })
+  const rStatus = spawnSync('git', ['-c', 'core.quotepath=false', 'status', '--porcelain'], { cwd: c.raiz, encoding: 'utf8' })
   const linhasStatus = (rStatus.stdout ?? '').split('\n').filter((l) => l.length > 3)
   const arquivosSujos = linhasStatus
     .map((l) => l.slice(3).trim())
@@ -346,7 +346,7 @@ function commitDeCodigoSemMarca(raiz: string, intervalo: string[]): { hash: stri
         // Isencao: revert commits
         if (titulo.startsWith('Revert ')) continue
 
-        const rDiff = spawnSync('git', ['diff-tree', '--no-commit-id', '--name-only', '-r', hash], { cwd: raiz, encoding: 'utf8' })
+        const rDiff = spawnSync('git', ['-c', 'core.quotepath=false', 'diff-tree', '--no-commit-id', '--name-only', '-r', hash], { cwd: raiz, encoding: 'utf8' })
         if (rDiff.status === 0 && rDiff.stdout) {
           const arquivos = rDiff.stdout.split('\n').map((s) => s.trim()).filter(Boolean).filter(arquivoEhCodigo)
           if (arquivos.length && !ID_DE_TAREFA_NO_TITULO.test(titulo) && !MARCA_LIGHT_NO_TITULO.test(titulo)) {

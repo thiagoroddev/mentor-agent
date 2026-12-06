@@ -93,7 +93,7 @@ export function saidasVersionadas(ctx: Contexto, raiz: string = caminhos().raiz)
   for (const saida of saidas) {
     const prefixo = saida.replace(/\\/g, '/').split('*')[0]!.replace(/\/+$/, '')
     if (!prefixo) continue
-    const rastreados = spawnSync('git', ['ls-files', '--', prefixo], { cwd: raiz, encoding: 'utf8' })
+    const rastreados = spawnSync('git', ['-c', 'core.quotepath=false', 'ls-files', '--', prefixo], { cwd: raiz, encoding: 'utf8' })
     if (rastreados.status !== 0) continue
     if (rastreados.stdout.trim()) { problemas.push(`${saida} tem arquivo rastreado pelo git`); continue }
     const ignorado = spawnSync('git', ['check-ignore', '-q', `${prefixo}/__sonda-do-mentor__`], { cwd: raiz, encoding: 'utf8' })

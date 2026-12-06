@@ -6,6 +6,17 @@ O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0
 
 ## [Não publicado]
 
+Correções de campo do motor_fisica_bolas (`TASK-CHORE-023`, Fatia A da Onda 2 da documentação), anotadas em 25/10, 05/12 e 06/12/2026. Testes em `testes/correcoes-de-campo-pos-0-18.test.ts`.
+
+### Corrigido
+- **Vista de referências com caminho difícil.** `referencias.md` põe o destino do link entre `<>` e codifica crase, `%`, `<`, `>` e `|`; o texto usa código em linha que aguenta crase. Caminho com espaço, travessão, parênteses ou crase passa a abrir no GitHub.
+- **`verificar` examina link com espaço.** O destino entre `<>` é lido, e destino nu com espaço vira achado ("não abre no GitHub"). Até aqui esses links nem eram examinados, e os quebrados passavam calados.
+- **Caminho com acento ou travessão vindo do git.** Revisão de task, escopo do `finalizar`, detecção de retroativa, `pronto-para-merge`, pre-push e laboratório chamam o git com `core.quotepath=false`. Acabam o `ENOENT` do `task revisar --registrar` e o contorno `GIT_CONFIG_COUNT`.
+- **`instalar` pela raiz de um projeto instalado** para com código 1 e manda usar `npx mentor instalar --forcar`, em vez de morrer com "src and dest cannot be the same". O roteiro de `processos/inicializacao.md` já diz `npx`.
+
+### Alterado
+- **Arquivo de trabalho alheio no `finalizar`.** O impedimento de escopo separa o que não é rastreado e sugere `.git/info/exclude` para arquivo local permanente. `--artefatos-locais` aceita também, com motivo, caminho exato não rastreado fora do laboratório que não seja código nem configuração (um `.blend`, por exemplo).
+
 ## [0.18.0] - 2026-12-02
 
 Correções de campo do Eu Roteirizo levadas ao repositório em 01/12/2026, sobre a 0.17.0.

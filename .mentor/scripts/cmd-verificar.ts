@@ -118,7 +118,11 @@ function existeComGrafiaExata(caminho: string, raiz: string): boolean {
 
 const CERCA = /```[\s\S]*?```|`[^`\n]*`/g
 const BLOCO_PLANO_NARRATIVA = /<!-- mentor:plano:inicio[\s\S]*?<!-- mentor:plano:fim -->/g
-const LINK = /\[[^\]]*\]\(([^)\s]+)\)/g
+// Destino entre `<>` aceita espaco e parenteses (CommonMark). Ate' a 0.18.0 so' o destino nu era lido, e link
+// com espaco ou `)` no caminho nem era examinado: os quebrados da vista de referencias passavam calados.
+const LINK = /\[[^\]]*\]\((?:<([^>\n]*)>|([^)\s]+))(?:\s+"[^"\n]*")?\)/g
+// Destino nu com espaco: o GitHub nao abre. Titulo entre aspas (`(destino "titulo")`) nao conta.
+const LINK_COM_ESPACO = /\[[^\]]*\]\(([^<)\s][^)\n]*\s[^)\n]*)\)/g
 
 /** Familia 3a: link relativo em markdown resolve para arquivo que existe, com a grafia certa. */
 function links(): Achado[] {
@@ -131,13 +135,21 @@ function links(): Achado[] {
       achados.push({ familia: 'referencia', onde: rel, problema: 'extensao dupla .md.md' })
     }
     const texto = lerTexto(arquivo).replace(CERCA, '').replace(BLOCO_PLANO_NARRATIVA, '')
+    for (const casou of texto.matchAll(LINK_COM_ESPACO)) {
+      const destino = casou[1] ?? ''
+      if (/^\S+\s+"[^"]*"$/.test(destino)) continue
+      achados.push({ familia: 'referencia', onde: rel, problema: `link "${destino}" tem espaco fora de <>: nao abre no GitHub. Use [texto](<caminho com espaco>)` })
+    }
     for (const casou of texto.matchAll(LINK)) {
-      const bruto = casou[1]
+      const bruto = casou[1] ?? casou[2]
       if (!bruto) continue
       if (/^(https?:|mailto:|#)/.test(bruto)) continue
       const semAncora = bruto.split('#')[0]
       if (!semAncora) continue
-      const alvo = join(dirname(arquivo), decodeURI(semAncora))
+      // `%` solto num link escrito a mao nao e' escape: decodeURI lancava e derrubava o verificar inteiro.
+      let decodificado = semAncora
+      try { decodificado = decodeURI(semAncora) } catch { /* fica o texto cru */ }
+      const alvo = join(dirname(arquivo), decodificado)
       if (!existeComGrafiaExata(alvo, c.raiz)) {
         const existeIgnorandoCaixa = existe(alvo)
         achados.push({

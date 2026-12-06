@@ -9,4 +9,5 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-SPIKE-001` | A biblioteca de PDF roda no navegador? | - | importante | normal | P/M | - | titulo-autossuficiente |
+| 1 | `TASK-RF-001` | Somar as parcelas | - | importante | normal | P/P | - | titulo-autossuficiente |
+| 2 | `TASK-SPIKE-001` | A biblioteca de PDF roda no navegador? | - | importante | normal | P/M | - | titulo-autossuficiente |

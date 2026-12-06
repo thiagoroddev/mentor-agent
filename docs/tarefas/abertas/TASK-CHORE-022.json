@@ -1,0 +1,70 @@
+{
+  "id": "TASK-CHORE-022",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Onda 2 da organizacao da documentacao: revisao de documentacao, mapa pergunta-documento, correcoes de campo e desinstalar",
+  "fatia_de": null,
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "G",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "06/12/26 18:00",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null,
+  "plano_do_epico": {
+    "objetivo": "A IA gasta menos tokens procurando documentacao e so confia na documentacao que o codigo confirma: a revisao geral passa a conferir a documentacao vigente contra o codigo, o criterio \"documentar so o necessario\" vira habilidade, o mapa pergunta-documento ganha campo proprio, os defeitos de campo do motor_fisica_bolas saem e a remocao do mentor fica documentada.",
+    "problema_canonico": "Deriva de documentacao (documentation drift / docs-as-code): documento que o codigo desmente sem mecanismo de conferencia, e documentacao derivavel que envelhece e desinforma.",
+    "estado_da_arte": "Docs-as-code com checagem de links (lychee, markdown-link-check), documentacao gerada do codigo (--help, doctest) e classificacao por tipo (Diataxis). O pacote ja tem verificar de links e vistas geradas; a habilidade recomenda ao projeto apontar para catalogo testado em vez de copiar listas. Detalhes e alternativas em docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/README.md.",
+    "hipotese": "Um passo curto na revisao geral apontando para uma habilidade com criterio enxuto pega divergencias reais (teclas do sorteio no README do motor) sem gerar tarefas de DOC que descrevem o derivavel.",
+    "sinal_de_desvio": "O ensaio da Fatia B no motor nao encontra a divergencia das teclas do sorteio sem que se diga onde olhar, ou a proposta sugere documentar estrutura de pastas/descricao de struct.",
+    "contrato_entre_fatias": {
+      "forma": "gerarReferenciasMd e links() aceitam destino entre <> com espaco, parenteses e crase (A); a habilidade .mentor/skills/revisao-de-documentacao/SKILL.md existe e e citada por processos/revisao-geral.md (B); referencias.json aceita pergunta opcional e a regra de dono das pastas fica escrita (C) antes do roteiro de desinstalar (D).",
+      "tipo": "codigo",
+      "onde_vive": ".mentor/scripts/vistas.ts, .mentor/scripts/cmd-verificar.ts, .mentor/skills/revisao-de-documentacao/SKILL.md, .mentor/esquemas/referencia.json",
+      "fatia_que_cria": "TASK-CHORE-023"
+    },
+    "restricoes_reavaliadas": [],
+    "revisoes": []
+  },
+  "plano_ref": {
+    "arquivo": "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao",
+    "sha256": "cca009dc5dd258fdff3d2b2348ab2909b58978f9cd8131aa93c226de23950192",
+    "secao": null,
+    "manifesto": {
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/README.md": "cca009dc5dd258fdff3d2b2348ab2909b58978f9cd8131aa93c226de23950192"
+    }
+  }
+}

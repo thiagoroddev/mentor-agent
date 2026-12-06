@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { join, relative } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import { concluirInstalacao, copiarPacote, normasQueMudam } from './instalar.mjs'
 import { MARCA_AREAS_FIM, MARCA_AREAS_INICIO, tabelaDasAreasDeRevisao } from './revisao-incremental.ts'
 import {
@@ -123,6 +123,15 @@ export function instalar(flags: Record<string, string | undefined>): void {
   const origem = raizPacote()
   const destino = flags.destino ?? process.cwd()
   const pastaDestino = join(destino, '.mentor')
+
+  // Rodando da raiz de um projeto instalado, a origem e' o proprio projeto e o cpSync morria com "src and dest
+  // cannot be the same" (motor_fisica_bolas, 06/12/26). Atualizar e' copiar do pacote em node_modules, pelo npx.
+  if (resolve(origem) === resolve(destino)) {
+    console.error('Rodando de dentro do projeto, a origem do instalar e\' o proprio projeto: nao ha o que copiar.')
+    console.error('Para atualizar: npm i -D <pacote>, depois npx mentor instalar --forcar.')
+    process.exitCode = 1
+    return
+  }
 
   if (existe(pastaDestino) && !flags.forcar) {
     const d = conferirManifesto()

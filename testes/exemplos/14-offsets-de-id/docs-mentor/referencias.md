@@ -6,4 +6,4 @@
 
 | ID | Descricao | Link / Localizacao | Sistema |
 |---|---|---|---|
-| `TASK-RF-042` | - | [`arquivo-historico/tarefas/TASK-RF-042.json`](../arquivo-historico/tarefas/TASK-RF-042.json) | esquadro-agents |
+| `TASK-RF-042` | - | [`arquivo-historico/tarefas/TASK-RF-042.json`](<../arquivo-historico/tarefas/TASK-RF-042.json>) | esquadro-agents |

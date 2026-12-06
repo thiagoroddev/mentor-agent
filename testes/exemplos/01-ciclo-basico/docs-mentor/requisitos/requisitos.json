@@ -5,14 +5,12 @@
     "enunciado": "Exportar o relatorio em CSV",
     "historia": "Como analista, quero exportar em CSV, para abrir na planilha",
     "prioridade": "essencial",
-    "status": "implementado",
+    "status": "pendente",
     "criterios_aceite": [],
-    "tarefas": [
-      "TASK-RF-001"
-    ],
+    "tarefas": [],
     "adr": null,
     "criado_em": "29/08/26 14:00",
-    "implementado_em": "29/08/26 14:00",
+    "implementado_em": null,
     "pendente_de_validacao": false
   }
 ]

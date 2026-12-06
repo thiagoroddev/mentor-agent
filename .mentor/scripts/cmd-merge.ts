@@ -48,7 +48,7 @@ export function prontoParaMerge(titulo: string | undefined, flags: Record<string
     return 1
   }
 
-  const rDiff = spawnSync('git', ['diff', '--name-only', `${baseRef}...${headSolicitada}`], { cwd: c.raiz, encoding: 'utf8' })
+  const rDiff = spawnSync('git', ['-c', 'core.quotepath=false', 'diff', '--name-only', `${baseRef}...${headSolicitada}`], { cwd: c.raiz, encoding: 'utf8' })
   if (rDiff.status !== 0) {
     console.error(`Erro ao executar git diff entre "${baseRef}" e "${headSolicitada}":\n${rDiff.stderr ?? ''}`)
     return 1
