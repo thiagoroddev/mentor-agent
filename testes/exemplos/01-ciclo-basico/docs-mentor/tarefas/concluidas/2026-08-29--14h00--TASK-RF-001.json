@@ -24,7 +24,7 @@
   "sem_requisito_motivo": null,
   "criada_em": "29/08/26 14:00",
   "iniciada_em": "29/08/26 14:00",
-  "commit_base": "830109f2576d822c2af85d10fc1739210fa9f90a",
+  "commit_base": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
   "concluida_em": "29/08/26 14:00",
   "plano": {
     "muda": [
@@ -41,7 +41,12 @@
       "virgula dentro do campo de texto"
     ],
     "dependencias_novas": [],
-    "proporcionalidade": "pediram exportar, exporta. Nenhum artefato novo."
+    "proporcionalidade": "pediram exportar, exporta. Nenhum artefato novo.",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "Nada a objetar",
+      "o_que_existe_pronto_80_porcento": "Nenhuma conhecida"
+    }
   },
   "gates": {
     "testes": {
@@ -49,17 +54,17 @@
       "vermelho_em": "29/08/26 14:00",
       "comando": "echo \"42 passed, 0 failed\"",
       "codigo_saida": 0,
-      "saida": "\"42 passed, 0 failed\"",
+      "saida": "42 passed, 0 failed",
       "executado_em": "29/08/26 14:00",
-      "commit_execucao": "830109f2576d822c2af85d10fc1739210fa9f90a",
-      "arvore_hash": "465aac92033487558edcc8c87ddcce805d0eae2f",
+      "commit_execucao": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
+      "arvore_hash": "73a438bd3c82560101d86f61cde0ad49d9e99749",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-001-testes-1791056263387.log",
-      "chave_cache": "3f05e791392db70bb2f0743f821babed1b963185003755f7e490b62e05dc44b8",
-      "digest_insumos": "465aac92033487558edcc8c87ddcce805d0eae2f",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-001-testes-1796595907823.log",
+      "chave_cache": "07717157a9b5d9350c29a218e4e876cb60bd06f542eed1d1bea11c98dab00fc4",
+      "digest_insumos": "73a438bd3c82560101d86f61cde0ad49d9e99749",
       "vermelho_dispensado": null
     }
   },
@@ -73,5 +78,22 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": "2026-08-29--14h00--TASK-RF-001--estudo-humano.md"
+  "narrativa": "2026-08-29--14h00--TASK-RF-001--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "29/08/26 14:00",
+    "commit_base": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
+    "digest_do_codigo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "duracao_ms": 17,
+    "linhas_adicionadas": 0,
+    "arquivos": [],
+    "carregado": [],
+    "mecanica": {
+      "declarada": false,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": null,
+    "achados": []
+  }
 }

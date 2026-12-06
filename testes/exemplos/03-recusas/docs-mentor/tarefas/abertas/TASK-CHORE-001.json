@@ -22,7 +22,7 @@
   "sem_requisito_motivo": null,
   "criada_em": "29/08/26 14:00",
   "iniciada_em": "29/08/26 14:00",
-  "commit_base": "830109f2576d822c2af85d10fc1739210fa9f90a",
+  "commit_base": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
   "concluida_em": null,
   "plano": {
     "muda": [
@@ -45,17 +45,17 @@
       "vermelho_em": null,
       "comando": "echo \"falhou de proposito\" && exit 1",
       "codigo_saida": 1,
-      "saida": "\"falhou de proposito\"",
+      "saida": "falhou de proposito",
       "executado_em": "29/08/26 14:00",
-      "commit_execucao": "830109f2576d822c2af85d10fc1739210fa9f90a",
-      "arvore_hash": "22d4ca51a0a22d107df6a56e367f412282807ec3",
+      "commit_execucao": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
+      "arvore_hash": "7643ff54171e90d162cefe02bed626673ade0444",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-001-testes-1791056273000.log",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-001-testes-1796595912238.log",
       "chave_cache": null,
-      "digest_insumos": "22d4ca51a0a22d107df6a56e367f412282807ec3",
+      "digest_insumos": "7643ff54171e90d162cefe02bed626673ade0444",
       "vermelho_dispensado": null
     }
   },
@@ -76,5 +76,22 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": null,
+  "revisao_de_task": {
+    "em": "29/08/26 14:00",
+    "commit_base": "678aed716c1f591c8fbcc8811ba9bd0ee3dde692",
+    "digest_do_codigo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "duracao_ms": 18,
+    "linhas_adicionadas": 0,
+    "arquivos": [],
+    "carregado": [],
+    "mecanica": {
+      "declarada": false,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": null,
+    "achados": []
+  }
 }

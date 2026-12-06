@@ -1,4 +1,4 @@
-import { abrirCenario, confere, dizQue, escrever, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
+import { DISCORDANCIA_SEM_OBJECAO, abrirCenario, confere, dizQue, escrever, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /** O caminho feliz inteiro, de `init` a tarefa concluida com o requisito vinculado. */
@@ -33,6 +33,7 @@ export function rodar(): Cenario {
     }],
     impacto: 'modulo de relatorio', riscos: ['virgula dentro do campo de texto'],
     dependencias_novas: [], proporcionalidade: 'pediram exportar, exporta. Nenhum artefato novo.',
+    discordancia: DISCORDANCIA_SEM_OBJECAO,
   }
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-001.json', JSON.stringify(t, null, 2))
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-001.md',

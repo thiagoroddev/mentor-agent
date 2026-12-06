@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema": "contexto-projeto/1",
-    "versao_do_pacote": "0.14.0",
+    "versao_do_pacote": "0.18.0",
     "versao_nota": "Gravada no init a partir de .mentor/manifesto.json. Sem ela, o relatorio de campo nao consegue atribuir nada a uma versao.",
     "leia_antes": "Campo null = decisao que o guia exige e ninguem tomou ainda. Nao e' erro: e' a pauta do mentor. Nunca preencher por deducao; perguntar ao humano ou marcar dispensado com motivo.",
     "gerado_em": "2026-08-29T17:00:00.000Z",
@@ -311,7 +311,8 @@
     "processo_de_trabalho": null,
     "camadas": [],
     "decisoes_irreversiveis": [],
-    "adrs": []
+    "adrs": [],
+    "onde_ficam_as_adrs": null
   },
   "persistencia": {
     "paradigma": null,
@@ -402,7 +403,14 @@
     "idioma": null,
     "commit": null,
     "nomes_de_arquivo": null,
-    "onde_ficam_as_de_stack": "docs-mentor/padroes-de-stack/"
+    "onde_ficam_as_de_stack": "docs-mentor/padroes-de-stack/",
+    "onde_ficam_as_adrs": null
+  },
+  "revisao_de_task": {
+    "_leia": "Revisao leve do codigo da tarefa antes do Portao 2 (task revisar). lint_json: comando de lint com saida JSON do ESLint (ex.: npx eslint -f json); so as mensagens em linha adicionada contam. inventario: globs do que ja existe, para a pergunta de reuso. rnf: { \"RNF-X\": { pacotes, arquivos } } faz o RNF aparecer so quando a tarefa toca a area dele; RNF sem entrada aparece sempre. ferramentas[].sinais (pacotes importados e globs de arquivo) dizem quando carregar o padrao de cada ferramenta.",
+    "lint_json": null,
+    "inventario": [],
+    "rnf": {}
   },
   "contagens": {
     "_gerado_por_script": true,
@@ -420,7 +428,7 @@
     "tarefas_desde_revisao_geral": 0,
     "adrs": 3,
     "ferramentas_sem_padrao": 0,
-    "campos_nulos_do_contexto": 180,
+    "campos_nulos_do_contexto": 184,
     "divida_tecnica_com_gatilho_vencido": null
   },
   "auditoria": {
@@ -430,7 +438,7 @@
     "ultima_em": null,
     "ultima_na_tarefa": null,
     "ultimo_commit": null,
-    "proxima_em_tarefa": 10,
+    "proxima_em_tarefa": null,
     "pendencias_reportadas": [],
     "ignorar_diff": [],
     "ignorar_diff_nota": "Padroes de arquivos gerados por script (ex: fixtures grandes de teste) para tirar do diff da auditoria. Prefira marcar no .gitattributes com linguist-generated: o GitHub tambem recolhe esses arquivos no PR."
@@ -455,7 +463,9 @@
     "release_automatizado": null,
     "esteira_barra": [],
     "uma_tarefa_por_ramo": null,
-    "apaga_ramo_no_merge": null
+    "apaga_ramo_no_merge": null,
+    "worktree_por_tarefa": false,
+    "fechar_inclui_push": false
   },
   "configuracoes_de_plataforma": {
     "_leia": "Configuracao que NAO e' codigo e nenhum script alcanca: vive na web da plataforma. Por isso e' esquecida, e por isso a auditoria cobra.",
@@ -468,7 +478,10 @@
   },
   "limites": {
     "em_execucao": 1,
-    "ciclo_tarefas": 8
+    "ciclo_tarefas": 8,
+    "em_execucao_no_repositorio": 3,
+    "pausadas_no_repositorio": 3,
+    "pausadas_por_worktree": 1
   },
   "revisao_geral": {
     "_leia": "O doctor e' script e roda sempre, sem custo. Quem precisa de lembrete e' a revisao geral, que custa uma sessao inteira.",

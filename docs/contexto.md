@@ -3,7 +3,7 @@
 <!-- Gerado por `node mentor.mjs gerar`. Nao edite a mao: a proxima geracao sobrescreve. -->
 
 **Fase:** construcao · **Rigor:** N2
-**Respondido por voce:** 25 · **Padrao do pacote:** 23 · **Em aberto:** 145
+**Respondido por voce:** 26 · **Padrao do pacote:** 23 · **Em aberto:** 145
 
 ⚠️ **Portoes ainda abertos:** C_obrigacoes · P_problema · I_uso · N_persistencia · S_ameacas · O_automacao. Cada um tem arquivo em `.mentor/guia/00-indice.md`.
 
@@ -34,6 +34,7 @@
 - `gates.validacao_manual.existe`: false
 - `convencoes.onde_ficam_as_de_stack`: docs/padroes-de-stack/
 - `lembretes`: 6 item(s)
+- `offsets_de_id.CHORE`: 26
 23 campo(s) vieram preenchidos pelo pacote e ainda nao foram olhados.
 Valem enquanto ninguem decidir outra coisa.
 

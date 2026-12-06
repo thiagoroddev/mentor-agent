@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
+import { DISCORDANCIA_SEM_OBJECAO, abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
 /**
@@ -59,6 +59,7 @@ export function rodar(): Cenario {
   t.plano = {
     muda: ['src/a.ts - soma'], criterios_aceite: [{ texto: 'soma', teste: 'a.test.ts > soma' }],
     impacto: 'modulo a', riscos: ['nenhum identificado'], dependencias_novas: [], proporcionalidade: 'do tamanho do pedido',
+    discordancia: DISCORDANCIA_SEM_OBJECAO,
   }
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-001.json', JSON.stringify(t, null, 2))
   escrever(c, 'docs-mentor/tarefas/abertas/TASK-RF-001.md',

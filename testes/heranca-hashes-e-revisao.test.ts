@@ -88,6 +88,7 @@ describe('Herança, hashes e revisão incremental (Fatia E)', () => {
       }
 
       try {
+        mkdirSync(c.abertas, { recursive: true })
         writeFileSync(arqTarefa, JSON.stringify(tarefaTeste, null, 2), 'utf8')
         vincularPlano(idTeste, { arquivo: arqFatia1 })
 
