@@ -6,9 +6,12 @@ O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0
 
 ## [Não publicado]
 
-Correções de campo do motor_fisica_bolas (`TASK-CHORE-023`, Fatia A da Onda 2 da documentação), anotadas em 25/10, 05/12 e 06/12/2026. Testes em `testes/correcoes-de-campo-pos-0-18.test.ts`.
+## [0.19.0] - 2026-12-06
+
+Onda 2 da organização da documentação (épico `TASK-CHORE-022`, fatias `TASK-CHORE-023` a `026`) e a suíte completa de volta ao verde (`TASK-CHORE-027`). As correções de campo vêm do motor_fisica_bolas, anotadas em 25/10, 05/12 e 06/12/2026; testes em `testes/correcoes-de-campo-pos-0-18.test.ts` e `testes/mapa-da-documentacao.test.ts`.
 
 ### Corrigido
+- **Suíte completa verde** (`TASK-CHORE-027`): 10 de 33 cenários falhavam desde a 0.18.0, que passou a exigir a discordância completa no `finalizar`; os cenários e fixtures foram ajustados, sem afrouxar a validação. O gate `--unidade` passava e escondia isso.
 - **Vista de referências com caminho difícil.** `referencias.md` põe o destino do link entre `<>` e codifica crase, `%`, `<`, `>` e `|`; o texto usa código em linha que aguenta crase. Caminho com espaço, travessão, parênteses ou crase passa a abrir no GitHub.
 - **`verificar` examina link com espaço.** O destino entre `<>` é lido, e destino nu com espaço vira achado ("não abre no GitHub"). Até aqui esses links nem eram examinados, e os quebrados passavam calados.
 - **Caminho com acento ou travessão vindo do git.** Revisão de task, escopo do `finalizar`, detecção de retroativa, `pronto-para-merge`, pre-push e laboratório chamam o git com `core.quotepath=false`. Acabam o `ENOENT` do `task revisar --registrar` e o contorno `GIT_CONFIG_COUNT`.
