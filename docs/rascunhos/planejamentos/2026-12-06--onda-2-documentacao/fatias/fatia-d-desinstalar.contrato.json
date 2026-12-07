@@ -1,0 +1,81 @@
+{
+  "versao": 2,
+  "muda": [
+    "README.md",
+    "CHANGELOG.md",
+    ".mentor/manifesto.json",
+    "testes/exemplos/**"
+  ],
+  "criterios_aceite": [
+    {
+      "texto": "Ensaio numa pasta temporaria: instalar, init, hooks --instalar e uma tarefa iniciada num repositorio git com um commit de produto; seguido o roteiro, git status e git config local voltam ao estado anterior e .git/mentor some.",
+      "teste": "nao se aplica: ensaio manual em pasta temporaria, comandos e saida no Desfecho",
+      "evidencia": null
+    },
+    {
+      "texto": "Cada item do roteiro corresponde a um ponto do instalar, do init ou do hooks conferido no codigo; item que o ensaio mostrar e o roteiro nao tiver entra no roteiro.",
+      "teste": "nao se aplica: conferido contra instalar.mjs, cmd-hooks.ts e posse-de-execucao.ts, registrado no Desfecho",
+      "evidencia": null
+    },
+    {
+      "texto": "node mentor.mjs verificar sem achado novo e npm run verify verde.",
+      "teste": "node mentor.mjs verificar e npm run verify",
+      "evidencia": null
+    }
+  ],
+  "impacto": "Somente documentacao do pacote: secao nova no README. Nenhum script muda.",
+  "riscos": [
+    "Roteiro esquecer algo que a instalacao toca e deixar resto do mentor no projeto.",
+    "Roteiro apagar o que e do projeto (AGENTS.md, CLAUDE.md, skills do projeto ou .gitattributes que ja existiam)."
+  ],
+  "dependencias_novas": [],
+  "proporcionalidade": "Standard. Pediram documentar a remocao; proponho uma secao no README, sem comando novo. Um mentor desinstalar so vira proposta se o ensaio mostrar que o roteiro manual e facil de errar.",
+  "decisoes_aplicaveis": {
+    "motivo_ausencia": "Nao ha pasta de ADRs nem habilidade de consistencia gerada neste repositorio (conferido em 06/12/2026). Regra de dono das pastas da Fatia C aplicada no passo 1 do roteiro."
+  },
+  "reuso": {
+    "existentes": [
+      ".mentor/scripts/instalar.mjs (copiarPacote, concluirInstalacao, pontos de entrada, sincronizarSkills, REGISTRO_DE_SKILLS)",
+      ".mentor/scripts/cmd-hooks.ts (instalarHooks: .githooks/pre-push e core.hooksPath)",
+      ".mentor/scripts/posse-de-execucao.ts (registro em <git-common-dir>/mentor/posse)",
+      "README.md secao Atualizar uma instalacao existente"
+    ],
+    "novos": [],
+    "motivo_sem_reuso": null
+  },
+  "habilidades": {
+    "planejamento": [
+      {
+        "nome": "planejamento",
+        "motivo": "Refinar a fatia antes da execucao.",
+        "origem": ".mentor/skills/planejamento/SKILL.md"
+      }
+    ],
+    "execucao": [
+      {
+        "nome": "revisao-de-documentacao",
+        "motivo": "O roteiro e documento conferivel contra o codigo do instalar; aplicar a propria skill da Fatia B.",
+        "origem": ".mentor/skills/revisao-de-documentacao/SKILL.md"
+      }
+    ]
+  },
+  "avaliacao": {
+    "planejamento": {
+      "complexidade": "baixa",
+      "dimensao_dominante": "acoplamento",
+      "justificativa": "Inventariar o que a instalacao toca em tres scripts.",
+      "perfil_modelo": "economico",
+      "effort": "baixo"
+    },
+    "execucao": {
+      "complexidade": "baixa",
+      "dimensao_dominante": "validacao_discriminatoria",
+      "justificativa": "Texto curto; a prova e o ensaio de instalar e remover numa pasta temporaria.",
+      "perfil_modelo": "economico",
+      "effort": "baixo"
+    }
+  },
+  "documentos_herdados": [
+    "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/README.md"
+  ]
+}

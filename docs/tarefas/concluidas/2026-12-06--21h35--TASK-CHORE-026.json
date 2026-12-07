@@ -1,0 +1,249 @@
+{
+  "id": "TASK-CHORE-026",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Fatia D: desinstalar documentado no README",
+  "fatia_de": "TASK-CHORE-022",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [
+    "TASK-CHORE-025"
+  ],
+  "ordem_motivo": "A e C mexem em gerarReferenciasMd e links(); C acrescenta linhas a habilidade criada em B; o roteiro de D cita a regra de dono das pastas decidida em C",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "06/12/26 18:00",
+  "iniciada_em": "06/12/26 20:57",
+  "commit_base": "4c7787dcfeb53b139509f05f776662b57a65b69b",
+  "concluida_em": "06/12/26 21:35",
+  "plano": {
+    "muda": [
+      "README.md",
+      "CHANGELOG.md",
+      ".mentor/manifesto.json",
+      "testes/exemplos/**"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Ensaio numa pasta temporaria: instalar, init, hooks --instalar e uma tarefa iniciada num repositorio git com um commit de produto; seguido o roteiro, git status e git config local voltam ao estado anterior e .git/mentor some.",
+        "teste": "nao se aplica: ensaio manual em pasta temporaria, comandos e saida no Desfecho",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Dois ensaios em pasta temporaria (sem e com AGENTS.md, CLAUDE.md, GEMINI.md, .gitattributes e skill do projeto preexistentes): seguido o roteiro, git status vazio, git config local igual ao anterior e sem <git-common-dir>/mentor. Detalhes no Desfecho.",
+          "log_ref": null,
+          "executado_em": "06/12/26 21:04"
+        }
+      },
+      {
+        "texto": "Cada item do roteiro corresponde a um ponto do instalar, do init ou do hooks conferido no codigo; item que o ensaio mostrar e o roteiro nao tiver entra no roteiro.",
+        "teste": "nao se aplica: conferido contra instalar.mjs, cmd-hooks.ts e posse-de-execucao.ts, registrado no Desfecho",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Itens conferidos contra copiarPacote/concluirInstalacao/sincronizarSkills (instalar.mjs), instalarHooks (cmd-hooks.ts) e o registro de posse (posse-de-execucao.ts). O ensaio acrescentou ao roteiro core.hooksPath, merge.ours.driver, o registro de posse, o rodape do AGENTS.md e o .gitignore criado pelo mentor.",
+          "log_ref": null,
+          "executado_em": "06/12/26 21:04"
+        }
+      },
+      {
+        "texto": "node mentor.mjs verificar sem achado novo e npm run verify verde.",
+        "teste": "node mentor.mjs verificar e npm run verify",
+        "evidencia": {
+          "comando": "node mentor.mjs verificar",
+          "codigo_saida": 0,
+          "saida": "APROVADO. Cinco familias: marcadores, tetos de texto, integridade referencial (ponteiros, links e inventario de regras), carregamento (nucleo no AGENTS.md e copias das skills) e diretrizes arquiteturais (ADRs).",
+          "log_ref": "docs/.evidencias/logs/TASK-CHORE-026-criterio-2-1796601873601.log",
+          "executado_em": "06/12/26 21:04"
+        }
+      }
+    ],
+    "impacto": "Somente documentacao do pacote: secao nova no README. Nenhum script muda.",
+    "riscos": [
+      "Roteiro esquecer algo que a instalacao toca e deixar resto do mentor no projeto.",
+      "Roteiro apagar o que e do projeto (AGENTS.md, CLAUDE.md, skills do projeto ou .gitattributes que ja existiam)."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Standard. Pediram documentar a remocao; proponho uma secao no README, sem comando novo. Um mentor desinstalar so vira proposta se o ensaio mostrar que o roteiro manual e facil de errar.",
+    "versao": 2,
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Nao ha pasta de ADRs nem habilidade de consistencia gerada neste repositorio (conferido em 06/12/2026). Regra de dono das pastas da Fatia C aplicada no passo 1 do roteiro."
+    },
+    "reuso": {
+      "existentes": [
+        ".mentor/scripts/instalar.mjs (copiarPacote, concluirInstalacao, pontos de entrada, sincronizarSkills, REGISTRO_DE_SKILLS)",
+        ".mentor/scripts/cmd-hooks.ts (instalarHooks: .githooks/pre-push e core.hooksPath)",
+        ".mentor/scripts/posse-de-execucao.ts (registro em <git-common-dir>/mentor/posse)",
+        "README.md secao Atualizar uma instalacao existente"
+      ],
+      "novos": [],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Refinar a fatia antes da execucao.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "revisao-de-documentacao",
+          "motivo": "O roteiro e documento conferivel contra o codigo do instalar; aplicar a propria skill da Fatia B.",
+          "origem": ".mentor/skills/revisao-de-documentacao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Inventariar o que a instalacao toca em tres scripts.",
+        "perfil_modelo": "economico",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Texto curto; a prova e o ensaio de instalar e remover numa pasta temporaria.",
+        "perfil_modelo": "economico",
+        "effort": "baixo"
+      }
+    },
+    "documentos_herdados": [
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/README.md"
+    ],
+    "pedido_original": "Desinstalar documentado (fatia pequena e independente): hoje nao ha comando; documentar a remocao de .mentor/, do bloco <!-- mentor:nucleo --> do AGENTS.md e das copias das skills, com a opcao de levar ADRs e requisitos para a pasta do produto. Pedido de execucao em 06/12/2026: \"Comece a Fatia D (TASK-CHORE-026): refine o estudo, implemente e pare no Portao 2.\"",
+    "problema_canonico": "Uninstall / clean removal de ferramenta instalada no repositorio (reverter tudo o que o instalador tocou).",
+    "discordancia": {
+      "o_que_faria_diferente": "Um mentor desinstalar --simular que lista o que tocaria seria mais seguro que roteiro manual; os dois ensaios mostraram que o roteiro manual devolve o repositorio ao estado anterior, entao fica so a documentacao, como pedido.",
+      "o_que_preocupa": "Os passos de editar AGENTS.md, CLAUDE.md, GEMINI.md e .gitattributes sao manuais: quem errar pode apagar conteudo do projeto. O roteiro manda fazer numa branch e revisar o diff.",
+      "o_que_existe_pronto_80_porcento": "npm uninstall remove a dependencia, mas nao o que o instalar copiou para a raiz; nao ha ferramenta pronta para isso."
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Secao Remover o mentor de um projeto no README, conferida em dois ensaios de instalar e remover; cita a regra de dono das pastas da Fatia C no passo 1.",
+      "a_direcao_se_mantem": true,
+      "porque": "Com A, B, C e D a onda entrega o que o epico prometeu: revisao de documentacao na revisao geral, criterio enxuto, mapa conferido, defeitos de campo corrigidos e saida documentada, sem acoplar o produto a docs-mentor/."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npx tsc --noEmit",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "06/12/26 21:03",
+      "commit_execucao": "4c7787dcfeb53b139509f05f776662b57a65b69b",
+      "arvore_hash": "d088ba920571ac3c907bc05525b1bdc8ebf6ebcb",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-CHORE-026-tipos-1796601813336.log",
+      "chave_cache": "a9800d57e4e695e350ac1c3921815e401f083bc012fcc4efe472394c79b9e6f1",
+      "digest_insumos": "d088ba920571ac3c907bc05525b1bdc8ebf6ebcb",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "node testes/executar.ts --unidade",
+      "codigo_saida": 0,
+      "saida": "REV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-002: APROVADO · TASK-CHORE-123 · 0 achado(s)\n... [479 linhas omitidas] ...\n\n✗ Resolucao finalizada com erro: ha falhas ou marcadores de conflito pendentes fora do Git.\n! Aviso: TASK-RF-003 mantem dependencias de ex-irmas (TASK-RF-002). Verifique se ainda fazem sentido.",
+      "executado_em": "06/12/26 21:04",
+      "commit_execucao": "4c7787dcfeb53b139509f05f776662b57a65b69b",
+      "arvore_hash": "d088ba920571ac3c907bc05525b1bdc8ebf6ebcb",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-CHORE-026-testes-1796601872549.log",
+      "chave_cache": "56e4e2a10a2ffb898349fb5815c9e5710c13fc941a9ee25220a71762c7aa1da7",
+      "digest_insumos": "d088ba920571ac3c907bc05525b1bdc8ebf6ebcb",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-12-06--21h35--TASK-CHORE-026--estudo-humano.md",
+  "plano_do_epico": null,
+  "plano_ref": {
+    "arquivo": "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-d-desinstalar.md",
+    "sha256": "1920aa06dd5963f97a94916a39079b991aab376b8a9a19beee79a9df5d88010a",
+    "secao": null,
+    "manifesto": {
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-d-desinstalar.md": "1920aa06dd5963f97a94916a39079b991aab376b8a9a19beee79a9df5d88010a",
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-d-desinstalar.contrato.json": "676e94eafd0997eecd798364ab11a79cfaf98d62d259fdf9323fa7ec9153a093",
+      "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/README.md": "cca009dc5dd258fdff3d2b2348ab2909b58978f9cd8131aa93c226de23950192"
+    }
+  },
+  "revisao_de_task": {
+    "em": "06/12/26 21:04",
+    "commit_base": "4c7787dcfeb53b139509f05f776662b57a65b69b",
+    "digest_do_codigo": "cd77def71336f1ed3db502947676b691c4bbe9bb0cae5e1f8d3adb5e24ed2df8",
+    "duracao_ms": 34,
+    "linhas_adicionadas": 45,
+    "arquivos": [
+      "testes/exemplos/01-ciclo-basico/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-RF-001.json",
+      "testes/exemplos/03-recusas/docs-mentor/tarefas/abertas/TASK-CHORE-001.json",
+      "testes/exemplos/04-tdd/docs-mentor/tarefas/abertas/TASK-SPIKE-001.json",
+      "testes/exemplos/04-tdd/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-RF-001.json",
+      "testes/exemplos/09-campo/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-CHORE-001.json",
+      "testes/exemplos/18-robustez-gates-e-absorcao/docs-mentor/tarefas/abertas/TASK-RF-002.json",
+      "testes/exemplos/20-evidencia-externa-e-narrativa/docs-mentor/tarefas/abertas/TASK-RF-001.json"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:revisao-de-documentacao"
+    ],
+    "mecanica": {
+      "declarada": false,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "O comando lista so os exemplos regenerados (mudam SHA da HEAD); a mudanca da tarefa e documentacao (README.md e CHANGELOG.md, fora do escopo de codigo), lida inteira contra instalar.mjs, cmd-hooks.ts e posse-de-execucao.ts e exercitada em dois ensaios. Habilidade: revisao-de-documentacao. Lint nao declarado.",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": "README.md",
+        "linha": 60,
+        "problema": "Os passos de editar AGENTS.md, CLAUDE.md, GEMINI.md e .gitattributes sao manuais; quem errar o recorte pode apagar conteudo do projeto.",
+        "sugestao": "Se aparecer erro de campo, propor mentor desinstalar --simular em rascunho proprio.",
+        "destino": "descartar",
+        "motivo": "Os dois ensaios devolveram o repositorio ao estado anterior; o pedido foi documentar, e o roteiro manda fazer numa branch e revisar o diff."
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "README ganhou o roteiro de remocao do mentor; dois ensaios de instalar e remover devolveram o repositorio ao estado anterior, inclusive com AGENTS.md, CLAUDE.md, GEMINI.md, .gitattributes e skill do projeto preexistentes.",
+    "aprendizados": [
+      "A instalacao toca o git config local (core.hooksPath, merge.ours.driver) e o git-common-dir (registro de posse), alem dos arquivos.",
+      "O AGENTS.md criado pelo mentor tem rodape fora do bloco do nucleo; instrucao de remover so o bloco deixaria resto."
+    ],
+    "limites_conhecidos": [
+      "Remocao manual: sem comando, depende de quem segue o roteiro revisar o diff.",
+      "npm uninstall e pasta de ADRs fora de docs-mentor nao foram ensaiados."
+    ]
+  }
+}

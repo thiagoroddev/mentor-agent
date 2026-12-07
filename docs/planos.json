@@ -209,5 +209,13 @@
     "sha256": "b47f53fec0b312da5907aaa193f10df1f6ef75645f25e62fac3cea0f81441afc",
     "secao": null,
     "registrado_em": "06/12/26"
+  },
+  {
+    "id": "PLAN-fatia-d-desinstalar-md",
+    "titulo": "Fatia D: desinstalar documentado",
+    "arquivo": "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/fatias/fatia-d-desinstalar.md",
+    "sha256": "1920aa06dd5963f97a94916a39079b991aab376b8a9a19beee79a9df5d88010a",
+    "secao": null,
+    "registrado_em": "06/12/26"
   }
 ]

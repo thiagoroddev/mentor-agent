@@ -31,3 +31,11 @@ existente", com o roteiro na ordem segura:
 
 Se o ensaio mostrar que o roteiro manual é fácil de errar, a recomendação de um `mentor desinstalar` vira
 rascunho próprio, não escopo desta fatia.
+
+## Refinamento ao puxar a fatia (06/12/2026)
+
+O ensaio prévio (instalar, init, `hooks --instalar` e uma tarefa iniciada) mostrou o que o passo 2 do estudo não
+listava inteiro: `core.hooksPath` e `merge.ours.driver` no git config local, o registro de posse em
+`<git-common-dir>/mentor/` e o registro `.mentor-skills.json` em cada pasta de cópias de skills. O roteiro cobre
+os três. `.mentor/manifesto.json` e `testes/exemplos/**` entram no `muda` porque a suíte completa os regenera.
+

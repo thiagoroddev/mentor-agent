@@ -22,7 +22,7 @@
   "sem_requisito_motivo": "teste de tdd",
   "criada_em": "29/08/26 14:00",
   "iniciada_em": "29/08/26 14:00",
-  "commit_base": "53956ab9ba2df507efba4b8978c802510b512f9d",
+  "commit_base": "4c7787dcfeb53b139509f05f776662b57a65b69b",
   "concluida_em": "29/08/26 14:00",
   "plano": {
     "muda": [
@@ -52,15 +52,15 @@
       "codigo_saida": 0,
       "saida": "3 passed",
       "executado_em": "29/08/26 14:00",
-      "commit_execucao": "53956ab9ba2df507efba4b8978c802510b512f9d",
-      "arvore_hash": "85bccf59153a53b51e8a2831a3bb6a7470aebb9a",
+      "commit_execucao": "4c7787dcfeb53b139509f05f776662b57a65b69b",
+      "arvore_hash": "a7d68c2f255eba62aa4496ec168720934228040b",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-001-testes-1796600145596.log",
-      "chave_cache": "256f043a3c03d94c7b8a67beb1c3d12c37635de0b2f422b788cdeca055e956d6",
-      "digest_insumos": "85bccf59153a53b51e8a2831a3bb6a7470aebb9a",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-001-testes-1796601583741.log",
+      "chave_cache": "736ddc7146905f27b43634f6447641f317e9a1f357553c63a80fd36c7bc07b55",
+      "digest_insumos": "a7d68c2f255eba62aa4496ec168720934228040b",
       "vermelho_dispensado": null
     }
   },

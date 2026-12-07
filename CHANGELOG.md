@@ -20,6 +20,8 @@ Correções de campo do motor_fisica_bolas (`TASK-CHORE-023`, Fatia A da Onda 2 
 - **Mapa da documentação** (`TASK-CHORE-025`, Fatia C): `referencias.json` aceita `pergunta`, o que o documento responde que o código não responde (`ref nova --pergunta "..."`). A vista `referencias.md` ganha a seção "Mapa da documentação" (pergunta → documento); sem nenhuma `pergunta`, a vista sai como antes. Entrada com `sistema: "mapa-da-documentacao"` sem `pergunta` é recusada pelo `ref nova` e vira achado no `verificar` (migre `titulo` → `pergunta`).
 - **Dono das pastas** (`processos/inicializacao.md`): a pasta de documentação do produto é do produto, `docs-mentor/` é do processo; não se copia nem se move documento entre elas, registra-se no mapa.
 
+- **Remover o mentor de um projeto** (`TASK-CHORE-026`, Fatia D): roteiro no README, conferido num ensaio de instalar e remover. Cobre o bloco do núcleo no `AGENTS.md`, `CLAUDE.md`/`GEMINI.md`, as cópias de skills do `.mentor-skills.json`, `.gitattributes`, `.gitignore`, `core.hooksPath`, `merge.ours.driver`, o registro de posse em `<git-common-dir>/mentor/` e o que levar para a pasta do produto antes de apagar `docs-mentor/`.
+
 ### Alterado
 - **Arquivo de trabalho alheio no `finalizar`.** O impedimento de escopo separa o que não é rastreado e sugere `.git/info/exclude` para arquivo local permanente. `--artefatos-locais` aceita também, com motivo, caminho exato não rastreado fora do laboratório que não seja código nem configuração (um `.blend`, por exemplo).
 

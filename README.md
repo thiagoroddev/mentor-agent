@@ -57,6 +57,48 @@ node mentor.mjs task finalizar <ID>
 
 *(Se estiver migrando de uma instalacao legada 0.1.x que usava a pasta `docs/`, use `--forcar --migrar-docs`)*.
 
+### Remover o mentor de um projeto
+
+Não há comando de desinstalar: a remoção é manual. Faça numa branch e revise o diff antes de commitar. Nada do
+produto depende de `docs-mentor/` (ela é do processo; a pasta de documentação do produto é do produto), então a
+ordem abaixo só protege o que você quiser guardar.
+
+1. **Leve para o produto o que vale guardar.** ADRs (`docs-mentor/arquitetura/ADR/`, ou a pasta declarada em
+   `arquitetura.onde_ficam_as_adrs`; se ela já está fora de `docs-mentor/`, fica onde está), requisitos
+   (`docs-mentor/requisitos/`), invariantes e glossário podem ir para a pasta de documentação do produto. Tarefas,
+   evidências, vistas geradas e o contexto ficam com o mentor e saem no passo 4.
+2. **Pontos de entrada e skills.**
+   - `AGENTS.md`: apague o bloco entre `<!-- mentor:nucleo:inicio -->` e `<!-- mentor:nucleo:fim -->` e, se houver,
+     o parágrafo logo abaixo que começa com "O bloco acima vem de `.mentor/nucleo.md`". Se não sobrar nada seu,
+     apague o arquivo.
+   - `CLAUDE.md` e `GEMINI.md`: se foram criados pelo mentor, apague; se já existiam, tire só a linha `@AGENTS.md`
+     (Claude) ou o ponteiro para o `AGENTS.md` no topo (Gemini).
+   - `.agents/skills/` e `.claude/skills/`: apague as pastas listadas em `copias` do `.mentor-skills.json` de cada
+     uma, e o próprio `.mentor-skills.json`. Pasta fora da lista é do projeto e fica.
+3. **Git.**
+   - `.gitattributes`: apague o bloco que começa em `# Gerados pelo mentor-agent` (linhas `docs-mentor/... merge=ours`
+     e `merge=union`); se o arquivo só tinha isso, apague o arquivo.
+   - `.gitignore`: apague `.mentor-saidas/` e o comentário acima dela; se o mentor criou o arquivo e só sobrou isso,
+     apague o arquivo.
+   - Hook, configuração local e registro de posse:
+
+     ```bash
+     git config --get core.hooksPath   # se responder .githooks, o hook e' do mentor
+     git config --unset core.hooksPath
+     git config --unset merge.ours.driver
+     rm .githooks/pre-push && rmdir .githooks
+     rm -rf "$(git rev-parse --git-common-dir)/mentor"
+     ```
+4. **Pacote e dados**, por último:
+
+   ```bash
+   rm -rf .mentor mentor.mjs .mentor-saidas
+   npm uninstall mentor-agent
+   rm -rf docs-mentor
+   ```
+5. **Confira:** `git status` mostra só o que o mentor criou saindo (e o que você levou no passo 1), e
+   `git config --local --list` não tem mais `core.hookspath` nem `merge.ours.driver`.
+
 ## Como rodar
 
 No terminal, **dentro da pasta do projeto**. Requer **Node 22.18 ou maior**: confira com

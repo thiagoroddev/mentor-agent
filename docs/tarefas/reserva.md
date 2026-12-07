@@ -7,5 +7,4 @@
 
 | ID | Titulo | Fatia | Tipo | Valor | Esforco H/IA | Origem |
 |---|---|---|---|---|---|---|
-| `TASK-CHORE-022` | Onda 2 da organizacao da documentacao: revisao de documentacao, mapa pergunta-documento, correcoes de campo e desinstalar | epico, 1 fatias | CHORE | importante | G/G | titulo-autossuficiente |
-| `TASK-CHORE-026` | Fatia D: desinstalar documentado no README | 4/4 de TASK-CHORE-022 | CHORE | importante | P/P | titulo-autossuficiente |
+| `TASK-CHORE-022` | Onda 2 da organizacao da documentacao: revisao de documentacao, mapa pergunta-documento, correcoes de campo e desinstalar | - | CHORE | importante | G/G | titulo-autossuficiente |
