@@ -7,4 +7,4 @@
 
 | ID | Titulo | Fatia | Tipo | Valor | Esforco H/IA | Origem |
 |---|---|---|---|---|---|---|
-| `TASK-CHORE-022` | Onda 2 da organizacao da documentacao: revisao de documentacao, mapa pergunta-documento, correcoes de campo e desinstalar | - | CHORE | importante | G/G | titulo-autossuficiente |
+| | Nada guardado | | | | | |

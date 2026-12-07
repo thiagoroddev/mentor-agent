@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Onda 2 da organizacao da documentacao: revisao de documentacao, mapa pergunta-documento, correcoes de campo e desinstalar",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "06/12/26 18:00",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "06/12/26 21:53",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -43,7 +43,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-12-06--21h53--TASK-CHORE-022--estudo-humano.md",
   "plano_do_epico": {
     "objetivo": "A IA gasta menos tokens procurando documentacao e so confia na documentacao que o codigo confirma: a revisao geral passa a conferir a documentacao vigente contra o codigo, o criterio \"documentar so o necessario\" vira habilidade, o mapa pergunta-documento ganha campo proprio, os defeitos de campo do motor_fisica_bolas saem e a remocao do mentor fica documentada.",
     "problema_canonico": "Deriva de documentacao (documentation drift / docs-as-code): documento que o codigo desmente sem mecanismo de conferencia, e documentacao derivavel que envelhece e desinforma.",
@@ -66,5 +66,16 @@
     "manifesto": {
       "docs/rascunhos/planejamentos/2026-12-06--onda-2-documentacao/README.md": "cca009dc5dd258fdff3d2b2348ab2909b58978f9cd8131aa93c226de23950192"
     }
+  },
+  "memoria_operacional": {
+    "resultado": "Onda 2 entregue em quatro fatias: correcoes de campo, revisao de documentacao na revisao geral, mapa pergunta-documento com dono das pastas e roteiro de remocao, com a suite completa de volta ao verde pela TASK-CHORE-027.",
+    "aprendizados": [
+      "Suite completa vermelha escondida atras do gate --unidade so aparece quando alguem roda npm run verify; vale rodar no inicio do epico.",
+      "Pausar uma fatia para outra tarefa usar a vaga exige commit WIP; o merge depois traz exemplos regenerados para o escopo da pausa."
+    ],
+    "limites_conhecidos": [
+      "Nao publicado: v0.19.0, tag e push dependem de autorizacao.",
+      "Revisao de task ainda nao desconta pausas."
+    ]
   }
 }

@@ -137,3 +137,51 @@ na vez dela, refinar o estudo da fatia (contrato portátil incluído) e apresent
 para no Portão 2.
 
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+**Como as fatias compuseram o épico.** As quatro fatias foram concluídas, na ordem do grafo e cada uma no seu
+Portão 2:
+
+- **TASK-CHORE-023 (A, `c34537d`)**: correções de campo do motor_fisica_bolas. A vista de referências passou a
+  pôr o destino do link entre `<>`, e o `verificar` passou a examinar link com espaço; até então esses links não
+  eram examinados, o que caía no núcleo §6.5 (gate que não checa). O git é chamado com `core.quotepath=false` em
+  11 pontos. O `instalar` pela raiz para e aponta o `npx`, e o `--artefatos-locais` passou a aceitar arquivo de
+  trabalho fora do laboratório. Entrega o contrato que a C usa.
+- **TASK-CHORE-024 (B, `53956ab`)**: skill `revisao-de-documentacao` e passo 5 da revisão geral. O ensaio no motor
+  (`3ebbf7d`) achou as três teclas do sorteio que o README desmentia, a lacuna dos modos `--falta` e `--biomecanica`
+  e quatro links `file:///` que a Onda 1 não tinha pegado.
+- **TASK-CHORE-025 (C, `4c7787d`)**: campo `pergunta` em `referencias.json`, seção "Mapa da documentacao" na vista,
+  regra no `verificar` e no `ref nova`, e a regra de dono das pastas em `processos/inicializacao.md`.
+- **TASK-CHORE-026 (D, `fcfc8b7`)**: roteiro "Remover o mentor de um projeto" no README, conferido em dois ensaios
+  de instalar e remover.
+
+**Desvio de percurso.** A suíte completa já estava vermelha na v0.18.0: 10 de 33 cenários, por causa da validação
+de discordância da 0.18.0. Por ordem do mantenedor, a 023 foi pausada (WIP `9f1b9cc`), a TASK-CHORE-027 consertou
+os cenários no ramo dela (`e8e0a3f`) e o merge local (`65fd472`) trouxe a correção antes de a 023 fechar. Desde
+então, `npm run verify` sai 0 com 33 de 33 cenários em cada fatia.
+
+**Hipótese do épico.** Confirmada no ensaio da Fatia B: o passo curto na revisão geral, apontando para uma skill
+de critério enxuto, achou a divergência real sem propor documentar o que é barato de derivar. O sinal de desvio
+não apareceu.
+
+**Fica para depois, fora deste épico.**
+- Publicar a v0.19.0: versão, CHANGELOG, tag e push.
+- No motor_fisica_bolas: atualizar o pacote e migrar `titulo` → `pergunta` nas 10 entradas `MAPA-*`.
+- Fazer a revisão de task descontar as pausas, como o `finalizar` já faz: recomendação com destino tarefa,
+  registrada na 023.
+- Revisão geral pendente (26 tarefas concluídas sem uma).
+
+```json mentor:memoria
+{
+  "resultado": "Onda 2 entregue em quatro fatias: correcoes de campo, revisao de documentacao na revisao geral, mapa pergunta-documento com dono das pastas e roteiro de remocao, com a suite completa de volta ao verde pela TASK-CHORE-027.",
+  "aprendizados": [
+    "Suite completa vermelha escondida atras do gate --unidade so aparece quando alguem roda npm run verify; vale rodar no inicio do epico.",
+    "Pausar uma fatia para outra tarefa usar a vaga exige commit WIP; o merge depois traz exemplos regenerados para o escopo da pausa."
+  ],
+  "limites_conhecidos": [
+    "Nao publicado: v0.19.0, tag e push dependem de autorizacao.",
+    "Revisao de task ainda nao desconta pausas."
+  ]
+}
+```
