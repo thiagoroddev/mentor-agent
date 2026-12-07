@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "atualizar a versao do pacote segue o modo Light: instalar --forcar deixa de recomendar tarefa CHORE completa",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "07/12/26 00:27",
   "iniciada_em": "07/12/26 01:10",
   "commit_base": "49438782731a7709ca4641d357969e2dc0532eb4",
-  "concluida_em": null,
+  "concluida_em": "07/12/26 02:00",
   "plano": {
     "muda": [
       ".mentor/scripts/instalar.mjs - o aviso do instalar --forcar sem tarefa vira roteiroDeAtualizacao() (exportada, como avisoDeNormas): caminho Light, sem tarefa nem gates do produto, impresso em stdout para ficar antes do ATENCAO de leis",
@@ -175,16 +175,16 @@
       "comando": "npx tsc --noEmit",
       "codigo_saida": 0,
       "saida": "",
-      "executado_em": "07/12/26 01:36",
-      "commit_execucao": "49438782731a7709ca4641d357969e2dc0532eb4",
-      "arvore_hash": "7ca246560c28055d7aa2f0bc83f5e3298fb904a8",
+      "executado_em": "07/12/26 01:59",
+      "commit_execucao": "e2d1d70d5f1b926933a9962e7bccb0dee124b7fd",
+      "arvore_hash": "0296a2b22fb88fade0f908b44f9e770f7c2f4789",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs/.evidencias/logs/TASK-BG-002-tipos-1796618205393.log",
-      "chave_cache": "7faa5a0ed587aa7d92f9454e5bf8e89c4b575e3bfc5f13854cf28d1da1b35d51",
-      "digest_insumos": "7ca246560c28055d7aa2f0bc83f5e3298fb904a8",
+      "log_ref": "docs/.evidencias/logs/TASK-BG-002-tipos-1796619562536.log",
+      "chave_cache": "8433836e9f556c0e74a52bc09a6bfd4823623bcf5566749293089eda65033a7f",
+      "digest_insumos": "0296a2b22fb88fade0f908b44f9e770f7c2f4789",
       "vermelho_dispensado": null
     },
     "testes": {
@@ -193,16 +193,16 @@
       "comando": "node testes/executar.ts --unidade",
       "codigo_saida": 0,
       "saida": "REV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-002: APROVADO · TASK-CHORE-123 · 0 achado(s)\n... [479 linhas omitidas] ...\n\n✗ Resolucao finalizada com erro: ha falhas ou marcadores de conflito pendentes fora do Git.\n! Aviso: TASK-RF-003 mantem dependencias de ex-irmas (TASK-RF-002). Verifique se ainda fazem sentido.",
-      "executado_em": "07/12/26 01:37",
-      "commit_execucao": "49438782731a7709ca4641d357969e2dc0532eb4",
-      "arvore_hash": "7ca246560c28055d7aa2f0bc83f5e3298fb904a8",
+      "executado_em": "07/12/26 02:00",
+      "commit_execucao": "e2d1d70d5f1b926933a9962e7bccb0dee124b7fd",
+      "arvore_hash": "0296a2b22fb88fade0f908b44f9e770f7c2f4789",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs/.evidencias/logs/TASK-BG-002-testes-1796618267894.log",
-      "chave_cache": "2f8ab97f616d37a5c20530193cd9cd3bd3f5db85a03fade844e06347b8da8642",
-      "digest_insumos": "7ca246560c28055d7aa2f0bc83f5e3298fb904a8",
+      "log_ref": "docs/.evidencias/logs/TASK-BG-002-testes-1796619622723.log",
+      "chave_cache": "c9093237088fb823f5680f49602b3ceb8151ab02600437b0c68fc13b29219b3f",
+      "digest_insumos": "0296a2b22fb88fade0f908b44f9e770f7c2f4789",
       "vermelho_dispensado": null
     }
   },
@@ -216,12 +216,12 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-12-07--02h00--TASK-BG-002--estudo-humano.md",
   "revisao_de_task": {
-    "em": "07/12/26 01:41",
+    "em": "07/12/26 02:00",
     "commit_base": "49438782731a7709ca4641d357969e2dc0532eb4",
-    "digest_do_codigo": "31ff1e8809f4edbc35a6aeaad9b1520557c4b407b50a82869f833c6e21726d95",
-    "duracao_ms": 33,
+    "digest_do_codigo": "912dd98fce417c1d12ede267296adea221f4be61d798047205767c5d031ce3ba",
+    "duracao_ms": 26,
     "linhas_adicionadas": 60,
     "arquivos": [
       "testes/correcoes-de-campo-pos-0-18.test.ts"
@@ -241,7 +241,7 @@
       {
         "nivel": "observacao",
         "arquivo": "testes/correcoes-de-campo-pos-0-18.test.ts",
-        "linha": 172,
+        "linha": 204,
         "problema": "O teste do instalar real passa pelo caminho de cmd-pacote.ts (mentor.mjs fora de node_modules); o caminho do npx, em que mentor.mjs mora em node_modules, nao e exercitado.",
         "sugestao": "Nada a fazer: os dois caminhos chamam o mesmo copiarPacote, onde o roteiro e impresso, e roteiroDeAtualizacao() e testada direto.",
         "destino": "descartar",
@@ -256,6 +256,18 @@
         "destino": "tarefa",
         "motivo": "Fora do escopo da TASK-BG-002; revisei instalar.mjs a mao aqui."
       }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "instalar --forcar sem tarefa, processos/inicializacao.md e README descrevem a atualizacao de versao como Light (npm i -D, npx mentor instalar --forcar, gerar, verificar, commit chore(light)), sem tarefa nem gates do produto; o ATENCAO de leis trocadas continua e o roteiro manda ler o diff antes do commit.",
+    "aprendizados": [
+      "Texto de console que o teste precisa conferir sai melhor como funcao exportada que devolve linhas (como avisoDeNormas), sem espiar console.",
+      "npm run verify regrava testes/exemplos/; em tarefa, restaurar ao HEAD e deixar para o commit da release.",
+      "Aviso que manda ler outro aviso precisa sair no mesmo canal (stdout) para manter a ordem quando redirecionado."
+    ],
+    "limites_conhecidos": [
+      "O caminho do npx (mentor.mjs dentro de node_modules) nao e exercitado pelo teste; compartilha copiarPacote com o caminho testado.",
+      "Quando ha tarefa em execucao, o instalar --forcar nao imprime roteiro nenhum, como antes."
     ]
   }
 }

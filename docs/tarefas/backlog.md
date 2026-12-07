@@ -9,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-BG-002` | atualizar a versao do pacote segue o modo Light: instalar --forcar deixa de recomendar tarefa CHORE completa | - | importante | normal | P/P | - | titulo-autossuficiente |
+| | | Nenhuma tarefa na fila | | | | | | |
