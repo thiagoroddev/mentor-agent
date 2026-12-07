@@ -22,7 +22,7 @@
   "sem_requisito_motivo": "teste de gate",
   "criada_em": "29/08/26 14:00",
   "iniciada_em": "29/08/26 14:00",
-  "commit_base": "f9ade640961c2f9fad05511c68bb79a8f61a11e0",
+  "commit_base": "91d2483140736fd344fdafd22d57f8a79c4c70d7",
   "concluida_em": null,
   "plano": {
     "muda": [
@@ -78,15 +78,15 @@
       "codigo_saida": 0,
       "saida": "",
       "executado_em": "29/08/26 14:00",
-      "commit_execucao": "f9ade640961c2f9fad05511c68bb79a8f61a11e0",
-      "arvore_hash": "6b0d9d3063b64ef5be14ec448c76006b3e349d50",
+      "commit_execucao": "91d2483140736fd344fdafd22d57f8a79c4c70d7",
+      "arvore_hash": "addb041ff027d4c1b53c64817427263e74bba07a",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": "Saída vazia: o comando não produziu evidência verificável",
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-001-build-1796605955473.log",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-001-build-1796621597014.log",
       "chave_cache": null,
-      "digest_insumos": "6b0d9d3063b64ef5be14ec448c76006b3e349d50",
+      "digest_insumos": "addb041ff027d4c1b53c64817427263e74bba07a",
       "vermelho_dispensado": null
     }
   },

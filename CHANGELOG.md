@@ -6,6 +6,10 @@ O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0
 
 ## [Não publicado]
 
+## [0.19.1] - 2026-12-07
+
+Correções de campo do motor_fisica_bolas sobre a 0.19.0 (`TASK-BG-001` e `TASK-BG-002`).
+
 ### Corrigido
 - **`verificar` não examina link citado como código** (`TASK-BG-001`, campo do motor_fisica_bolas em 06/12/2026). Código em linha com crase simples ou dupla, inclusive quebrado em duas linhas, e bloco cercado com ```` ``` ```` ou `~~~` ficam fora do exame de links e de marcadores, pela regra do CommonMark. Um exemplo em crase dupla virava "espaço fora de <>". Teste em `testes/correcoes-de-campo-pos-0-18.test.ts` (A-3b).
 - **Atualizar a versão é Light** (`TASK-BG-002`). O `instalar --forcar` sem tarefa em execução e o roteiro de `processos/inicializacao.md` (e o README) deixam de mandar abrir tarefa CHORE: `npm i -D github:thiagoroddev/mentor-agent#vX.Y.Z`, `npx mentor instalar --forcar`, `node mentor.mjs gerar`, `node mentor.mjs verificar` e commit `chore(light): ...`, sem os gates do produto (núcleo §5 e §2). O ATENCAO de leis trocadas continua, e o roteiro manda ler o diff antes do commit. Medido no motor_fisica_bolas: a 0.18.0 como tarefa levou 11 min e 4 recusas do `finalizar`; a 0.19.0 como Light, uns 4 s. Esta versão aparece no ATENCAO, porque `processos/inicializacao.md` muda.

@@ -8,7 +8,7 @@ perguntar, e registra tudo de forma rastreavel.
 Na raiz do projeto que vai usar o pacote:
 
 ```bash
-npm i -D github:thiagoroddev/mentor-agent#v0.19.0
+npm i -D github:thiagoroddev/mentor-agent#v0.19.1
 npx mentor instalar        # copia .mentor/ e mentor.mjs para a raiz
 node mentor.mjs init       # cria docs-mentor/, sem tocar na docs/ do aplicativo
 ```
@@ -32,18 +32,18 @@ a IA le' `.mentor/` como arquivo, e o projeto versiona as convencoes dele ao lad
 isso em vez de estourar.
 
 A versao instalada fica gravada em `docs-mentor/contexto.json`, senao o relatorio de campo nao consegue
-dizer *"isto aconteceu com a 0.19.0"*.
+dizer *"isto aconteceu com a 0.19.1"*.
 
 ### Atualizar uma instalacao existente
 
 Atualizar a versao e' Light (nucleo §5, dependencia de desenvolvimento): sem tarefa e sem os gates do produto.
 
 ```bash
-npm i -D github:thiagoroddev/mentor-agent#v0.19.0
+npm i -D github:thiagoroddev/mentor-agent#v0.19.1
 npx mentor instalar --forcar
 node mentor.mjs gerar
 node mentor.mjs verificar
-# commit, com autorizacao: chore(light): atualizar mentor-agent para v0.19.0
+# commit, com autorizacao: chore(light): atualizar mentor-agent para v0.19.1
 ```
 
 Se o `instalar` avisar que a versao troca leis do projeto, leia `git diff -- .mentor/nucleo.md .mentor/processos/`
@@ -163,6 +163,13 @@ Onda 2 da organização da documentação (épico `TASK-CHORE-022`). Detalhe em 
 - **Remover o mentor:** roteiro na seção [Remover o mentor de um projeto](#remover-o-mentor-de-um-projeto).
 - **Correções de campo:** caminhos com acento e travessão no git, links com espaço na vista e no `verificar`, `instalar` pela raiz do projeto e arquivo de trabalho alheio no `finalizar`.
 - **Suíte completa verde de novo** (`TASK-CHORE-027`): os cenários que a validação de discordância da 0.18.0 barrava.
+
+### Correções de campo do motor_fisica_bolas (v0.19.1)
+
+Duas correções vindas do uso da 0.19.0. Detalhe em [`CHANGELOG.md`](./CHANGELOG.md).
+
+- **`verificar` não examina link citado como código** (`TASK-BG-001`): código em linha, com crase simples ou dupla, e bloco cercado ficam fora do exame de links.
+- **Atualizar a versão é Light** (`TASK-BG-002`): `npm i -D`, `npx mentor instalar --forcar`, `gerar`, `verificar` e um commit `chore(light)`, sem tarefa nem gates do produto.
 
 ### Correções de campo depois da 0.17.0 (v0.18.0)
 

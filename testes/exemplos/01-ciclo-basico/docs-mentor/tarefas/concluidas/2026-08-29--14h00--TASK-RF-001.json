@@ -24,7 +24,7 @@
   "sem_requisito_motivo": null,
   "criada_em": "29/08/26 14:00",
   "iniciada_em": "29/08/26 14:00",
-  "commit_base": "f9ade640961c2f9fad05511c68bb79a8f61a11e0",
+  "commit_base": "91d2483140736fd344fdafd22d57f8a79c4c70d7",
   "concluida_em": "29/08/26 14:00",
   "plano": {
     "muda": [
@@ -56,15 +56,15 @@
       "codigo_saida": 0,
       "saida": "42 passed, 0 failed",
       "executado_em": "29/08/26 14:00",
-      "commit_execucao": "f9ade640961c2f9fad05511c68bb79a8f61a11e0",
-      "arvore_hash": "f66ee08fe26f810a4065b9a8d80c10b618b45246",
+      "commit_execucao": "91d2483140736fd344fdafd22d57f8a79c4c70d7",
+      "arvore_hash": "04d91aacce367f2e5619a4f7d1d6d970d2fae995",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-001-testes-1796605914665.log",
-      "chave_cache": "0889f3eaf6fa5c319ea9b683cdc42872a5479ada06098381ecb4493130cd890b",
-      "digest_insumos": "f66ee08fe26f810a4065b9a8d80c10b618b45246",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-001-testes-1796621555001.log",
+      "chave_cache": "1ea4c28bff3e1d8b1b289f8254d4fb8cc7b10907eeb85ad572f2055a51d16848",
+      "digest_insumos": "04d91aacce367f2e5619a4f7d1d6d970d2fae995",
       "vermelho_dispensado": null
     }
   },
@@ -81,9 +81,9 @@
   "narrativa": "2026-08-29--14h00--TASK-RF-001--estudo-humano.md",
   "revisao_de_task": {
     "em": "29/08/26 14:00",
-    "commit_base": "f9ade640961c2f9fad05511c68bb79a8f61a11e0",
+    "commit_base": "91d2483140736fd344fdafd22d57f8a79c4c70d7",
     "digest_do_codigo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "duracao_ms": 18,
+    "duracao_ms": 14,
     "linhas_adicionadas": 0,
     "arquivos": [],
     "carregado": [],
