@@ -41,7 +41,7 @@ function marcadores(): Achado[] {
   const alvos = [...listar(c.docs, '.md'), ...listar(c.docs, '.json'), ...listar(c.docs, '.jsonl')]
     .filter((a) => !MARCADOR_E_CONTEUDO.some((nome) => a.endsWith(nome)))
   for (const a of alvos) {
-    const texto = a.endsWith('.md') ? lerTexto(a).replace(CERCA, '') : lerTexto(a)
+    const texto = a.endsWith('.md') ? semCodigo(lerTexto(a)) : lerTexto(a)
     if (texto.includes(MARCADOR)) {
       achados.push({ familia: 'marcador', onde: relativo(a), problema: `contem ${MARCADOR} nao preenchido` })
     }
@@ -116,7 +116,43 @@ function existeComGrafiaExata(caminho: string, raiz: string): boolean {
   }
 }
 
-const CERCA = /```[\s\S]*?```|`[^`\n]*`/g
+/**
+ * Texto sem codigo, pela regra do CommonMark: bloco cercado (``` ou ~~~, indentado ou nao, como dentro de
+ * item de lista) fecha com cerca do mesmo caractere e tamanho igual ou maior, ou vai ate' o fim; codigo em
+ * linha fecha com sequencia de crases do mesmo tamanho da que abriu. Ate' a 0.19.0 um regex lia ``` `` [x](a b) `` ``` como dois trechos vazios e examinava o link
+ * citado. Crase sem par fica literal, e o trecho nao atravessa linha em branco: uma crase perdida nao esconde
+ * os links dos paragrafos seguintes.
+ */
+export function semCodigo(texto: string): string {
+  const linhas: string[] = []
+  let cerca: string | null = null
+  for (const linha of texto.split('\n')) {
+    if (cerca) {
+      if (new RegExp(`^[ \\t]*${cerca[0]}{${cerca.length},}\\s*$`).test(linha)) cerca = null
+      linhas.push('')
+      continue
+    }
+    const abre = /^[ \t]*(`{3,}(?=[^`]*$)|~{3,})/.exec(linha)
+    if (abre) { cerca = abre[1] ?? null; linhas.push(''); continue }
+    linhas.push(linha)
+  }
+  return linhas.join('\n').split(/(\n[ \t\r]*\n)/).map((paragrafo) => {
+    let saida = ''
+    let i = 0
+    for (const crases of paragrafo.matchAll(/`+/g)) {
+      const inicio = crases.index
+      if (inicio < i) continue
+      const fim = new RegExp(`(?<!\`)${crases[0]}(?!\`)`, 'g')
+      fim.lastIndex = inicio + crases[0].length
+      const fecha = fim.exec(paragrafo)
+      if (!fecha) continue
+      saida += paragrafo.slice(i, inicio) + ' '
+      i = fecha.index + crases[0].length
+    }
+    return saida + paragrafo.slice(i)
+  }).join('')
+}
+
 const BLOCO_PLANO_NARRATIVA = /<!-- mentor:plano:inicio[\s\S]*?<!-- mentor:plano:fim -->/g
 // Destino entre `<>` aceita espaco e parenteses (CommonMark). Ate' a 0.18.0 so' o destino nu era lido, e link
 // com espaco ou `)` no caminho nem era examinado: os quebrados da vista de referencias passavam calados.
@@ -134,7 +170,7 @@ function links(): Achado[] {
     if (basename(arquivo).endsWith('.md.md')) {
       achados.push({ familia: 'referencia', onde: rel, problema: 'extensao dupla .md.md' })
     }
-    const texto = lerTexto(arquivo).replace(CERCA, '').replace(BLOCO_PLANO_NARRATIVA, '')
+    const texto = semCodigo(lerTexto(arquivo)).replace(BLOCO_PLANO_NARRATIVA, '')
     for (const casou of texto.matchAll(LINK_COM_ESPACO)) {
       const destino = casou[1] ?? ''
       if (/^\S+\s+"[^"]*"$/.test(destino)) continue
