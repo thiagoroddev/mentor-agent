@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { agora, caminhoCorrespondeDeclaracao, caminhos, escreverJson, lerJson } from './arquivos.ts'
 import { arquivoEhCodigo } from './cmd-hooks.ts'
-import { baseDoEscopoDaTarefa } from './cobertura-incremental.ts'
+import { basesDoEscopoDaTarefa } from './cobertura-incremental.ts'
 import { HABILIDADES_DE_REVISAO, hashSha256 } from './revisao-incremental.ts'
 import type { PerfilDeProcesso } from './politica-rigor.ts'
 import { carregarContexto, carregarRequisitos, carregarTarefas } from './vistas.ts'
@@ -113,12 +113,26 @@ export function faixasAdicionadas(diff: string): Map<string, Array<[number, numb
   return faixas
 }
 
-/** Codigo criado e alterado desde `base`, inclusive o nao commitado e o arquivo novo nao rastreado. */
-export function escopoDaTarefa(raiz: string, base: string): ArquivoTocado[] {
-  const tocados: ArquivoTocado[] = []
+/** Faixas presentes em `a` e em `b`. */
+function intersecaoDeFaixas(a: Array<[number, number]>, b: Array<[number, number]>): Array<[number, number]> {
+  const comuns: Array<[number, number]> = []
+  for (const [ia, fa] of a) for (const [ib, fb] of b) if (Math.max(ia, ib) <= Math.min(fa, fb)) comuns.push([Math.max(ia, ib), Math.min(fa, fb)])
+  return comuns.sort((x, y) => x[0] - y[0])
+}
+
+/**
+ * Codigo criado e alterado desde `base`, inclusive o nao commitado e o arquivo novo nao rastreado. Com varias
+ * bases, so' a linha adicionada contra todas: o que veio de um ramo irmao ja existe nele (TASK-BG-003).
+ */
+export function escopoDaTarefa(raiz: string, base: string | [string, ...string[]]): ArquivoTocado[] {
+  const [primeira, ...outras] = typeof base === 'string' ? [base] : base
   // Arquivo apagado nao tem linha adicionada; fora do diff, a remocao em massa nao estoura o buffer (TASK-CHORE-053).
   // --relative: projeto numa subpasta do repositorio ve so' a propria pasta, como o ls-files abaixo.
-  for (const [caminho, linhas] of faixasAdicionadas(gitDiffEmArquivo(raiz, ['-U0', '--no-color', '--no-ext-diff', '--diff-filter=d', '--relative', base, '--']))) {
+  const adicionadasDesde = (b: string) => faixasAdicionadas(gitDiffEmArquivo(raiz, ['-U0', '--no-color', '--no-ext-diff', '--diff-filter=d', '--relative', b, '--']))
+  const contraAsOutras = outras.map(adicionadasDesde)
+  const tocados: ArquivoTocado[] = []
+  for (const [caminho, faixas] of adicionadasDesde(primeira)) {
+    const linhas = contraAsOutras.reduce((comuns, f) => intersecaoDeFaixas(comuns, f.get(caminho) ?? []), faixas)
     if (entraNaRevisao(caminho) && linhas.length) tocados.push({ caminho, novo: false, linhas })
   }
   for (const caminho of git(raiz, ['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean)) {
@@ -357,10 +371,11 @@ export function montarPacote(raiz: string, tarefa: Tarefa, ctx: Contexto, requis
   const inicio = Date.now()
   const config = ((ctx as unknown as Record<string, unknown>)['revisao_de_task'] ?? {}) as ConfiguracaoDaRevisao
   const ramoPrincipal = (ctx['versionamento'] as { ramo_principal?: string } | undefined)?.ramo_principal ?? 'main'
-  const baseDaTarefa = baseDoEscopoDaTarefa(raiz, tarefa.commit_base, ramoPrincipal)
-  const escopo = escopoDaTarefa(raiz, baseDaTarefa)
-  const base = baseDaTarefa.slice(0, 7)
-  const saida: string[] = [`# Revisao de task · ${tarefa.id}`, '', `Escopo: codigo criado e alterado desde ${base}, sem docs-mentor/ e sem .md.`, '']
+  const bases = basesDoEscopoDaTarefa(raiz, tarefa, ramoPrincipal)
+  const escopo = escopoDaTarefa(raiz, bases)
+  const base = bases[0].slice(0, 7)
+  const descontado = bases.length > 1 ? `, descontado o que ${bases.length - 1} merge(s) feito(s) na pausa trouxe(ram)` : ''
+  const saida: string[] = [`# Revisao de task · ${tarefa.id}`, '', `Escopo: codigo criado e alterado desde ${base}${descontado}, sem docs-mentor/ e sem .md.`, '']
   const mecanica: RevisaoDeTask['mecanica'] = { declarada: Boolean(config.lint_json), violacoes: 0, nao_conferidos: [], erro: null }
   if (!escopo.length) {
     saida.push('Nenhum codigo no escopo: nada a revisar.')
@@ -480,9 +495,9 @@ export interface EstadoDaRevisao {
   bloqueantes: AchadoDaRevisao[]
 }
 
-/** Mesma base do pacote da revisao: o merge-base com o ramo principal depois de traze-lo (TASK-BG-095). */
+/** Mesmas bases do pacote da revisao: o merge-base com o ramo principal (TASK-BG-095) e o que a pausa trouxe (TASK-BG-003). */
 export function estadoDaRevisao(raiz: string, tarefa: Tarefa, ramoPrincipal = 'main'): EstadoDaRevisao {
-  const escopo = tarefa.commit_base ? escopoDaTarefa(raiz, baseDoEscopoDaTarefa(raiz, tarefa.commit_base, ramoPrincipal)) : []
+  const escopo = tarefa.commit_base ? escopoDaTarefa(raiz, basesDoEscopoDaTarefa(raiz, tarefa, ramoPrincipal)) : []
   if (!escopo.length) return { situacao: 'sem-codigo', bloqueantes: [] }
   const revisao = tarefa.revisao_de_task
   if (!revisao) return { situacao: 'ausente', bloqueantes: [] }

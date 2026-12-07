@@ -6,6 +6,9 @@ O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0
 
 ## [Não publicado]
 
+### Corrigido
+- **`task revisar` desconta o que veio por merge na pausa** (`TASK-BG-003`, Onda 2 em 06/12/2026). A TASK-CHORE-023 pausou com WIP, trouxe por merge a TASK-CHORE-027 (outro worktree, ainda fora da main) e retomou; a revisão de task, que media só desde o merge-base com a main (TASK-BG-095), atribuiu a ela os arquivos da 027. Agora o escopo usa também o outro pai de cada merge entre `commit_pausa` e `commit_retomada`, e só conta a linha adicionada contra todas as bases; pai que já contém commit da tarefa não entra. Vale para o pacote, o registro e o estado da revisão que o `finalizar` confere. Teste em `testes/correcoes-de-campo-pos-0-18.test.ts`.
+
 ## [0.19.1] - 2026-12-07
 
 Correções de campo do motor_fisica_bolas sobre a 0.19.0 (`TASK-BG-001` e `TASK-BG-002`).

@@ -129,7 +129,7 @@ O `mentor-agent` adota o fluxo de **Pausa com Rastreabilidade de Dependências**
    - Reassume o slot de execução (`em-execucao`).
 
 3. **Isolamento de Escopo no Git:**
-   - Ao finalizar uma tarefa que passou por pausas, o `mentor task finalizar` calcula o diff ativo excluindo os períodos em que esteve pausada (`[commit_pausa .. commit_retomada]`). As alterações de código realizadas pelas tarefas intermediárias não geram falso positivo de arquivos fora do `plano.muda`.
+   - Ao finalizar uma tarefa que passou por pausas, o `mentor task finalizar` calcula o diff ativo excluindo os períodos em que esteve pausada (`[commit_pausa .. commit_retomada]`). As alterações de código realizadas pelas tarefas intermediárias não geram falso positivo de arquivos fora do `plano.muda`. A revisão de task (`task revisar`) também desconta o que os merges feitos na pausa trouxeram, mesmo de ramo que ainda não chegou à main.
 
 ## Fatia e Composição de Épico
 

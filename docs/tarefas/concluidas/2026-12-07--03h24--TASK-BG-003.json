@@ -1,0 +1,299 @@
+{
+  "id": "TASK-BG-003",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "task revisar desconta pausas e merges: arquivos trazidos de outra tarefa nao contam como escopo desta",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "07/12/26 00:27",
+  "iniciada_em": "07/12/26 03:06",
+  "commit_base": "b5cb6809bdc0bf90004a767b48b4eb30ef111f45",
+  "concluida_em": "07/12/26 03:24",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/cobertura-incremental.ts - basesDoEscopoDaTarefa(): a base de hoje (merge-base com o ramo principal, TASK-BG-095) mais, para cada pausa, o outro pai de cada merge entre commit_pausa e commit_retomada, desde que esse pai nao contenha commit da tarefa",
+      ".mentor/scripts/cmd-revisar.ts - escopoDaTarefa aceita uma ou varias bases e fica com a intersecao das linhas adicionadas; montarPacote e estadoDaRevisao (usado tambem pelo finalizar) passam a usar basesDoEscopoDaTarefa; o cabecalho do pacote diz quantos merges de pausa foram descontados",
+      "testes/correcoes-de-campo-pos-0-18.test.ts - describe novo: pausa com WIP, merge de ramo irmao fora da main, retomada; arquivo comum aos dois ramos; e merge reverso que nao pode esconder linha da tarefa",
+      ".mentor/processos/tarefa.md - o paragrafo \"Isolamento de Escopo no Git\" passa a dizer que a revisao de task tambem desconta a pausa",
+      "CHANGELOG.md - entrada em [Nao publicado] > Corrigido",
+      ".mentor/manifesto.json - regenerado pelo npm run manifesto (gerado)",
+      "testes/exemplos/** - regenerados pela suite completa (conhecido, escopo da TASK-TEST-001)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Pausa com commit WIP, merge de ramo irmao que nao esta na main e retomada: o escopo da revisao lista so os arquivos da tarefa (antes e depois da pausa) e, no arquivo tocado pelos dois ramos, so as linhas da tarefa",
+        "teste": "testes/correcoes-de-campo-pos-0-18.test.ts > task revisar desconta merge de ramo irmao na pausa (TASK-BG-003) > irmao fora da main",
+        "evidencia": {
+          "comando": "node --input-type=module -e \"await import('./testes/correcoes-de-campo-pos-0-18.test.ts'); const { executarSuites } = await import('./testes/vitest-local.ts'); const r = await executarSuites(); console.log(r.total + ' testes, ' + r.falhas.length + ' falhas'); for (const f of r.falhas) console.log(f); process.exit(r.falhas.length ? 1 : 0)\"",
+          "codigo_saida": 0,
+          "saida": "14 testes, 0 falhas",
+          "log_ref": "docs/.evidencias/logs/TASK-BG-003-criterio-0-1796624445263.log",
+          "executado_em": "07/12/26 03:20"
+        }
+      },
+      {
+        "texto": "estadoDaRevisao (o que o finalizar consulta) usa as mesmas bases do pacote: revisao registrada sobre esse escopo fica 'atual'",
+        "teste": "testes/correcoes-de-campo-pos-0-18.test.ts > task revisar desconta merge de ramo irmao na pausa (TASK-BG-003) > irmao fora da main",
+        "evidencia": {
+          "comando": "node --input-type=module -e \"await import('./testes/correcoes-de-campo-pos-0-18.test.ts'); const { executarSuites } = await import('./testes/vitest-local.ts'); const r = await executarSuites(); console.log(r.total + ' testes, ' + r.falhas.length + ' falhas'); for (const f of r.falhas) console.log(f); process.exit(r.falhas.length ? 1 : 0)\"",
+          "codigo_saida": 0,
+          "saida": "14 testes, 0 falhas",
+          "log_ref": "docs/.evidencias/logs/TASK-BG-003-criterio-1-1796624450307.log",
+          "executado_em": "07/12/26 03:20"
+        }
+      },
+      {
+        "texto": "Merge cujo outro pai ja contem commit da tarefa nao vira base: nenhuma linha da tarefa some da revisao",
+        "teste": "testes/correcoes-de-campo-pos-0-18.test.ts > task revisar desconta merge de ramo irmao na pausa (TASK-BG-003) > merge reverso",
+        "evidencia": {
+          "comando": "node --input-type=module -e \"await import('./testes/correcoes-de-campo-pos-0-18.test.ts'); const { executarSuites } = await import('./testes/vitest-local.ts'); const r = await executarSuites(); console.log(r.total + ' testes, ' + r.falhas.length + ' falhas'); for (const f of r.falhas) console.log(f); process.exit(r.falhas.length ? 1 : 0)\"",
+          "codigo_saida": 0,
+          "saida": "14 testes, 0 falhas",
+          "log_ref": "docs/.evidencias/logs/TASK-BG-003-criterio-2-1796624455326.log",
+          "executado_em": "07/12/26 03:20"
+        }
+      },
+      {
+        "texto": "O caso da TASK-BG-095 segue coberto: main trazida ao ramo nao entra no escopo",
+        "teste": "testes/correcoes-de-campo-pos-0-17.test.ts > TASK-BG-095 (C095-1, C095-2), sem alteracao",
+        "evidencia": {
+          "comando": "node --input-type=module -e \"await import('./testes/correcoes-de-campo-pos-0-17.test.ts'); const { executarSuites } = await import('./testes/vitest-local.ts'); const r = await executarSuites(); console.log(r.total + ' testes, ' + r.falhas.length + ' falhas'); for (const f of r.falhas) console.log(f); process.exit(r.falhas.length ? 1 : 0)\"",
+          "codigo_saida": 0,
+          "saida": "13 testes, 0 falhas",
+          "log_ref": "docs/.evidencias/logs/TASK-BG-003-criterio-3-1796624455816.log",
+          "executado_em": "07/12/26 03:20"
+        }
+      },
+      {
+        "texto": "Gates tipos e testes verdes e a suite completa (npm run verify) passa",
+        "teste": "task gate TASK-BG-003 tipos/testes; npm run verify",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "task gate tipos APROVADO (docs/.evidencias/logs/TASK-BG-003-tipos-1796624060895.log); task gate testes APROVADO (docs/.evidencias/logs/TASK-BG-003-testes-1796624190653.log); npm run verify saida 0: manifesto 101 arquivos, tsc sem erro, 33 cenario(s), todos verdes",
+          "log_ref": null,
+          "executado_em": "07/12/26 03:20"
+        }
+      }
+    ],
+    "pedido_original": "o task revisar deve medir so o que a tarefa mudou, descontando o que chegou por merge de outra tarefa depois de uma pausa",
+    "solucao_sugerida": "descontar os commits alcancaveis pela main atual em vez do merge-base fixo, ou ler as marcas de pausa e retomada da tarefa",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Descontar o que e alcancavel pela main atual (rev-list HEAD ^main) em vez do merge-base",
+        "pegaria_o_caso": "Nao. Reproduzido: com o irmao ja integrado na main o merge-base de hoje ja desconta (3 variacoes verdes). O caso real falha justamente porque a 027 nao estava na main quando a 023 foi revisada",
+        "custo": "Baixo, mas nao corrige o defeito"
+      },
+      {
+        "pratica": "Ler as marcas de pausa e retomada e descontar o intervalo, com intersecao de linhas adicionadas contra cada base (merge-base e o lado de fora de cada merge da pausa)",
+        "pegaria_o_caso": "Sim: prototipo no cenario minimo lista so os arquivos da 023 nas 4 variacoes. Usa os mesmos commit_pausa/commit_retomada que o finalizar ja usa",
+        "custo": "Um git diff a mais por merge da pausa; uma funcao nova e escopoDaTarefa aceitando varias bases"
+      },
+      {
+        "pratica": "Atribuicao por linha com git blame, contando so linhas de commits da tarefa",
+        "pegaria_o_caso": "Sim, e tambem merge depois da retomada",
+        "custo": "Alto: blame por arquivo, conjunto de commits da tarefa a montar, mais lento e mais dificil de manter, para um caso que o retomar ja orienta a evitar"
+      }
+    ],
+    "problema_canonico": "atribuicao de mudancas em historico com merges (diff de ramo contra varias bases / three-dot diff)",
+    "discordancia": {
+      "o_que_faria_diferente": "Unificaria depois o escopo de arquivos do finalizar (segmentos commit_base..pausa e retomada..HEAD) na mesma basesDoEscopoDaTarefa. Nao faco aqui: o finalizar ja desconta a pausa, e mexer na trava que bloqueia fechamento amplia o risco sem pedido",
+      "o_que_preocupa": "Intersecao de diffs depende do alinhamento do git diff: num arquivo editado pelos dois ramos em linhas vizinhas, uma linha da tarefa pode cair fora se o diff contra o pai do merge alinhar diferente. O teste cobre arquivo comum em linhas separadas",
+      "o_que_existe_pronto_80_porcento": "git diff A...B (three-dot) resolve uma base so; nada pronto para varias bases sem criar commit sintetico (git merge-tree)"
+    },
+    "impacto": "Revisao de task (pacote, registro e estadoDaRevisao, que o finalizar consulta). Tarefa sem pausa ou com pausa sem merge: bases = [merge-base], resultado identico ao de hoje. Trava de escopo do finalizar e decisao de melhoria do Mentor nao mudam",
+    "riscos": [
+      "Revisao ja registrada numa tarefa pausada com merge de irmao fica 'vencida' (o escopo encolhe e o digest muda): pede re-registrar, nao bloqueia em silencio",
+      "processos/tarefa.md e lei do projeto instalado: muda uma frase, aparece no ATENCAO da proxima versao",
+      "CHANGELOG [Nao publicado] e manifesto mudam junto com outras tarefas: conflito trivial, manifesto se regenera"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram que a revisao de task desconte o que veio por merge durante a pausa; proponho uma funcao que lista as bases (reaproveitando a de hoje e as marcas de pausa que o finalizar ja grava) e escopoDaTarefa aceitar varias bases. Sem comando, flag ou campo novo; do tamanho do pedido",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "O projeto nao tem ADR. Vale o que a TASK-BG-095 fixou: codigo de outra tarefa que entrou pela main nao conta (o merge-base continua sendo a primeira base)",
+      "itens": []
+    },
+    "reuso": {
+      "existentes": [
+        "baseDoEscopoDaTarefa() em cobertura-incremental.ts: continua a primeira base",
+        "faixasAdicionadas()/escopoDaTarefa() em cmd-revisar.ts: so ganham a intersecao",
+        "PausaTarefa.commit_pausa/commit_retomada gravados por task pausar/retomar, os mesmos que a trava de escopo do finalizar le",
+        "cenario git em tmpdir do describe TASK-BG-095 (correcoes-de-campo-pos-0-17.test.ts)"
+      ],
+      "novos": [
+        {
+          "artefato": "basesDoEscopoDaTarefa()",
+          "local": ".mentor/scripts/cobertura-incremental.ts",
+          "motivo": "Ao lado de baseDoEscopoDaTarefa, para que pacote e estadoDaRevisao calculem as mesmas bases (o digest depende disso)"
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Exigida pelo nucleo §9 para planejamento individual",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Teste de regressao primeiro, com historico git real em tmpdir, sem mock",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "Era preciso descobrir em que condicao o merge-base falha; o cenario minimo mostrou que so falha com o irmao fora da main",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "profundidade_raciocinio",
+        "justificativa": "Topologia de merges (qual pai e de fora, merge reverso) e intersecao de faixas de linhas",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npx tsc --noEmit",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "07/12/26 03:14",
+      "commit_execucao": "b5cb6809bdc0bf90004a767b48b4eb30ef111f45",
+      "arvore_hash": "99f373f9d1049da8aaa1f5344dd853c31a152881",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-BG-003-tipos-1796624060895.log",
+      "chave_cache": "9a928321a00eecf9a51c5782e0b00d5b416cb9a4c714458cc6cad8d6c1806487",
+      "digest_insumos": "99f373f9d1049da8aaa1f5344dd853c31a152881",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "node testes/executar.ts --unidade",
+      "codigo_saida": 0,
+      "saida": "REV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-002: APROVADO · TASK-CHORE-123 · 0 achado(s)\n... [479 linhas omitidas] ...\n\n✗ Resolucao finalizada com erro: ha falhas ou marcadores de conflito pendentes fora do Git.\n! Aviso: TASK-RF-003 mantem dependencias de ex-irmas (TASK-RF-002). Verifique se ainda fazem sentido.",
+      "executado_em": "07/12/26 03:23",
+      "commit_execucao": "b5cb6809bdc0bf90004a767b48b4eb30ef111f45",
+      "arvore_hash": "b7c209ff51ecb8f2ae8c85eea8e0cb73828c2278",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-BG-003-testes-1796624638730.log",
+      "chave_cache": "fa1461c26c378a6fab28d24b2b43fbcb3bf7e730d20cecde4b2247d56d8ad156",
+      "digest_insumos": "b7c209ff51ecb8f2ae8c85eea8e0cb73828c2278",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-12-07--03h24--TASK-BG-003--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "07/12/26 03:20",
+    "commit_base": "b5cb6809bdc0bf90004a767b48b4eb30ef111f45",
+    "digest_do_codigo": "81803f19e9c890b5312e8738a58154fafd00baf6eb969f64449390c1eb463f6c",
+    "duracao_ms": 41,
+    "linhas_adicionadas": 117,
+    "arquivos": [
+      "testes/correcoes-de-campo-pos-0-18.test.ts",
+      "testes/exemplos/01-ciclo-basico/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-RF-001.json",
+      "testes/exemplos/03-recusas/docs-mentor/tarefas/abertas/TASK-CHORE-001.json",
+      "testes/exemplos/04-tdd/docs-mentor/tarefas/abertas/TASK-SPIKE-001.json",
+      "testes/exemplos/04-tdd/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-RF-001.json",
+      "testes/exemplos/09-campo/docs-mentor/tarefas/concluidas/2026-08-29--14h00--TASK-CHORE-001.json",
+      "testes/exemplos/18-robustez-gates-e-absorcao/docs-mentor/tarefas/abertas/TASK-RF-002.json",
+      "testes/exemplos/20-evidencia-externa-e-narrativa/docs-mentor/tarefas/abertas/TASK-RF-001.json"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design"
+    ],
+    "mecanica": {
+      "declarada": false,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Escopo do pacote: o describe TASK-BG-003 em testes/correcoes-de-campo-pos-0-18.test.ts e os testes/exemplos/** regenerados pela suite (so datas e hashes de execucao, TASK-TEST-001). O codigo em .mentor/scripts fica fora do escopo mecanico do pacote e foi examinado a parte: basesDoEscopoDaTarefa, escopoDaTarefa com intersecao, montarPacote e estadoDaRevisao. Tarefa sem pausa ou com pausa sem merge devolve uma base so (C095-1/C095-2 verdes); pacote e estadoDaRevisao saem da mesma funcao, entao o digest registrado e o conferido pelo finalizar batem; a guarda do merge reverso foi provada por mutacao (desligada, o teste falha).",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": ".mentor/scripts/cmd-revisar.ts",
+        "linha": 387,
+        "problema": "Com merge de pausa descontado, a dica 'Diff: git diff <base> -- <arquivo>' ainda aponta so a primeira base; num arquivo comum aos dois ramos o diff mostrado inclui as linhas do irmao (a lista de linhas do pacote ja vem certa).",
+        "sugestao": "Aceitar: o cabecalho avisa o desconto e a lista de linhas e a fonte; mudar a dica pediria um comando que o git nao tem para varias bases.",
+        "destino": "descartar",
+        "motivo": "Custo maior que o ganho; a lista de faixas do pacote ja e exata."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": ".mentor/scripts/cmd-tarefa.ts",
+        "linha": 1330,
+        "problema": "A decisao de melhoria do Mentor no finalizar ainda mede desde o merge-base, sem descontar a pausa; com irmao fora da main que traga codigo de produto, a tarefa so de .mentor/ seria tratada como de produto.",
+        "sugestao": "Unificar junto com a trava de escopo do finalizar quando houver caso de campo; erra so para o lado mais exigente.",
+        "destino": "descartar",
+        "motivo": "Fora do escopo aprovado e do lado seguro; registrado no plano e no Desfecho."
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "task revisar (pacote, registro e estadoDaRevisao que o finalizar confere) desconta o que os merges feitos entre commit_pausa e commit_retomada trouxeram: o outro pai de cada merge vira base extra e so conta a linha adicionada contra todas as bases. Irmao fora da main deixa de ser atribuido a tarefa; com o irmao na main o merge-base ja descontava.",
+    "aprendizados": [
+      "O merge-base com a main so falha quando o ramo irmao ainda nao chegou a main; reproduzir as quatro variacoes antes de planejar descartou a alternativa de descontar o alcancavel pela main.",
+      "Intersecao das faixas adicionadas contra varias bases da atribuicao por linha sem git blame e sem commit sintetico.",
+      "Regenerar o manifesto depois de qualquer ajuste em .mentor/: o F09-2 instala o pacote e o verificar acusa divergencia."
+    ],
+    "limites_conhecidos": [
+      "Merge feito depois da retomada continua sem desconto (o retomar ja orienta fazer o merge antes).",
+      "A trava de escopo do finalizar segue com o calculo por segmentos e a decisao de melhoria do Mentor mede desde o merge-base; unificar em basesDoEscopoDaTarefa fica para quando houver caso de campo.",
+      "A dica 'Diff: git diff <base>' do pacote aponta so a primeira base; a lista de linhas e a fonte exata."
+    ]
+  }
+}

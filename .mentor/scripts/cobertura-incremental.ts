@@ -333,3 +333,25 @@ export function nomesAlteradosLocais(raiz: string, base: string): string[] {
   if (!diff.ok || !novos.ok) throw new Error('Não foi possível identificar os arquivos alterados para a revisão.')
   return [...new Set([...diff.bytes.toString('utf8').split('\0'), ...novos.bytes.toString('utf8').split('\0')].filter(Boolean))]
 }
+
+/**
+ * A base de baseDoEscopoDaTarefa e, para cada pausa, o outro pai de cada merge entre o commit de pausa e o
+ * de retomada (TASK-BG-003): ramo irmao trazido na pausa e' de outra tarefa mesmo fora da main, onde o
+ * merge-base nao o ve. Pai que ja tem commit da tarefa (merge reverso) nao entra: esconderia linha dela.
+ */
+export function basesDoEscopoDaTarefa(raiz: string, tarefa: Pick<Tarefa, 'commit_base' | 'pausas'>, ramoPrincipal: string): [string, ...string[]] {
+  const git = (...args: string[]) => spawnSync('git', args, { cwd: raiz, encoding: 'utf8' })
+  const bases: [string, ...string[]] = [baseDoEscopoDaTarefa(raiz, tarefa.commit_base!, ramoPrincipal)]
+  for (const p of tarefa.pausas ?? []) {
+    if (!p.commit_pausa || !p.commit_retomada || p.commit_pausa === p.commit_retomada) continue
+    const merges = git('rev-list', '--merges', '--parents', p.commit_retomada, `^${p.commit_pausa}`)
+    if (merges.status !== 0) continue
+    const primeiroDaTarefa = git('rev-list', '--first-parent', '--reverse', p.commit_pausa, `^${tarefa.commit_base}`).stdout?.split('\n')[0]?.trim()
+    for (const pai of merges.stdout.split('\n').flatMap((l) => l.trim().split(' ').slice(2)).filter(Boolean)) {
+      if (bases.includes(pai)) continue
+      if (primeiroDaTarefa && git('merge-base', '--is-ancestor', primeiroDaTarefa, pai).status === 0) continue
+      bases.push(pai)
+    }
+  }
+  return bases
+}

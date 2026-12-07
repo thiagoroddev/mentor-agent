@@ -11,8 +11,10 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "./vitest-local.ts";
-import { escopoDaTarefa } from "../.mentor/scripts/cmd-revisar.ts";
+import { digestDoCodigo, escopoDaTarefa, estadoDaRevisao } from "../.mentor/scripts/cmd-revisar.ts";
 import { artefatosLocaisForaDaTarefa } from "../.mentor/scripts/cmd-tarefa.ts";
+import { basesDoEscopoDaTarefa } from "../.mentor/scripts/cobertura-incremental.ts";
+import type { Tarefa } from "../.mentor/scripts/tipos.ts";
 import { destinoDeLink, emCodigo } from "../.mentor/scripts/vistas.ts";
 import { roteiroDeAtualizacao } from "../.mentor/scripts/instalar.mjs";
 
@@ -275,4 +277,72 @@ describe("arquivo de trabalho alheio no finalizar (06/12/26)", () => {
       limpar(projeto);
     }
   }, 45_000);
+});
+
+describe("task revisar desconta merge de ramo irmao na pausa (TASK-BG-003, 06/12/26)", () => {
+  // O caso da Onda 2: a 023 pausou com WIP, a 027 (outro worktree, ainda fora da main) entrou por merge
+  // e a 023 retomou. O merge-base com a main nao muda, e a revisao atribuia a 023 os arquivos da 027.
+  const commitar = (raiz: string, arquivo: string, texto: string) => {
+    escrever(raiz, arquivo, texto);
+    git(raiz, "add", "-A");
+    git(raiz, "commit", "-q", "-m", arquivo);
+  };
+  const cenario = () => {
+    const base = mkdtempSync(join(tmpdir(), "bg-003-"));
+    const principal = join(base, "principal");
+    const wt = join(base, "wt");
+    const irmao = join(base, "irmao");
+    mkdirSync(principal);
+    git(principal, "init", "-q", "-b", "main");
+    commitar(principal, "src/comum.ts", "a\nb\nc\nd\ne\n");
+    const inicio = git(principal, "rev-parse", "HEAD");
+    git(principal, "worktree", "add", "-q", wt, "-b", "task/023", "main");
+    git(principal, "worktree", "add", "-q", irmao, "-b", "task/027", "main");
+    const pausa = (commitPausa: string, commitRetomada: string) =>
+      ({ id: "TASK-X", commit_base: inicio, pausas: [{ commit_pausa: commitPausa, commit_retomada: commitRetomada }], revisao_de_task: null }) as unknown as Tarefa;
+    return { base, wt, irmao, inicio, pausa };
+  };
+
+  it("irmao fora da main: o escopo tem so os arquivos e as linhas da tarefa, e o estado da revisao usa as mesmas bases", () => {
+    const c = cenario();
+    try {
+      escrever(c.irmao, "src/comum.ts", "a\nb\nc\nd\nE\n");
+      commitar(c.irmao, "src/da-027.ts", "export const b = 1\n");
+      escrever(c.wt, "src/comum.ts", "A\nb\nc\nd\ne\n");
+      commitar(c.wt, "src/da-023.ts", "export const a = 1\n");
+      const commitPausa = git(c.wt, "rev-parse", "HEAD");
+      git(c.wt, "merge", "-q", "--no-edit", "task/027");
+      const tarefa = c.pausa(commitPausa, git(c.wt, "rev-parse", "HEAD"));
+      escrever(c.wt, "src/comum.ts", "A\nb\nC\nd\nE\n");
+      escrever(c.wt, "src/depois.ts", "export const c = 1\n");
+
+      const escopo = escopoDaTarefa(c.wt, basesDoEscopoDaTarefa(c.wt, tarefa, "main"));
+      expect(escopo).toEqual([
+        { caminho: "src/comum.ts", novo: false, linhas: [[1, 1], [3, 3]] },
+        { caminho: "src/da-023.ts", novo: false, linhas: [[1, 1]] },
+        { caminho: "src/depois.ts", novo: true, linhas: [[1, 1]] },
+      ]);
+      const revisada = { ...tarefa, revisao_de_task: { digest_do_codigo: digestDoCodigo(c.wt, escopo), achados: [] } } as unknown as Tarefa;
+      expect(estadoDaRevisao(c.wt, revisada, "main").situacao).toBe("atual");
+    } finally {
+      limpar(c.base);
+    }
+  });
+
+  it("merge reverso: pai que ja contem commit da tarefa nao vira base e nenhuma linha dela some", () => {
+    const c = cenario();
+    try {
+      commitar(c.wt, "src/da-023.ts", "export const a = 1\n");
+      const commitPausa = git(c.wt, "rev-parse", "HEAD");
+      git(c.irmao, "checkout", "-q", "-B", "task/derivado", commitPausa);
+      commitar(c.irmao, "src/derivado.ts", "export const d = 1\n");
+      git(c.wt, "merge", "-q", "--no-ff", "--no-edit", "task/derivado");
+      const tarefa = c.pausa(commitPausa, git(c.wt, "rev-parse", "HEAD"));
+
+      expect(basesDoEscopoDaTarefa(c.wt, tarefa, "main")).toEqual([c.inicio]);
+      expect(escopoDaTarefa(c.wt, basesDoEscopoDaTarefa(c.wt, tarefa, "main")).map((a) => a.caminho)).toContain("src/da-023.ts");
+    } finally {
+      limpar(c.base);
+    }
+  });
 });
