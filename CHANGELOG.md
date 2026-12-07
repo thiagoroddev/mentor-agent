@@ -6,6 +6,9 @@ O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0
 
 ## [Não publicado]
 
+### Corrigido
+- **`verificar` não examina link citado como código** (`TASK-BG-001`, campo do motor_fisica_bolas em 06/12/2026). Código em linha com crase simples ou dupla, inclusive quebrado em duas linhas, e bloco cercado com ```` ``` ```` ou `~~~` ficam fora do exame de links e de marcadores, pela regra do CommonMark. Um exemplo em crase dupla virava "espaço fora de <>". Teste em `testes/correcoes-de-campo-pos-0-18.test.ts` (A-3b).
+
 ## [0.19.0] - 2026-12-06
 
 Onda 2 da organização da documentação (épico `TASK-CHORE-022`, fatias `TASK-CHORE-023` a `026`) e a suíte completa de volta ao verde (`TASK-CHORE-027`). As correções de campo vêm do motor_fisica_bolas, anotadas em 25/10, 05/12 e 06/12/2026; testes em `testes/correcoes-de-campo-pos-0-18.test.ts` e `testes/mapa-da-documentacao.test.ts`.

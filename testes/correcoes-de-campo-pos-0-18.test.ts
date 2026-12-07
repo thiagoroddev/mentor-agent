@@ -89,6 +89,37 @@ describe("vista de referencias com caminho dificil (06/12/26)", () => {
       limpar(projeto);
     }
   }, 30_000);
+
+  // Campo, motor_fisica_bolas, 06/12/26 na 0.19.0: exemplo de link citado em crase dupla virou achado.
+  it("A-3b: link citado em codigo em linha ou bloco cercado nao e' examinado; fora de codigo continua", () => {
+    const projeto = mkdtempSync(join(tmpdir(), "mentor-ref-codigo-"));
+    try {
+      mentor(projeto, "init");
+      escrever(projeto, "docs-mentor/rascunhos/ideias/2026-12-07--x.md", [
+        "Simples: `[s](../simples a.md)`.",
+        "Dupla: `` [d](../dupla a/Catalogo (`X`).md) `` e quebrada `[q](../quebra",
+        "a.md)` na linha.",
+        "",
+        "```md",
+        "[c](../crases a.md)",
+        "```",
+        "",
+        "~~~",
+        "[t](../til a.md)",
+        "~~~",
+        "",
+        "Real: [r](../real a.md)",
+        "",
+      ].join("\n"));
+      const saida = mentor(projeto, "verificar").saida;
+      expect(saida).toContain('link "../real a.md" tem espaco fora de <>');
+      for (const citado of ["simples a.md", "dupla a/", "quebra", "crases a.md", "til a.md", "X`"]) {
+        expect(saida, saida).not.toContain(citado);
+      }
+    } finally {
+      limpar(projeto);
+    }
+  }, 30_000);
 });
 
 describe("caminho nao-ASCII vindo do git (25/10 e 05/12/26)", () => {

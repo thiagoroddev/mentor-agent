@@ -1,0 +1,164 @@
+{
+  "id": "TASK-BG-001",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "verificar ignora codigo em linha e bloco de codigo ao examinar links Markdown",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "07/12/26 00:26",
+  "iniciada_em": "07/12/26 01:09",
+  "commit_base": "49438782731a7709ca4641d357969e2dc0532eb4",
+  "concluida_em": "07/12/26 01:26",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/cmd-verificar.ts - troca o regex CERCA por semCodigo(texto): bloco cercado por linha (``` ou ~~~, fecha com cerca igual ou maior) e codigo em linha com sequencia de crases de mesmo tamanho, sem atravessar paragrafo; usado por links() e marcadores()",
+      "testes/correcoes-de-campo-pos-0-18.test.ts - A-3b: o caso do achado (link com espaco em crase simples, em crase dupla com crase interna e em bloco cercado nao vira achado; o mesmo link fora de codigo continua achado)",
+      ".mentor/manifesto.json - hash do script alterado (npm run manifesto)",
+      "CHANGELOG.md - entrada da correcao na secao nao publicada (0.19.1)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Link Markdown com espaco no destino citado em codigo em linha (crase simples e crase dupla com crase interna) e em bloco de codigo cercado nao vira achado do verificar; o mesmo link fora de codigo continua acusado como espaco fora de <>.",
+        "teste": "testes/correcoes-de-campo-pos-0-18.test.ts > A-3b",
+        "evidencia": {
+          "comando": "node --input-type=module -e 'import \"./testes/correcoes-de-campo-pos-0-18.test.ts\"; const { executarSuites } = await import(\"./testes/vitest-local.ts\"); const r = await executarSuites(); console.log(r.total + \" testes, \" + r.falhas.length + \" falhas\"); process.exitCode = r.total > 0 && r.falhas.length === 0 ? 0 : 1;'",
+          "codigo_saida": 0,
+          "saida": "9 testes, 0 falhas",
+          "log_ref": "docs/.evidencias/logs/TASK-BG-001-criterio-0-1796617241484.log",
+          "executado_em": "07/12/26 01:20"
+        }
+      },
+      {
+        "texto": "Suite completa verde e verificar do repositorio APROVADO.",
+        "teste": "npm run verify e node mentor.mjs verificar",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "npm run verify saiu 0 em 07/12/26: manifesto, tipos e 33 de 33 cenarios verdes. node mentor.mjs verificar APROVADO.",
+          "log_ref": null,
+          "executado_em": "07/12/26 01:23"
+        }
+      }
+    ],
+    "pedido_original": "verificar deve ignorar codigo em linha (crase simples ou dupla) e bloco de codigo cercado ao examinar links Markdown. Origem: campo motor_fisica_bolas 06/12/26 na 0.19.0, link citado em crase dupla em docs-mentor/melhorias-do-pacote.md acusado como espaco fora de <>.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Code spans e fenced code blocks do CommonMark (secoes 6.1 e 4.5): o conteudo e literal, nao e analisado como link",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "Crase solta sem par: pela regra do CommonMark ela fica literal; limitar o codigo em linha ao paragrafo evita que uma crase perdida engula links reais de outros paragrafos.",
+      "o_que_existe_pronto_80_porcento": "Um parser Markdown (markdown-it, remark) resolveria, mas e dependencia nova num pacote sem dependencias de execucao; a regra de crases cabe em uma funcao curta."
+    },
+    "impacto": "cmd-verificar.ts, familias referencia (links) e marcador; a vista de referencias gera link com codigo em linha no texto, coberta por A-2",
+    "riscos": [
+      "Remover demais: crase sem par passaria a esconder links; mitigado seguindo a regra do CommonMark (sem par, crase literal) e sem atravessar linha em branco"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram que o verificar pule codigo ao examinar links; proponho reescrever so o recorte de codigo que ja existe (CERCA), que falha com crase dupla, e um teste com o caso do achado. Mesmo tamanho do pedido.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "07/12/26 01:18",
+      "comando": "node testes/executar.ts --unidade",
+      "codigo_saida": 0,
+      "saida": "REV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-002: APROVADO · TASK-CHORE-123 · 0 achado(s)\n... [479 linhas omitidas] ...\n\n✗ Resolucao finalizada com erro: ha falhas ou marcadores de conflito pendentes fora do Git.\n! Aviso: TASK-RF-003 mantem dependencias de ex-irmas (TASK-RF-002). Verifique se ainda fazem sentido.",
+      "executado_em": "07/12/26 01:25",
+      "commit_execucao": "49438782731a7709ca4641d357969e2dc0532eb4",
+      "arvore_hash": "4af267cc911170237edfbf3b32468be095c64b4f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-BG-001-testes-1796617541819.log",
+      "chave_cache": "cc1fa9625a93f3b8f29771463165162aa7e35e789e785203fc5d49b5c7b0e599",
+      "digest_insumos": "4af267cc911170237edfbf3b32468be095c64b4f",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npx tsc --noEmit",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "07/12/26 01:19",
+      "commit_execucao": "49438782731a7709ca4641d357969e2dc0532eb4",
+      "arvore_hash": "6159177e5bf92eb47b71f7ae90350f02b44efb35",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-BG-001-tipos-1796617162433.log",
+      "chave_cache": "dc7c518c2fea2ac5ceaca1694c5aef116363120492ab65aa937cc24835e1088d",
+      "digest_insumos": "6159177e5bf92eb47b71f7ae90350f02b44efb35",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-12-07--01h26--TASK-BG-001--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "07/12/26 01:26",
+    "commit_base": "49438782731a7709ca4641d357969e2dc0532eb4",
+    "digest_do_codigo": "50b2df3881c8aab80b250516577fe8039b3d262f9af9c6978a36b47c910484cf",
+    "duracao_ms": 26,
+    "linhas_adicionadas": 31,
+    "arquivos": [
+      "testes/correcoes-de-campo-pos-0-18.test.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design"
+    ],
+    "mecanica": {
+      "declarada": false,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "testes/correcoes-de-campo-pos-0-18.test.ts (A-3b, linhas 92-122) e, fora do escopo automatico, .mentor/scripts/cmd-verificar.ts (semCodigo e as duas chamadas que trocaram CERCA), lidos no diff contra 4943878. Roteiro: reuso, coesao, bordas (crase sem par, trecho quebrado em linha, CRLF, cerca indentada em lista, cerca maior fechando menor, bloco sem fechamento), legibilidade e testabilidade. Sem lint declarado.",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": ".mentor/scripts/cmd-revisar.ts",
+        "linha": 91,
+        "problema": "No repositorio do proprio pacote, o escopo da revisao de task descarta .mentor/scripts/cmd-verificar.ts: depois de npm run manifesto o arquivo bate com o manifesto e arquivoEhCodigo o trata como pacote intacto. A mudanca principal desta tarefa ficou fora da lista.",
+        "sugestao": "Quando o projeto e' o proprio mentor-agent (package.json com name mentor-agent), tratar .mentor/ como codigo do projeto na revisao de task.",
+        "destino": "descartar",
+        "motivo": "Fora do escopo da TASK-BG-001, que nao abre tarefas extras. O arquivo foi revisado a mao nesta revisao; a lacuna vai para o relato ao mantenedor decidir se vira tarefa."
+      }
+    ]
+  }
+}
