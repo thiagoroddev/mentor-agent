@@ -1,6 +1,6 @@
 {
   "versao": "0.19.0",
-  "gerado_em": "2026-12-07T01:11:50.330Z",
+  "gerado_em": "2026-12-07T04:37:48.543Z",
   "arquivos": {
     "esquemas/contexto.json": "70209031401828dd",
     "esquemas/diretrizes-adr.json": "b2eac0e1d50d2250",
@@ -33,7 +33,7 @@
     "package.json": "1c9a0949072c4ea1",
     "processos/analise-de-impacto.md": "916102ee6f91a658",
     "processos/entrega.md": "9a8830251b62da03",
-    "processos/inicializacao.md": "ee15650fea4953b8",
+    "processos/inicializacao.md": "2e81266c5fc1299b",
     "processos/laboratorio.md": "04f7cf37466f6e81",
     "processos/padroes-de-stack.md": "7d7df1b15ba7de44",
     "processos/planejamento.md": "9815a81d6b5287be",
@@ -76,7 +76,7 @@
     "scripts/executor-gates.ts": "d45f24e0a85ac81c",
     "scripts/fingerprint.ts": "9206b1c162f35348",
     "scripts/ids.ts": "b64a05cfaa370e69",
-    "scripts/instalar.mjs": "682491d2881d59b2",
+    "scripts/instalar.mjs": "082605930792d34f",
     "scripts/integracao.ts": "5b4d5dbaa2a39637",
     "scripts/laboratorio.ts": "df41342a7d0e7d7c",
     "scripts/narrativa.ts": "09df6b7841a6f4ec",

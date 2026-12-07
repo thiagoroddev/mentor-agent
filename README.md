@@ -36,24 +36,19 @@ dizer *"isto aconteceu com a 0.19.0"*.
 
 ### Atualizar uma instalacao existente
 
-A atualizacao de versao comeca pela tarefa (captura o diff real e evita diagnostico falso de tarefa retroativa):
+Atualizar a versao e' Light (nucleo §5, dependencia de desenvolvimento): sem tarefa e sem os gates do produto.
 
 ```bash
-# 1. Crie e inicie a tarefa da atualizacao:
-node mentor.mjs task nova --tipo CHORE --origem titulo-autossuficiente --titulo "Atualizar mentor-agent para v0.19.0" --esforco P/P
-node mentor.mjs task puxar <ID>
-node mentor.mjs task iniciar <ID>
-# Preencha o plano da tarefa
-
-# 2. Atualize o pacote e force a copia:
 npm i -D github:thiagoroddev/mentor-agent#v0.19.0
 npx mentor instalar --forcar
-node mentor.mjs entrada migrar   # leva CLAUDE.md, AGENTS.md, GEMINI.md e skills ao modelo novo
-node mentor.mjs resolver-gerados # regenera markdowns derivados e alinha contexto
+node mentor.mjs gerar
 node mentor.mjs verificar
-node mentor.mjs task gate <ID> testes
-node mentor.mjs task finalizar <ID>
+# commit, com autorizacao: chore(light): atualizar mentor-agent para v0.19.0
 ```
+
+Se o `instalar` avisar que a versao troca leis do projeto, leia `git diff -- .mentor/nucleo.md .mentor/processos/`
+antes do commit. Conflito em arquivo gerado: `node mentor.mjs resolver-gerados`. Ponto de entrada no modelo antigo:
+`node mentor.mjs entrada migrar`.
 
 *(Se estiver migrando de uma instalacao legada 0.1.x que usava a pasta `docs/`, use `--forcar --migrar-docs`)*.
 

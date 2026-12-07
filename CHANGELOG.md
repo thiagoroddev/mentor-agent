@@ -6,6 +6,9 @@ O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0
 
 ## [Não publicado]
 
+### Corrigido
+- **Atualizar a versão é Light** (`TASK-BG-002`). O `instalar --forcar` sem tarefa em execução e o roteiro de `processos/inicializacao.md` (e o README) deixam de mandar abrir tarefa CHORE: `npm i -D github:thiagoroddev/mentor-agent#vX.Y.Z`, `npx mentor instalar --forcar`, `node mentor.mjs gerar`, `node mentor.mjs verificar` e commit `chore(light): ...`, sem os gates do produto (núcleo §5 e §2). O ATENCAO de leis trocadas continua, e o roteiro manda ler o diff antes do commit. Medido no motor_fisica_bolas: a 0.18.0 como tarefa levou 11 min e 4 recusas do `finalizar`; a 0.19.0 como Light, uns 4 s. Esta versão aparece no ATENCAO, porque `processos/inicializacao.md` muda.
+
 ## [0.19.0] - 2026-12-06
 
 Onda 2 da organização da documentação (épico `TASK-CHORE-022`, fatias `TASK-CHORE-023` a `026`) e a suíte completa de volta ao verde (`TASK-CHORE-027`). As correções de campo vêm do motor_fisica_bolas, anotadas em 25/10, 05/12 e 06/12/2026; testes em `testes/correcoes-de-campo-pos-0-18.test.ts` e `testes/mapa-da-documentacao.test.ts`.

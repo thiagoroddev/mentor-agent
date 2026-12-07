@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "atualizar a versao do pacote segue o modo Light: instalar --forcar deixa de recomendar tarefa CHORE completa",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -15,24 +15,197 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "07/12/26 00:27",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "07/12/26 01:10",
+  "commit_base": "49438782731a7709ca4641d357969e2dc0532eb4",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      ".mentor/scripts/instalar.mjs - o aviso do instalar --forcar sem tarefa vira roteiroDeAtualizacao() (exportada, como avisoDeNormas): caminho Light, sem tarefa nem gates do produto, impresso em stdout para ficar antes do ATENCAO de leis",
+      ".mentor/processos/inicializacao.md - secao \"Atualizacao do mentor-agent no projeto\" reescrita como roteiro Light, com a leitura da lei trocada antes do commit",
+      "README.md - secao \"Atualizar uma instalacao existente\" repete o roteiro Light no lugar da tarefa CHORE",
+      "testes/correcoes-de-campo-pos-0-18.test.ts - describe novo logo depois do \"instalar pela raiz\": texto do roteiro, instalar --forcar real destacando a lei trocada, e inicializacao.md/README sem tarefa CHORE",
+      "CHANGELOG.md - entrada em [Nao publicado] > Corrigido",
+      ".mentor/manifesto.json - regenerado pelo npm run manifesto (gerado)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "roteiroDeAtualizacao() lista npm i -D github:thiagoroddev/mentor-agent#vX.Y.Z, npx mentor instalar --forcar, node mentor.mjs gerar, node mentor.mjs verificar e commit chore(light), sem task nova, puxar, iniciar, finalizar nem task gate",
+        "teste": "testes/correcoes-de-campo-pos-0-18.test.ts > atualizacao de versao e Light > roteiro do aviso",
+        "evidencia": {
+          "comando": "node --input-type=module -e \"await import('./testes/correcoes-de-campo-pos-0-18.test.ts'); const { executarSuites } = await import('./testes/vitest-local.ts'); const r = await executarSuites(); console.log(r.total + ' testes, ' + r.falhas.length + ' falhas'); for (const f of r.falhas) console.log(f); process.exit(r.falhas.length ? 1 : 0)\"",
+          "codigo_saida": 0,
+          "saida": "11 testes, 0 falhas",
+          "log_ref": "docs/.evidencias/logs/TASK-BG-002-criterio-0-1796618513939.log",
+          "executado_em": "07/12/26 01:41"
+        }
+      },
+      {
+        "texto": "instalar --forcar sobre projeto sem tarefa em execucao imprime o roteiro Light e continua destacando a lei trocada (ATENCAO + .mentor/processos/...)",
+        "teste": "testes/correcoes-de-campo-pos-0-18.test.ts > atualizacao de versao e Light > instalar --forcar real",
+        "evidencia": {
+          "comando": "node --input-type=module -e \"await import('./testes/correcoes-de-campo-pos-0-18.test.ts'); const { executarSuites } = await import('./testes/vitest-local.ts'); const r = await executarSuites(); console.log(r.total + ' testes, ' + r.falhas.length + ' falhas'); for (const f of r.falhas) console.log(f); process.exit(r.falhas.length ? 1 : 0)\"",
+          "codigo_saida": 0,
+          "saida": "11 testes, 0 falhas",
+          "log_ref": "docs/.evidencias/logs/TASK-BG-002-criterio-1-1796618525543.log",
+          "executado_em": "07/12/26 01:42"
+        }
+      },
+      {
+        "texto": "processos/inicializacao.md e README descrevem o caminho Light, sem task nova --tipo CHORE",
+        "teste": "testes/correcoes-de-campo-pos-0-18.test.ts > atualizacao de versao e Light > documentos",
+        "evidencia": {
+          "comando": "node --input-type=module -e \"await import('./testes/correcoes-de-campo-pos-0-18.test.ts'); const { executarSuites } = await import('./testes/vitest-local.ts'); const r = await executarSuites(); console.log(r.total + ' testes, ' + r.falhas.length + ' falhas'); for (const f of r.falhas) console.log(f); process.exit(r.falhas.length ? 1 : 0)\"",
+          "codigo_saida": 0,
+          "saida": "11 testes, 0 falhas",
+          "log_ref": "docs/.evidencias/logs/TASK-BG-002-criterio-2-1796618530243.log",
+          "executado_em": "07/12/26 01:42"
+        }
+      },
+      {
+        "texto": "gates tipos e testes verdes, e a suite completa (npm run verify) passa",
+        "teste": "task gate TASK-BG-002 tipos/testes; npm run verify",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "task gate tipos APROVADO (docs/.evidencias/logs/TASK-BG-002-tipos-1796618205393.log); task gate testes APROVADO (docs/.evidencias/logs/TASK-BG-002-testes-1796618267894.log); npm run verify saida 0: manifesto 101 arquivos, tsc sem erro, 33 cenario(s), todos verdes",
+          "log_ref": null,
+          "executado_em": "07/12/26 01:42"
+        }
+      }
+    ],
+    "pedido_original": "atualizar a versao do pacote segue o modo Light: instalar --forcar deixa de recomendar tarefa CHORE completa (o aviso do instalar e o roteiro de processos/inicializacao.md descrevem o caminho Light, sem tarefa nem gates do produto; mudanca de lei trazida pela versao continua destacada para leitura)",
+    "solucao_sugerida": "Reescrever o aviso do instalar --forcar e o roteiro de processos/inicializacao.md (e o README que o repete) para o caminho Light: npm i -D, npx mentor instalar --forcar, gerar, verificar, commit chore(light).",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Remover o aviso e deixar so a documentacao (o instalar ja termina com \"Proximo passo: gerar\")",
+        "pegaria_o_caso": "Em parte: para de mandar abrir tarefa, mas quem atualiza sem ler o processo perde o lembrete do commit chore(light) e da leitura da lei trocada",
+        "custo": "Menor que a sugestao, mas tira a orientacao no unico momento em que ela e lida"
+      },
+      {
+        "pratica": "Automatizar o roteiro dentro do instalar (rodar gerar e verificar ao fim do --forcar)",
+        "pegaria_o_caso": "Sim para gerar/verificar, mas o instalar roda de node_modules, onde o Node nao remove tipos: gerar e verificar sao .ts e nao rodam dali (comentario de mentor.mjs). Exigiria um processo filho na raiz",
+        "custo": "Maior: novo caminho de execucao e novas falhas possiveis no momento da instalacao, para economizar dois comandos"
+      }
+    ],
+    "problema_canonico": "sem nome canonico (proporcionalidade de cerimonia / tailoring de processo)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar ao rumo. Mudaria so o canal: o aviso deixa de ser console.warn com \"!\" e vira console.log informativo, para sair na ordem certa antes do ATENCAO de leis (stderr e stdout se embaralham quando redirecionados)",
+      "o_que_preocupa": "A razao antiga do roteiro com tarefa (PLANO-v0.11.0, A1: commit_base contendo a mudanca e tarefa fechando sem diff) so existia porque havia tarefa; sem tarefa ela some. O risco real e o Light cobrir ajuste do produto que a versao nova cobrar: o roteiro diz que esse ajuste e mudanca propria",
+      "o_que_existe_pronto_80_porcento": "Nenhuma conhecida: e texto do proprio pacote"
+    },
+    "impacto": "Texto do instalar --forcar (dois caminhos: npx de node_modules e cmd-pacote) e processos/inicializacao.md, que e lei do projeto instalado: a v0.19.1 vai aparecer no ATENCAO de leis trocadas. Nucleo nao muda.",
+    "riscos": [
+      "processos/inicializacao.md e lei do projeto instalado; mitigado: o proprio instalar destaca a troca e o texto so alinha o processo ao nucleo §5 ja vigente",
+      "CHANGELOG [Nao publicado] e .mentor/manifesto.json tambem mudam na TASK-BG-001 (paralela): conflito de merge trivial, manifesto se regenera"
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediram trocar o roteiro do aviso e do processo; proponho trocar esse texto, extrair o aviso para uma funcao exportada (como avisoDeNormas, para testar sem capturar console) e um describe de teste. Nenhum comando, flag ou checagem nova; do tamanho do pedido.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "versao": 2,
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "O projeto nao tem ADR (contexto.contagens.adrs = 0). Regras aplicaveis vem do nucleo: §5 (dependencia de desenvolvimento e Light), §2 (mudanca so no mentor dispensa gates do produto; commit chore(light); autorizacao por ato vale no Light).",
+      "itens": []
+    },
+    "reuso": {
+      "existentes": [
+        "avisoDeNormas()/normasQueMudam() em .mentor/scripts/instalar.mjs: o destaque da lei trocada fica como esta e o roteiro segue o mesmo formato de funcao que devolve linhas",
+        "describe A-6 \"instalar pela raiz\" em testes/correcoes-de-campo-pos-0-18.test.ts: mesmo jeito de instalar num tmpdir e rodar --forcar",
+        "skill test-design e processos/teste.md: teste de texto e de caminho real, sem mock"
+      ],
+      "novos": [
+        {
+          "artefato": "roteiroDeAtualizacao()",
+          "local": ".mentor/scripts/instalar.mjs",
+          "motivo": "Tirar o texto de dentro do try de copiarPacote para testa-lo sem capturar console; mesma forma de avisoDeNormas"
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Exigida pelo nucleo §9 para planejamento individual",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Teste do texto novo do aviso e do caminho real do instalar --forcar",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Texto em tres lugares que precisam dizer o mesmo, e processos/ e lei do projeto instalado",
+        "perfil_modelo": "economico",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "O teste precisa provar que o texto velho saiu e que o ATENCAO de leis continua; instalar real num tmpdir resolve",
+        "perfil_modelo": "economico",
+        "effort": "baixo"
+      }
+    }
   },
-  "gates": {},
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npx tsc --noEmit",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "07/12/26 01:36",
+      "commit_execucao": "49438782731a7709ca4641d357969e2dc0532eb4",
+      "arvore_hash": "7ca246560c28055d7aa2f0bc83f5e3298fb904a8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-BG-002-tipos-1796618205393.log",
+      "chave_cache": "7faa5a0ed587aa7d92f9454e5bf8e89c4b575e3bfc5f13854cf28d1da1b35d51",
+      "digest_insumos": "7ca246560c28055d7aa2f0bc83f5e3298fb904a8",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "node testes/executar.ts --unidade",
+      "codigo_saida": 0,
+      "saida": "REV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-002: APROVADO · TASK-CHORE-123 · 0 achado(s)\n... [479 linhas omitidas] ...\n\n✗ Resolucao finalizada com erro: ha falhas ou marcadores de conflito pendentes fora do Git.\n! Aviso: TASK-RF-003 mantem dependencias de ex-irmas (TASK-RF-002). Verifique se ainda fazem sentido.",
+      "executado_em": "07/12/26 01:37",
+      "commit_execucao": "49438782731a7709ca4641d357969e2dc0532eb4",
+      "arvore_hash": "7ca246560c28055d7aa2f0bc83f5e3298fb904a8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-BG-002-testes-1796618267894.log",
+      "chave_cache": "2f8ab97f616d37a5c20530193cd9cd3bd3f5db85a03fade844e06347b8da8642",
+      "digest_insumos": "7ca246560c28055d7aa2f0bc83f5e3298fb904a8",
+      "vermelho_dispensado": null
+    }
+  },
   "achados": [],
   "validacao": "nao_requer",
   "validado_em": null,
@@ -43,5 +216,46 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": null,
+  "revisao_de_task": {
+    "em": "07/12/26 01:41",
+    "commit_base": "49438782731a7709ca4641d357969e2dc0532eb4",
+    "digest_do_codigo": "31ff1e8809f4edbc35a6aeaad9b1520557c4b407b50a82869f833c6e21726d95",
+    "duracao_ms": 33,
+    "linhas_adicionadas": 60,
+    "arquivos": [
+      "testes/correcoes-de-campo-pos-0-18.test.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design"
+    ],
+    "mecanica": {
+      "declarada": false,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "testes/correcoes-de-campo-pos-0-18.test.ts (describe novo) e, fora do escopo que o pacote lista, .mentor/scripts/instalar.mjs (roteiroDeAtualizacao e a chamada em copiarPacote), que e codigo do produto neste repositorio. Habilidades carregadas: revisao (modo leve) e test-design.",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": "testes/correcoes-de-campo-pos-0-18.test.ts",
+        "linha": 172,
+        "problema": "O teste do instalar real passa pelo caminho de cmd-pacote.ts (mentor.mjs fora de node_modules); o caminho do npx, em que mentor.mjs mora em node_modules, nao e exercitado.",
+        "sugestao": "Nada a fazer: os dois caminhos chamam o mesmo copiarPacote, onde o roteiro e impresso, e roteiroDeAtualizacao() e testada direto.",
+        "destino": "descartar",
+        "motivo": "Montar um node_modules falso no teste custaria mais que o risco; o texto mora num lugar so."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": ".mentor/scripts/cmd-revisar.ts",
+        "linha": null,
+        "problema": "No proprio repositorio do mentor-agent, o escopo da revisao de task omite .mentor/scripts/instalar.mjs, que e o codigo que esta tarefa mudou (o escopo exclusivo do mentor vale para o projeto instalado, nao para o pacote). A revisao listou so o teste e fixtures de testes/exemplos regravadas pela suite.",
+        "sugestao": "Registrar como achado de campo do pacote e decidir depois se o escopo deve considerar .mentor/ quando o repositorio e o proprio pacote.",
+        "destino": "tarefa",
+        "motivo": "Fora do escopo da TASK-BG-002; revisei instalar.mjs a mao aqui."
+      }
+    ]
+  }
 }

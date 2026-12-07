@@ -14,6 +14,7 @@ import { describe, expect, it } from "./vitest-local.ts";
 import { escopoDaTarefa } from "../.mentor/scripts/cmd-revisar.ts";
 import { artefatosLocaisForaDaTarefa } from "../.mentor/scripts/cmd-tarefa.ts";
 import { destinoDeLink, emCodigo } from "../.mentor/scripts/vistas.ts";
+import { roteiroDeAtualizacao } from "../.mentor/scripts/instalar.mjs";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CAMINHO_DIFICIL = "docs/DOC IMPLEMENTADO - SINTEZE/2 — Síntese/Catálogo (`BALL_PROFILES`).md";
@@ -150,6 +151,65 @@ describe("instalar pela raiz de um projeto instalado (06/12/26)", () => {
       limpar(projeto);
     }
   }, 45_000);
+});
+
+describe("atualizacao de versao e' Light (TASK-BG-002, 06/12/26)", () => {
+  const PASSOS = [
+    "npm i -D github:thiagoroddev/mentor-agent#vX.Y.Z",
+    "npx mentor instalar --forcar",
+    "node mentor.mjs gerar",
+    "node mentor.mjs verificar",
+    "chore(light): atualizar mentor-agent para vX.Y.Z",
+  ];
+  // O roteiro da 0.18.0 mandava abrir tarefa CHORE: 11 min e 4 recusas do finalizar no motor_fisica_bolas.
+  const DA_TAREFA = ["task nova", "task puxar", "task iniciar", "task finalizar", "task gate"];
+
+  it("roteiro do aviso: os passos Light, sem tarefa nem gates do produto", () => {
+    const texto = roteiroDeAtualizacao().join("\n");
+    for (const passo of PASSOS) expect(texto).toContain(passo);
+    for (const velho of DA_TAREFA) expect(texto).not.toContain(velho);
+  });
+
+  it("instalar --forcar real: imprime o roteiro e continua destacando a lei trocada", () => {
+    const projeto = mkdtempSync(join(tmpdir(), "mentor-atualizar-light-"));
+    try {
+      const copia = spawnSync(process.execPath, [join(RAIZ, "mentor.mjs"), "instalar", "--destino", projeto], { cwd: RAIZ, encoding: "utf8" });
+      expect(copia.status, `${copia.stdout}${copia.stderr}`).toBe(0);
+      writeFileSync(join(projeto, ".mentor", "processos", "inicializacao.md"), "versao antiga\n");
+      const r = spawnSync(process.execPath, [join(RAIZ, "mentor.mjs"), "instalar", "--destino", projeto, "--forcar"], { cwd: RAIZ, encoding: "utf8" });
+      const saida = `${r.stdout ?? ""}${r.stderr ?? ""}`;
+      expect(r.status, saida).toBe(0);
+      for (const passo of PASSOS) expect(saida).toContain(passo);
+      for (const velho of DA_TAREFA) expect(saida).not.toContain(velho);
+      expect(saida).toContain("ATENCAO: esta atualizacao troca leis do projeto");
+      expect(saida).toContain(".mentor/processos/inicializacao.md");
+      // O roteiro sai antes do ATENCAO, que ele manda ler.
+      expect(r.stdout.indexOf("chore(light)")).toBeLessThan(r.stdout.indexOf("ATENCAO"));
+    } finally {
+      limpar(projeto);
+    }
+  }, 45_000);
+
+  it("documentos: processos/inicializacao.md e README descrevem o caminho Light", () => {
+    // Ate' o titulo seguinte, dado por extenso: o bloco bash do README tem comentario comecando com "#".
+    const secao = (arquivo: string, titulo: string, seguinte: string | null) => {
+      const texto = readFileSync(join(RAIZ, arquivo), "utf8");
+      const inicio = texto.indexOf(titulo);
+      expect(inicio, `${arquivo} sem "${titulo}"`).toBeGreaterThan(-1);
+      return texto.slice(inicio, seguinte === null ? undefined : texto.indexOf(seguinte, inicio));
+    };
+    const roteiros = [
+      secao(".mentor/processos/inicializacao.md", "## Atualização do mentor-agent no projeto", null),
+      secao("README.md", "### Atualizar uma instalacao existente", "### Remover o mentor de um projeto"),
+    ];
+    for (const roteiro of roteiros) {
+      for (const passo of ["npm i -D github:thiagoroddev/mentor-agent#v", "npx mentor instalar --forcar", "node mentor.mjs gerar", "node mentor.mjs verificar", "chore(light)"]) {
+        expect(roteiro).toContain(passo);
+      }
+      expect(roteiro).not.toContain("task nova");
+      expect(roteiro).not.toContain("task finalizar");
+    }
+  });
 });
 
 describe("arquivo de trabalho alheio no finalizar (06/12/26)", () => {

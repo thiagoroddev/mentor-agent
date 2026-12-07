@@ -67,12 +67,18 @@ gate com comando inventado é verde que não checou nada.
 
 ## Atualização do mentor-agent no projeto
 
-A atualização de versão do pacote é uma mudança de infraestrutura do projeto e deve começar pelo ciclo de tarefas:
-1. **Preparar ambiente:** Crie uma branch/worktree da atualização a partir da `main` atualizada (ex.: `chore/atualizar-mentor-vX.Y.Z`).
-2. **Criar e iniciar a tarefa:** Crie uma tarefa do tipo `CHORE` (`mentor task nova --tipo CHORE --origem titulo-autossuficiente --titulo "Atualizar mentor-agent para vX.Y.Z" ...`), puxe para o ciclo (`mentor task puxar <ID>`), inicie (`mentor task iniciar <ID>`) e preencha o plano.
-3. **Instalar nova versão:** Instale a versão (`npm i -D github:thiagoroddev/mentor-agent#vX.Y.Z` ou versão desejada) e copie os arquivos do pacote com `npx mentor instalar --forcar`.
-4. **Verificar integridade e validar:**
-   - Confira normas alteradas e leia o diff de `.mentor/nucleo.md` e `.mentor/processos/`.
-   - Se houver conflitos em arquivos gerados, rode `mentor resolver-gerados`.
-   - Rode `mentor verificar` e os gates de testes/build.
-   - Preencha a narrativa e finalize a tarefa (`mentor task finalizar <ID>`).
+Atualizar a versão do pacote é **Light**: o pacote entra por `devDependencies` (núcleo §5) e a mudança fica no
+mentor (núcleo §2). Sem tarefa, sem plano e sem os gates do produto. Na raiz do projeto:
+
+1. `npm i -D github:thiagoroddev/mentor-agent#vX.Y.Z`
+2. `npx mentor instalar --forcar`
+3. `node mentor.mjs gerar`
+4. `node mentor.mjs verificar`
+5. Commit `chore(light): atualizar mentor-agent para vX.Y.Z`, com autorização do humano. O push é o Portão 3.
+
+**Lei trocada se lê antes do commit.** Se o `instalar` listar arquivos em "ATENCAO: esta atualizacao troca leis do
+projeto", leia `git diff -- .mentor/nucleo.md .mentor/processos/` e diga ao humano o que mudou. Conflito em arquivo
+gerado: `node mentor.mjs resolver-gerados`.
+
+O Light cobre a atualização, não o que ela pedir depois: ajuste no produto que a versão nova cobrar é outra mudança,
+com a cerimônia dela.

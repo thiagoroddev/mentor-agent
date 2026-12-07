@@ -144,6 +144,26 @@ export function atualizarHookDoMentor(destino) {
   return true
 }
 
+/**
+ * O que o `instalar --forcar` mostra quando ninguem esta numa tarefa: atualizar e' Light (nucleo §5,
+ * dependencia de desenvolvimento) e so' mexe no mentor (nucleo §2), entao nao ha tarefa nem gates do produto.
+ *
+ * ⚠️ Ate' a 0.19.0 isto mandava abrir tarefa CHORE. Medido no motor_fisica_bolas: a 0.18.0 assim levou
+ * 11 min e 4 recusas do `finalizar`, todas por regra de codigo de produto; a 0.19.0 como Light, uns 4 s.
+ * Sai em stdout, antes do ATENCAO de leis que `concluirInstalacao` imprime e que este texto manda ler.
+ */
+export function roteiroDeAtualizacao() {
+  return [
+    'Atualizacao de versao e\' Light (nucleo §5): sem tarefa e sem os gates do produto.',
+    '  1. npm i -D github:thiagoroddev/mentor-agent#vX.Y.Z',
+    '  2. npx mentor instalar --forcar',
+    '  3. node mentor.mjs gerar',
+    '  4. node mentor.mjs verificar',
+    '  5. commit, com autorizacao: chore(light): atualizar mentor-agent para vX.Y.Z',
+    'Se a versao trocar leis (ATENCAO abaixo), leia o diff antes do commit.',
+  ]
+}
+
 /** O texto do aviso, igual nos dois caminhos. */
 export function avisoDeNormas(mudancas) {
   if (!mudancas.length) return []
@@ -206,14 +226,7 @@ export function copiarPacote(origem, destino, forcar, migrarDocs = false) {
         }
       }
       if (!temTarefaEmExecucao) {
-        console.warn(
-          '! Aviso de atualizacao: executando "instalar --forcar" sem tarefa ativa em execucao.\n' +
-          '  Roteiro recomendado para atualizacao de versao (processos/inicializacao.md e README):\n' +
-          '  1. Crie a tarefa: mentor task nova --tipo CHORE --titulo "Atualizar mentor-agent para vX.Y.Z" ...\n' +
-          '  2. Inicie a tarefa: mentor task puxar <ID> && mentor task iniciar <ID>\n' +
-          '  3. Instale o pacote: npm i <pacote> && mentor instalar --forcar\n' +
-          '  4. Rode verificar e testes, preencha a narrativa e finalize: mentor task finalizar <ID>\n'
-        )
+        for (const linha of roteiroDeAtualizacao()) console.log(linha)
       }
     } catch {
       // continua
