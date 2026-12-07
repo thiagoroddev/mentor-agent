@@ -1,0 +1,348 @@
+{
+  "id": "TASK-TEST-001",
+  "revisao_incremental_requerida": false,
+  "tipo": "TEST",
+  "titulo": "suite de testes isolada em pasta temporaria: nada grava no docs/ real, no .git/mentor/posse real nem regenera exemplos",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "desejavel",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "07/12/26 00:27",
+  "iniciada_em": "07/12/26 05:36",
+  "commit_base": "bfcab141feac28eb0656d032713ab52bea6bef2f",
+  "concluida_em": "07/12/26 15:41",
+  "plano": {
+    "muda": [
+      "testes/apoio.ts - abrirCenario cria o projeto numa pasta da rodada em tmpdir (mkdtemp), com git init proprio e commit inicial vazio de data fixa; sai a limpeza e a marca de posse no .git do repositorio; helper comProjetoTemporario(fn) para testes de unidade que hoje usam caminhos() da raiz real",
+      "testes/executar.ts - cria e apaga a pasta da rodada (--manter preserva e imprime o caminho); guarda de vazamento: antes e depois compara git status --porcelain com hash do conteudo de cada arquivo listado e a arvore de <git-common-dir>/mentor/posse; diferenca reprova a suite nomeando o que vazou",
+      "testes/compacidade-de-evidencias.test.ts - os dois testes de criterio() rodam em projeto temporario (MENTOR_RAIZ), sem tarefa falsa em docs/tarefas/abertas nem regenerarTudo() no docs/ real",
+      "testes/heranca-hashes-e-revisao.test.ts - idem para o teste do manifesto seletivo",
+      "testes/plano-status.test.ts - o teste de divergencia grava planos.json e o rascunho num projeto temporario; o teste somente-leitura continua lendo o repositorio",
+      "testes/resolvedor-paralelo.test.ts - o caso fora do git roda com MENTOR_RAIZ na pasta dele (resolverGerados regenera as vistas em raizProjeto(), nao na raiz informada)",
+      "testes/correcoes-de-campo-pos-0-18.test.ts - describe novo (TASK-TEST-001): manifesto idempotente; abrirCenario fora do repositorio, com git e posse proprios, e duas aberturas do mesmo cenario em pastas distintas",
+      ".mentor/scripts/cmd-pacote.ts - gerarManifesto mantem gerado_em quando versao e hashes nao mudaram (funcao pura manifestoAtualizado)",
+      "testes/exemplos/** - removidos do git (464 arquivos gerados)",
+      "testes/cenarios/07-entrega.ts - comentario do caso sem git (o motivo antigo, exemplos cobertos pelo git do pacote, deixou de valer)",
+      "testes/README.md - a secao \"Por que os projetos gerados ficam versionados\" vira \"Onde ficam os projetos gerados\" (tmpdir, --manter)",
+      "CHANGELOG.md - linha em [Nao publicado]",
+      ".mentor/manifesto.json - regenerado pelo npm run manifesto (gerado)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "A guarda de vazamento reprova a suite quando um teste grava no repositorio ou na posse do .git comum (vermelho registrado antes da correcao: os testes de unidade regravam docs/)",
+        "teste": "task gate TASK-TEST-001 testes --esperando-vermelho (node testes/executar.ts --unidade com a guarda e sem a correcao)",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "task gate TASK-TEST-001 testes --esperando-vermelho: FALHOU como esperado (saida 1), log docs/.evidencias/logs/TASK-TEST-001-testes-1796635056899.log: 'FALHOU guarda de vazamento: a suite mudou 11 arquivo(s) fora da pasta temporaria' (docs/contexto.json, contexto.md, planos.json, referencias.md, requisitos/*, tarefas/backlog.md, reserva.md, concluidas/0-indice*). A primeira versao da guarda, sem mtime, saiu verde (log ...-1796634980047.log) porque a regravacao era de conteudo identico.",
+          "log_ref": null,
+          "executado_em": "07/12/26 06:38"
+        }
+      },
+      {
+        "texto": "npm run verify duas vezes seguidas deixa git status igual ao de antes e nao cria nem altera nada em <git-common-dir>/mentor/posse/",
+        "teste": "testes/executar.ts > guarda de vazamento; conferencia registrada com task criterio --saida (status e listagem da posse antes/depois)",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "npm run verify duas vezes seguidas, ambas 33/33 (saida 0). Fotografia antes/depois de cada rodada identica: git status --porcelain (1244e5326893), nome+mtime+tamanho de cada arquivo do repositorio (ee0791f29a1f), conteudo de <git-common-dir>/mentor (9ce2cfd21b20: so .iniciado e a reserva da TASK-TEST-001), gerado_em do manifesto 2026-12-07T09:20:59.573Z inalterado. O status nao esta vazio so pelas mudancas desta tarefa, ainda nao commitadas; a suite nao acrescentou nada.",
+          "log_ref": null,
+          "executado_em": "07/12/26 06:38"
+        }
+      },
+      {
+        "texto": "Os testes de unidade nao gravam no docs/ real",
+        "teste": "task gate TASK-TEST-001 testes (node testes/executar.ts --unidade, com a guarda)",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "task gate TASK-TEST-001 testes APROVADO (node testes/executar.ts --unidade, com a guarda de vazamento ativa): log docs/.evidencias/logs/TASK-TEST-001-testes-1796635706231.log. Varredura arquivo a arquivo pelo mtime de docs/: nenhum arquivo de teste de unidade grava mais.",
+          "log_ref": null,
+          "executado_em": "07/12/26 06:38"
+        }
+      },
+      {
+        "texto": "abrirCenario devolve pasta fora do repositorio, com git proprio (posse no .git dela) e duas aberturas do mesmo cenario nao compartilham pasta",
+        "teste": "testes/correcoes-de-campo-pos-0-18.test.ts > suite isolada em pasta temporaria (TASK-TEST-001) > abrirCenario",
+        "evidencia": {
+          "comando": "node --input-type=module -e \"await import('./testes/correcoes-de-campo-pos-0-18.test.ts'); const { executarSuites } = await import('./testes/vitest-local.ts'); const { encerrarRodada } = await import('./testes/apoio.ts'); const r = await executarSuites(); encerrarRodada(false); console.log(r.total + ' testes, ' + r.falhas.length + ' falhas'); for (const f of r.falhas) console.log(f); process.exit(r.falhas.length ? 1 : 0)\"",
+          "codigo_saida": 0,
+          "saida": "16 testes, 0 falhas",
+          "log_ref": "docs/.evidencias/logs/TASK-TEST-001-criterio-3-1796636333610.log",
+          "executado_em": "07/12/26 06:38"
+        }
+      },
+      {
+        "texto": "Duas suites simultaneas nao interferem uma na outra",
+        "teste": "duas execucoes de node testes/executar.ts em paralelo no mesmo worktree, ambas verdes (mesmo caminho de repositorio e mesmo .git comum, caso mais estrito que dois worktrees); registrado com task criterio --saida",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Duas execucoes de node testes/executar.ts em paralelo no mesmo worktree (mesmo caminho do pacote e mesmo .git comum, caso mais estrito que dois worktrees): suite A saida 0, suite B saida 0, ambas '33 cenario(s), todos verdes'; fotografia do repositorio e da posse identica depois; nenhuma pasta mentor-testes-* sobrou em /tmp.",
+          "log_ref": null,
+          "executado_em": "07/12/26 06:38"
+        }
+      },
+      {
+        "texto": "O manifesto nao muda sem mudanca real: gerado_em so muda quando versao ou algum hash muda",
+        "teste": "testes/correcoes-de-campo-pos-0-18.test.ts > suite isolada em pasta temporaria (TASK-TEST-001) > manifesto idempotente",
+        "evidencia": {
+          "comando": "node --input-type=module -e \"await import('./testes/correcoes-de-campo-pos-0-18.test.ts'); const { executarSuites } = await import('./testes/vitest-local.ts'); const { encerrarRodada } = await import('./testes/apoio.ts'); const r = await executarSuites(); encerrarRodada(false); console.log(r.total + ' testes, ' + r.falhas.length + ' falhas'); for (const f of r.falhas) console.log(f); process.exit(r.falhas.length ? 1 : 0)\"",
+          "codigo_saida": 0,
+          "saida": "16 testes, 0 falhas",
+          "log_ref": "docs/.evidencias/logs/TASK-TEST-001-criterio-5-1796636338548.log",
+          "executado_em": "07/12/26 06:38"
+        }
+      },
+      {
+        "texto": "Gates tipos e testes verdes e a suite completa (npm run verify) passa",
+        "teste": "task gate TASK-TEST-001 tipos/testes; npm run verify",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "task gate tipos APROVADO (docs/.evidencias/logs/TASK-TEST-001-tipos-1796636368821.log); task gate testes APROVADO (docs/.evidencias/logs/TASK-TEST-001-testes-1796636427693.log), ambos depois do ultimo ajuste do executar.ts; npm run verify saida 0 (33 cenario(s), todos verdes; 'Manifesto sem mudanca: 101 arquivos, versao 0.19.2'). --manter conferido no modo --unidade: imprime e preserva a pasta da rodada.",
+          "log_ref": null,
+          "executado_em": "07/12/26 06:45"
+        }
+      }
+    ],
+    "pedido_original": "Execute a TASK-TEST-001 do mentor-agent: a suite de testes deve rodar isolada em pasta temporaria, sem gravar no docs/ real, sem gravar no .git/mentor/posse real e sem regenerar os exemplos rastreados.",
+    "solucao_sugerida": "cada cenario roda numa copia temporaria com git proprio (narrativa da tarefa)",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Fixture efemera por teste: cada cenario num diretorio temporario com repositorio git proprio, descartado no fim (o que 12, 21-33 ja fazem com abrirCenarioTemporario)",
+        "pegaria_o_caso": "Sim, os quatro: nada do cenario fica sob o repositorio, a posse vai para o .git do cenario e cada rodada tem pastas proprias. Falta so o docs/ dos testes de unidade, que nao usam abrirCenario (por isso a guarda e os 4 ajustes)",
+        "custo": "Baixo: muda abrirCenario e o executor; cenarios 01-20 podem precisar de ajuste onde dependiam do git do pacote"
+      },
+      {
+        "pratica": "Manter os exemplos no repositorio e so separar a posse por worktree (incluir o git-dir na pasta de posse dos projetos de teste)",
+        "pegaria_o_caso": "Nao: resolve o sintoma 3, mas o 2 continua (registros no .git real) e o 4 tambem (exemplos rastreados regravados a cada rodada)",
+        "custo": "Baixo, e mexe na posse de producao por causa de teste"
+      },
+      {
+        "pratica": "Golden master (snapshot testing): exemplos rastreados como referencia, a suite compara a saida normalizada e so regrava com --atualizar",
+        "pegaria_o_caso": "Em parte: tira a regravacao da rodada normal e transforma o diff em falha explicita, mas precisa normalizar SHA do HEAD, hash de arvore, caminhos absolutos, duracao, carimbo de log e versao do pacote, que hoje sao quase todo o diff",
+        "custo": "Alto: normalizador, atualizacao a cada mudanca de saida e a cada versao, gate quebrando por mudanca inofensiva"
+      }
+    ],
+    "problema_canonico": "isolamento de testes / fixture efemera (test pollution, shared fixture); golden master como alternativa descartada",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar ao isolamento. Sobre os exemplos, recomendo tira-los do git em vez de manter versionados: medido nos ultimos 8 commits, o diff deles e quase todo SHA do HEAD real, hash de arvore, caminho absoluto do worktree, duracao e versao do pacote; o sinal de regressao que o README promete nao aparece no meio do ruido",
+      "o_que_preocupa": "Os cenarios 01-20 sempre rodaram dentro do git do pacote. Num repositorio novo, regra que olha a arvore (escopo do finalizar, arvore suja, commit_base) pode se comportar diferente e pedir ajuste no cenario. Se isso tocar codigo de producao, volto ao Portao 1",
+      "o_que_existe_pronto_80_porcento": "mkdtemp + git init, padrao ja usado nos cenarios 12 e 21-33; nenhuma dependencia nova"
+    },
+    "impacto": "So quem desenvolve o pacote: testes/ (apoio, executor, 4 testes de unidade, 1 describe novo), testes/exemplos/ sai do git, e uma mudanca pequena no comando manifesto (gerado_em estavel). O pacote publicado nao inclui testes/; nos projetos instalados o manifesto so deixa de mudar a data quando nada mudou",
+    "riscos": [
+      "Cenarios 01-20 em git novo podem precisar de ajuste (ex.: commitar o init no repositorio do cenario); ajuste em teste segue coberto por este plano, ajuste em producao volta ao Portao 1",
+      "Perde-se ler os exemplos sem rodar e o diff deles no PR; --manter devolve a pasta para leitura",
+      "A guarda compara o estado antes/depois: editar arquivo do repositorio enquanto a suite roda reprova a rodada (a mensagem nomeia o arquivo)",
+      "Ramos abertos que ainda regeneram testes/exemplos/ conflitam com a remocao: resolver aceitando a remocao",
+      "Limpar os 19 registros testes__exemplos__* em .git/mentor/posse/projetos/ do repositorio real e ato destrutivo fora do git: so com a aprovacao deste plano"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram a suite isolada sem gravar no repositorio nem no .git real; proponho mudar abrirCenario para tmpdir com git proprio (padrao que metade dos cenarios ja usa), ajustar os 4 testes de unidade que gravam no docs/, estabilizar o gerado_em do manifesto e uma guarda no executor que prova o isolamento a cada rodada. A guarda e o unico artefato novo: e o teste que falha provando o vazamento, pedido no passo 3, e impede que ele volte. Sem comando, flag de CLI ou campo novo no pacote; --manter e flag do executor de testes",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "O projeto nao tem ADR. A decisao de versionar os exemplos vive em testes/README.md e e revista aqui, com a medicao do ruido",
+      "itens": []
+    },
+    "reuso": {
+      "existentes": [
+        "abrirCenarioTemporario/fecharTemporario em testes/apoio.ts e o padrao git init dos cenarios 12 e 21-33",
+        "identidadeDoWorktree/pastaDePosse (posse-de-execucao.ts) para achar o git-common-dir na guarda e no teste",
+        "executarSuites (testes/vitest-local.ts) e o describe de campo em correcoes-de-campo-pos-0-18.test.ts",
+        "processos/teste.md e skill test-design: vermelho registrado com --esperando-vermelho"
+      ],
+      "novos": [
+        {
+          "artefato": "guarda de vazamento",
+          "local": "testes/executar.ts",
+          "motivo": "Prova a cada rodada, inclusive no gate --unidade, que nada vazou para o repositorio ou para o .git comum"
+        },
+        {
+          "artefato": "comProjetoTemporario()",
+          "local": "testes/apoio.ts",
+          "motivo": "Os 4 testes repetem o mesmo arranjo (projeto minimo + MENTOR_RAIZ salvo e restaurado)"
+        },
+        {
+          "artefato": "manifestoAtualizado()",
+          "local": ".mentor/scripts/cmd-pacote.ts",
+          "motivo": "Funcao pura testavel sem gravar o manifesto real"
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Exigida pelo nucleo §9 para planejamento individual",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Teste que falha primeiro provando o vazamento; fixture efemera em vez de estado compartilhado",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "Era preciso medir o que a suite altera e achar quais testes de unidade gravam no docs/ (4, nao 2)",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Cenarios 01-20 dependiam do git do pacote; mudar o ambiente pode expor dependencias implicitas",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "07/12/26 06:17",
+      "comando": "node testes/executar.ts --unidade",
+      "codigo_saida": 0,
+      "saida": "REV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-002: APROVADO · TASK-CHORE-123 · 0 achado(s)\n... [479 linhas omitidas] ...\n\n✗ Resolucao finalizada com erro: ha falhas ou marcadores de conflito pendentes fora do Git.\n! Aviso: TASK-RF-003 mantem dependencias de ex-irmas (TASK-RF-002). Verifique se ainda fazem sentido.",
+      "executado_em": "07/12/26 06:40",
+      "commit_execucao": "bfcab141feac28eb0656d032713ab52bea6bef2f",
+      "arvore_hash": "d4cf69859e7738b707375c9840b1e041ec585445",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-TEST-001-testes-1796636427693.log",
+      "chave_cache": "4532d5af00b6ffb723ad08863d0305a0bc12d78f5b37018b0848970b092c7dfe",
+      "digest_insumos": "d4cf69859e7738b707375c9840b1e041ec585445",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npx tsc --noEmit",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "07/12/26 06:39",
+      "commit_execucao": "bfcab141feac28eb0656d032713ab52bea6bef2f",
+      "arvore_hash": "d4cf69859e7738b707375c9840b1e041ec585445",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-TEST-001-tipos-1796636368821.log",
+      "chave_cache": "7486ea27dd696abc1f0d5d00919ba13573ea8a44ecba0584bbd20a4173d3391f",
+      "digest_insumos": "d4cf69859e7738b707375c9840b1e041ec585445",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-12-07--15h41--TASK-TEST-001--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "07/12/26 06:45",
+    "commit_base": "bfcab141feac28eb0656d032713ab52bea6bef2f",
+    "digest_do_codigo": "9df6849a0fa432e76832c0c44911a665c2a0c2cdf4fdb7ecb29ca2abaa862b16",
+    "duracao_ms": 63,
+    "linhas_adicionadas": 215,
+    "arquivos": [
+      "testes/apoio.ts",
+      "testes/cenarios/07-entrega.ts",
+      "testes/compacidade-de-evidencias.test.ts",
+      "testes/correcoes-de-campo-pos-0-18.test.ts",
+      "testes/executar.ts",
+      "testes/heranca-hashes-e-revisao.test.ts",
+      "testes/plano-status.test.ts",
+      "testes/resolvedor-paralelo.test.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design"
+    ],
+    "mecanica": {
+      "declarada": false,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Diff desde bfcab14 nos 8 arquivos do pacote de revisao (apoio.ts, executar.ts, 4 testes de unidade, describe novo em correcoes-de-campo-pos-0-18.test.ts, comentario em 07-entrega.ts) e tambem .mentor/scripts/cmd-pacote.ts, que o pacote nao lista porque o manifesto regenerado o marca como intacto. Habilidades carregadas: revisao (modo leve) e test-design. Lint nao declarado no contexto: nada conferido por regra.",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": "testes/executar.ts",
+        "linha": 134,
+        "problema": "Corrigido na tarefa: a guarda somava em falharam e o resumo dizia '2 de 1 cenario(s) falharam'; no modo --unidade saia uma linha vazia no fim.",
+        "sugestao": "Guarda contada a parte no resumo e no codigo de saida; linha final so quando ha o que dizer.",
+        "destino": "descartar",
+        "motivo": "Ja corrigido nesta tarefa antes do registro (gate testes rodado de novo)."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "testes/resolvedor-paralelo.test.ts",
+        "linha": 12,
+        "problema": "resolverEm contorna no teste um defeito latente de producao: resolverGerados(raiz) le e mescla na raiz informada, mas atualizarContagens() e regenerarTudo() usam raizProjeto(). Os chamadores de producao passam a raiz do worktree atual, entao nao ha efeito hoje.",
+        "sugestao": "Passar a raiz para atualizarContagens/regenerarTudo quando alguem precisar chamar resolverGerados para outra raiz; ai o resolverEm do teste sai.",
+        "destino": "descartar",
+        "motivo": "Sem efeito em producao hoje; registrado no Desfecho como limite conhecido."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "testes/apoio.ts",
+        "linha": 28,
+        "problema": "Arquivo de teste rodado sozinho, fora do executar.ts, que use abrirCenario deixa a pasta da rodada (vazia) em tmpdir, porque so o executor chama encerrarRodada.",
+        "sugestao": "Aceitar: o comando de evidencia dos criterios 3 e 5 ja chama encerrarRodada(false).",
+        "destino": "descartar",
+        "motivo": "Pasta vazia em tmpdir; o comando de evidencia dos criterios 3 e 5 ja chama encerrarRodada(false); documentado no Desfecho."
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "A suite roda em tmpdir com git proprio por cenario, nao grava no docs/ real nem na posse do .git comum, e o executor reprova a rodada que vazar; testes/exemplos/ saiu do git e o manifesto nao muda sem mudanca real",
+    "aprendizados": [
+      "Guarda de vazamento por git status e hash nao pega regravacao com conteudo identico: comparar o mtime tambem",
+      "Teste de unidade que chama funcao do pacote sem raiz cai em raizProjeto() = cwd = repositorio do pacote; usar comProjetoTemporario",
+      "Exemplos versionados com SHA do HEAD, hash de arvore e caminhos absolutos geram diff a cada commit: o sinal de regressao some no ruido"
+    ],
+    "limites_conhecidos": [
+      "resolverGerados(raiz) regenera vistas em raizProjeto(), nao em raiz (latente; produção passa a mesma raiz)",
+      "Editar arquivo do repositorio enquanto a suite roda reprova a rodada pela guarda",
+      "Arquivo de teste rodado fora do executar.ts que use abrirCenario deixa a pasta da rodada vazia em tmpdir"
+    ]
+  }
+}

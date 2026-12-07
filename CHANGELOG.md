@@ -6,6 +6,9 @@ O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0
 
 ## [Não publicado]
 
+### Corrigido
+- **Suíte de testes isolada em pasta temporária** (`TASK-TEST-001`, só para quem desenvolve o pacote): cada cenário roda em tmpdir com git próprio, os testes de unidade não gravam mais no `docs/` real nem a posse no `.git` real, e o executor reprova a rodada que mudar algo do repositório ou de `<git-common-dir>/mentor/posse`. `testes/exemplos/` saiu do git (`node testes/executar.ts --manter` preserva os projetos gerados), e o comando `manifesto` mantém o `gerado_em` quando nada mudou.
+
 ## [0.19.2] - 2026-12-07
 
 Correção de campo da Onda 2 sobre a 0.19.1 (`TASK-BG-003`). Esta versão aparece no ATENCAO, porque `processos/tarefa.md` muda.

@@ -9,9 +9,11 @@ import { assinaturaSemanticaDaTarefa, contratosDaRevisao } from '../.mentor/scri
 import type { Tarefa } from '../.mentor/scripts/tipos.ts'
 import { caminhos } from '../.mentor/scripts/arquivos.ts'
 import { regenerarTudo } from '../.mentor/scripts/vistas.ts'
+import { comProjetoTemporario } from './apoio.ts'
 
 describe('Herança, hashes e revisão incremental (Fatia E)', () => {
-  it('vincularPlano gera manifesto seletivo com documentos_herdados sem incluir todo o diretório', () => {
+  // Projeto temporario: vincularPlano() e regenerarTudo() resolvem a raiz por caminhos() (TASK-TEST-001).
+  it('vincularPlano gera manifesto seletivo com documentos_herdados sem incluir todo o diretório', () => comProjetoTemporario(() => {
     const tempDir = mkdtempSync(join(tmpdir(), 'mentor-heranca-'))
     try {
       const pastaEpico = join(tempDir, 'docs', 'rascunhos', 'planejamentos', 'epico')
@@ -116,7 +118,7 @@ describe('Herança, hashes e revisão incremental (Fatia E)', () => {
     } finally {
       rmSync(tempDir, { recursive: true, force: true })
     }
-  })
+  }))
 
   it('resolverPlano valida isolamento: alteração em não-herdado preserva validade; em herdado invalida', () => {
     const tempDir = mkdtempSync(join(tmpdir(), 'mentor-isolamento-'))

@@ -6,6 +6,7 @@ import { criterio, obterLogDeEvidencia } from '../.mentor/scripts/cmd-tarefa.ts'
 import type { Tarefa } from '../.mentor/scripts/tipos.ts'
 import { caminhos } from '../.mentor/scripts/arquivos.ts'
 import { regenerarTudo } from '../.mentor/scripts/vistas.ts'
+import { comProjetoTemporario } from './apoio.ts'
 
 describe('Compacidade de evidências no JSON (Fatia D3)', () => {
   it('obterLogDeEvidencia recupera log integral do arquivo quando log_ref existe', () => {
@@ -48,7 +49,8 @@ describe('Compacidade de evidências no JSON (Fatia D3)', () => {
     expect(obterLogDeEvidencia(undefined)).toBe('')
   })
 
-  it('criterio com comando longo gera arquivo de log e armazena resumo conciso no JSON', () => {
+  // Projeto temporario: criterio() e regenerarTudo() resolvem a raiz por caminhos() (TASK-TEST-001).
+  it('criterio com comando longo gera arquivo de log e armazena resumo conciso no JSON', () => comProjetoTemporario(() => {
     const c = caminhos()
     // Criamos uma tarefa temporária na pasta abertas para testar criterio()
     const idTeste = 'TASK-CHORE-TEST-D3'
@@ -143,9 +145,10 @@ describe('Compacidade de evidências no JSON (Fatia D3)', () => {
       rmSync(arquivoTarefa, { force: true })
       regenerarTudo()
     }
-  })
+  }))
 
-  it('criterio com --saida longa persiste em log e mantem campo saida conciso', () => {
+  // Projeto temporario: criterio() e regenerarTudo() resolvem a raiz por caminhos() (TASK-TEST-001).
+  it('criterio com --saida longa persiste em log e mantem campo saida conciso', () => comProjetoTemporario(() => {
     const c = caminhos()
     const idTeste = 'TASK-CHORE-TEST-SAIDA'
     const arquivoTarefa = join(c.abertas, `${idTeste}.json`)
@@ -223,5 +226,5 @@ describe('Compacidade de evidências no JSON (Fatia D3)', () => {
       rmSync(arquivoTarefa, { force: true })
       regenerarTudo()
     }
-  })
+  }))
 })

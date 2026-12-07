@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { describe, expect, it } from './vitest-local.ts'
 import { carregarPlanos, salvarPlanos, statusPlano, type RegistroPlano } from '../.mentor/scripts/cmd-plano.ts'
 import { caminhos } from '../.mentor/scripts/arquivos.ts'
+import { comProjetoTemporario } from './apoio.ts'
 
 function sha256(conteudo: string): string {
   return createHash('sha256').update(conteudo, 'utf8').digest('hex')
@@ -54,7 +55,8 @@ describe('mentor plano status (Fatia G)', () => {
     expect(() => statusPlano('PLAN-INEXISTENTE-12345')).toThrow('nao encontrado')
   })
 
-  it('detecta divergência de revisão e ausência de arquivo em plano registrado', () => {
+  // Projeto temporario: salvarPlanos() grava em caminhos().docs (TASK-TEST-001).
+  it('detecta divergência de revisão e ausência de arquivo em plano registrado', () => comProjetoTemporario(() => {
     const c = caminhos()
     const planosOriginais = carregarPlanos()
     const tempDir = mkdtempSync(join(tmpdir(), 'mentor-status-plano-'))
@@ -62,6 +64,7 @@ describe('mentor plano status (Fatia G)', () => {
     try {
       const relDoc = 'docs/rascunhos/planejamentos/temp-divergente-teste.md'
       const absDoc = join(c.raiz, relDoc)
+      mkdirSync(dirname(absDoc), { recursive: true })
       const conteudoV1 = '# Plano de Teste Temporario V1\nConteudo original'
       writeFileSync(absDoc, conteudoV1, 'utf8')
 
@@ -109,7 +112,7 @@ describe('mentor plano status (Fatia G)', () => {
       if (existsSync(absDoc)) rmSync(absDoc, { force: true })
       rmSync(tempDir, { recursive: true, force: true })
     }
-  })
+  }))
 
   it('garante comportamento estritamente somente-leitura sem modificar arquivos ou invalidar hashes', () => {
     const c = caminhos()

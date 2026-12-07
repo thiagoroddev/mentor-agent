@@ -1,6 +1,6 @@
 {
   "versao": "0.19.2",
-  "gerado_em": "2026-12-07T07:52:22.100Z",
+  "gerado_em": "2026-12-07T09:20:59.573Z",
   "arquivos": {
     "esquemas/contexto.json": "70209031401828dd",
     "esquemas/diretrizes-adr.json": "b2eac0e1d50d2250",
@@ -59,7 +59,7 @@
     "scripts/cmd-invariante.ts": "6e387ba8d0eb96ab",
     "scripts/cmd-lancamento.ts": "ec12f32185df06e7",
     "scripts/cmd-merge.ts": "c4abcf32c5f72c95",
-    "scripts/cmd-pacote.ts": "f9fc722ad5280d25",
+    "scripts/cmd-pacote.ts": "1d91ecbfb6e4b775",
     "scripts/cmd-patches.ts": "b864d2be89ad789a",
     "scripts/cmd-plano.ts": "cf3ada2188efa908",
     "scripts/cmd-referencia.ts": "c8dbe4b43c622617",

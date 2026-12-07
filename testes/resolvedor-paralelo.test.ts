@@ -5,6 +5,21 @@ import { join, resolve } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, executarSuites } from './vitest-local.ts'
 import { estaEmRepositorioGit, obterArquivosEmConflitoNoGit, resolverGerados } from '../.mentor/scripts/cmd-resolver.ts'
 
+/**
+ * resolverGerados le e mescla na raiz informada, mas atualizarContagens e regenerarTudo usam
+ * raizProjeto(): sem MENTOR_RAIZ eles regravavam o docs/ real (TASK-TEST-001).
+ */
+function resolverEm(raiz: string): number {
+  const anterior = process.env['MENTOR_RAIZ']
+  process.env['MENTOR_RAIZ'] = raiz
+  try {
+    return resolverGerados(raiz)
+  } finally {
+    if (anterior === undefined) delete process.env['MENTOR_RAIZ']
+    else process.env['MENTOR_RAIZ'] = anterior
+  }
+}
+
 describe('Fatia C: Resolvedor de gerados com falhas verificáveis', () => {
   let tempBase: string
 
@@ -75,7 +90,7 @@ describe('Fatia C: Resolvedor de gerados com falhas verificáveis', () => {
     expect(unmergedAntes.length).toBeGreaterThan(0)
 
     // Executa resolverGerados
-    const status = resolverGerados(repo)
+    const status = resolverEm(repo)
     expect(status).toBe(0)
 
     // Índice deve estar sem unmerged
@@ -126,7 +141,7 @@ describe('Fatia C: Resolvedor de gerados com falhas verificáveis', () => {
     spawnSync('git', ['merge', 'corrupt-a'], { cwd: repo, encoding: 'utf8' })
 
     // Executa resolverGerados
-    const status = resolverGerados(repo)
+    const status = resolverEm(repo)
     expect(status).toBe(1)
 
     // O arquivo em falha NÃO deve ter sido staged como resolvido
@@ -173,7 +188,7 @@ describe('Fatia C: Resolvedor de gerados com falhas verificáveis', () => {
     spawnSync('git', ['merge', 'mod-a'], { cwd: repo, encoding: 'utf8' })
 
     // Executa resolverGerados
-    const status = resolverGerados(repo)
+    const status = resolverEm(repo)
     expect(status).toBe(1)
 
     // contexto.json foi resolvido
@@ -200,12 +215,12 @@ describe('Fatia C: Resolvedor de gerados com falhas verificáveis', () => {
     }, null, 2))
 
     expect(estaEmRepositorioGit(fora)).toBe(false)
-    const statusOk = resolverGerados(fora)
+    const statusOk = resolverEm(fora)
     expect(statusOk).toBe(0)
 
     // Se arquivo contiver marcadores de conflito fora do Git: falha com 1
     writeFileSync(join(fora, 'docs-mentor', 'contexto.json'), '<<<<<<<\nours\n=======\ntheirs\n>>>>>>>\n')
-    const statusErro = resolverGerados(fora)
+    const statusErro = resolverEm(fora)
     expect(statusErro).toBe(1)
   })
 })

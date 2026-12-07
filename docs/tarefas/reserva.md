@@ -7,4 +7,4 @@
 
 | ID | Titulo | Fatia | Tipo | Valor | Esforco H/IA | Origem |
 |---|---|---|---|---|---|---|
-| `TASK-TEST-001` | suite de testes isolada em pasta temporaria: nada grava no docs/ real, no .git/mentor/posse real nem regenera exemplos | - | TEST | desejavel | M/M | titulo-autossuficiente |
+| | Nada guardado | | | | | |

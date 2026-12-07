@@ -23,7 +23,7 @@ export function rodar(): Cenario {
     'na construcao o versionamento passa a ser bloqueio')
 
   // --- a pergunta que ninguem faz porque parece obvia demais.
-  //     Fora do repositorio, porque os exemplos normais sao cobertos pelo git deste projeto.
+  //     Pasta sem git, porque o abrirCenario ja nasce com repositorio proprio.
   const solto = abrirCenarioTemporario('sem-git')
   mentor(solto, 'init')
   dizQue(c, mentor(solto, 'doctor'), 'nao esta versionado',

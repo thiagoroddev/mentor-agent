@@ -6,9 +6,9 @@
  * a vista de referencias, a revisao de task e o escopo do finalizar.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve, sep } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "./vitest-local.ts";
 import { digestDoCodigo, escopoDaTarefa, estadoDaRevisao } from "../.mentor/scripts/cmd-revisar.ts";
@@ -17,6 +17,9 @@ import { basesDoEscopoDaTarefa } from "../.mentor/scripts/cobertura-incremental.
 import type { Tarefa } from "../.mentor/scripts/tipos.ts";
 import { destinoDeLink, emCodigo } from "../.mentor/scripts/vistas.ts";
 import { roteiroDeAtualizacao } from "../.mentor/scripts/instalar.mjs";
+import { manifestoAtualizado } from "../.mentor/scripts/cmd-pacote.ts";
+import { identidadeDoWorktree, pastaDePosse } from "../.mentor/scripts/posse-de-execucao.ts";
+import { abrirCenario, fecharTemporario } from "./apoio.ts";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CAMINHO_DIFICIL = "docs/DOC IMPLEMENTADO - SINTEZE/2 — Síntese/Catálogo (`BALL_PROFILES`).md";
@@ -343,6 +346,38 @@ describe("task revisar desconta merge de ramo irmao na pausa (TASK-BG-003, 06/12
       expect(escopoDaTarefa(c.wt, basesDoEscopoDaTarefa(c.wt, tarefa, "main")).map((a) => a.caminho)).toContain("src/da-023.ts");
     } finally {
       limpar(c.base);
+    }
+  });
+});
+
+describe("suite isolada em pasta temporaria (TASK-TEST-001, 07/12/26)", () => {
+  it("manifesto idempotente: gerado_em so muda quando versao ou algum hash muda", () => {
+    const arquivos = { "nucleo.md": "1111", "scripts/cli.ts": "2222" };
+    const anterior = { versao: "1.0.0", gerado_em: "2026-01-01T00:00:00.000Z", arquivos };
+    const agora = "2026-12-07T08:00:00.000Z";
+
+    expect(manifestoAtualizado(anterior, "1.0.0", { ...arquivos }, agora)).toEqual(anterior);
+    expect(manifestoAtualizado(anterior, "1.0.1", arquivos, agora).gerado_em).toBe(agora);
+    expect(manifestoAtualizado(anterior, "1.0.0", { ...arquivos, "scripts/cli.ts": "3333" }, agora).gerado_em).toBe(agora);
+    expect(manifestoAtualizado(anterior, "1.0.0", { "nucleo.md": "1111" }, agora).gerado_em).toBe(agora);
+    expect(manifestoAtualizado(anterior, "1.0.0", { ...arquivos, "novo.md": "4444" }, agora).gerado_em).toBe(agora);
+    expect(manifestoAtualizado(null, "1.0.0", arquivos, agora)).toEqual({ versao: "1.0.0", gerado_em: agora, arquivos });
+  });
+
+  it("abrirCenario: fora do repositorio do pacote, com git e posse proprios, uma pasta por abertura", () => {
+    const a = abrirCenario("isolamento");
+    const b = abrirCenario("isolamento");
+    try {
+      expect(relative(RAIZ, a.pasta).startsWith("..")).toBe(true);
+      expect(a.pasta === b.pasta).toBe(false);
+      const id = identidadeDoWorktree(a.pasta);
+      expect(id?.comum).toBe(realpathSync(join(a.pasta, ".git")));
+      expect(id?.projeto).toBe("");
+      expect(relative(realpathSync(a.pasta), pastaDePosse(id!)).startsWith("..")).toBe(false);
+      expect(identidadeDoWorktree(b.pasta)?.comum === id?.comum).toBe(false);
+    } finally {
+      fecharTemporario(a);
+      fecharTemporario(b);
     }
   });
 });

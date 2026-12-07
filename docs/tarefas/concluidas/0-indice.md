@@ -4,10 +4,11 @@
 
 Historico completo por mes: [2026-12](./0-indice-2026-12.md) · [2026-10](./0-indice-2026-10.md)
 
-As 30 mais recentes, da mais nova para a mais antiga.
+As 31 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 07/12/26 15:41 | [`TASK-TEST-001`](./2026-12-07--15h41--TASK-TEST-001--estudo-humano.md) | TEST | suite de testes isolada em pasta temporaria: nada grava no docs/ real, no .git/mentor/posse real nem regenera exemplos | - | concluida | nao_requer |
 | 07/12/26 03:24 | [`TASK-BG-003`](./2026-12-07--03h24--TASK-BG-003--estudo-humano.md) | BG | task revisar desconta pausas e merges: arquivos trazidos de outra tarefa nao contam como escopo desta | - | concluida | nao_requer |
 | 07/12/26 02:00 | [`TASK-BG-002`](./2026-12-07--02h00--TASK-BG-002--estudo-humano.md) | BG | atualizar a versao do pacote segue o modo Light: instalar --forcar deixa de recomendar tarefa CHORE completa | - | concluida | nao_requer |
 | 07/12/26 01:26 | [`TASK-BG-001`](./2026-12-07--01h26--TASK-BG-001--estudo-humano.md) | BG | verificar ignora codigo em linha e bloco de codigo ao examinar links Markdown | - | concluida | nao_requer |

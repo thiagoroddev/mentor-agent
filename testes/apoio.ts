@@ -3,7 +3,6 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { identidadeDoWorktree, pastaDePosse } from '../.mentor/scripts/posse-de-execucao.ts'
 
 export const RAIZ_REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -26,32 +25,50 @@ export interface Cenario {
   falhas: string[]
 }
 
+/** Pasta desta rodada da suite, em tmpdir: todos os `abrirCenario` ficam dentro dela. */
+let rodada: string | null = null
+
+function pastaDaRodada(): string {
+  rodada ??= mkdtempSync(join(tmpdir(), 'mentor-testes-'))
+  return rodada
+}
+
+/** Apaga a pasta da rodada, ou devolve o caminho dela quando `manter` (para ler os projetos gerados). */
+export function encerrarRodada(manter: boolean): string | null {
+  if (!rodada) return null
+  if (manter) return rodada
+  rmSync(rodada, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
+  rodada = null
+  return null
+}
+
+const DATA_FIXA = '2026-08-29T14:00:00Z'
+
 /**
- * Apaga as duas geracoes de documentos: cada cenario precisa provar sozinho o que cria. A posse da
- * vaga do exemplo (um projeto em subpasta deste repositorio, com registro proprio no .git) vai junto.
+ * Cada cenario nasce numa pasta nova da rodada, com repositorio git proprio (TASK-TEST-001). Antes os
+ * projetos viviam em `testes/exemplos/`, dentro do git do pacote: cada rodada regravava arquivos
+ * rastreados com o SHA do HEAD, a posse ia para o `.git` real e duas suites em worktrees diferentes
+ * disputavam a mesma pasta de posse. O commit inicial vazio tem data e autor fixos, entao o SHA e'
+ * o mesmo em toda rodada.
  */
 export function abrirCenario(nome: string): Cenario {
-  const pasta = join(RAIZ_REPO, 'testes', 'exemplos', nome)
-  rmSync(join(pasta, 'docs'), { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
-  rmSync(join(pasta, 'docs-mentor'), { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
-  rmSync(join(pasta, 'arquivo-historico'), { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
-  mkdirSync(pasta, { recursive: true })
-  const identidade = identidadeDoWorktree(pasta)
-  if (identidade?.projeto) {
-    const posse = pastaDePosse(identidade)
-    rmSync(posse, { recursive: true, force: true })
-    // O exemplo nasce sem tarefa em execucao. Sem a marca, o primeiro iniciar migraria lendo a copia
-    // deste exemplo em todos os worktrees do repositorio, e uma rodada vermelha noutro checkout
-    // prenderia a vaga aqui.
-    mkdirSync(posse, { recursive: true })
-    writeFileSync(join(posse, '.iniciado'), JSON.stringify({ em: '29/08/26 14:00', reservadas: [], copias_antigas: [] }, null, 2) + '\n')
+  const pasta = mkdtempSync(join(pastaDaRodada(), `${nome}-`))
+  const env = { ...process.env, GIT_AUTHOR_DATE: DATA_FIXA, GIT_COMMITTER_DATE: DATA_FIXA }
+  const git = (...args: string[]) => {
+    const r = spawnSync('git', args, { cwd: pasta, encoding: 'utf8', env })
+    if (r.status !== 0) throw new Error(`git ${args.join(' ')} no cenario ${nome}: ${r.stderr}`)
   }
+  git('init', '-q', '-b', 'main')
+  git('config', 'user.name', 'mentor-testes')
+  git('config', 'user.email', 'testes@mentor.invalid')
+  git('config', 'commit.gpgsign', 'false')
+  git('commit', '-q', '--allow-empty', '-m', 'inicio do cenario')
   return { nome, pasta, falhas: [] }
 }
 
 /**
- * Cenario fora do repositorio. Existe para um caso so': provar o que acontece num projeto **sem
- * versionamento**. Os exemplos normais vivem dentro deste repositorio, entao o git do pai os cobre.
+ * Cenario em tmpdir sem git: o que acontece num projeto **sem versionamento**, ou quando o proprio
+ * cenario monta o repositorio do jeito que precisa.
  */
 export function abrirCenarioTemporario(nome: string): Cenario {
   return { nome, pasta: mkdtempSync(join(tmpdir(), `mentor-${nome}-`)), falhas: [] }
@@ -59,6 +76,28 @@ export function abrirCenarioTemporario(nome: string): Cenario {
 
 export function fecharTemporario(c: Cenario): void {
   rmSync(c.pasta, { recursive: true, force: true })
+}
+
+/**
+ * Projeto minimo em tmpdir com MENTOR_RAIZ apontado para ele durante `fn`, para teste de unidade que
+ * chama funcao do pacote resolvendo a raiz por `caminhos()`. Sem isso a raiz e' o cwd, que e' este
+ * repositorio, e o teste gravava no docs/ real (TASK-TEST-001).
+ */
+export function comProjetoTemporario<T>(fn: (raiz: string) => T): T {
+  const raiz = mkdtempSync(join(tmpdir(), 'mentor-unidade-'))
+  const anterior = process.env['MENTOR_RAIZ']
+  try {
+    const init = spawnSync(process.execPath, [join(RAIZ_REPO, 'mentor.mjs'), 'init'], {
+      cwd: RAIZ_REPO, encoding: 'utf8', env: { ...process.env, MENTOR_RAIZ: raiz, MENTOR_AGORA: RELOGIO },
+    })
+    if (init.status !== 0) throw new Error(`init do projeto temporario falhou: ${init.stdout}${init.stderr}`)
+    process.env['MENTOR_RAIZ'] = raiz
+    return fn(raiz)
+  } finally {
+    if (anterior === undefined) delete process.env['MENTOR_RAIZ']
+    else process.env['MENTOR_RAIZ'] = anterior
+    rmSync(raiz, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
+  }
 }
 
 export interface Resultado {

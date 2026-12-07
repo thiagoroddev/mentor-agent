@@ -48,19 +48,28 @@ function atualizarTabelaDeRevisao(pacote: string): void {
   if (novo !== texto) escreverTexto(caminho, novo)
 }
 
+/**
+ * Sem mudanca de versao nem de hash, o manifesto anterior volta igual (TASK-TEST-001): a data nova
+ * sozinha mudava o arquivo a cada `npm run verify`, e o `finalizar` recusava a evidencia do gate.
+ */
+export function manifestoAtualizado(anterior: Manifesto | null, versao: string, arquivos: Record<string, string>, agora: string): Manifesto {
+  const iguais = (a: Record<string, string>, b: Record<string, string>) =>
+    Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => b[k] === v)
+  if (anterior && anterior.versao === versao && iguais(anterior.arquivos ?? {}, arquivos)) return anterior
+  return { versao, gerado_em: agora, arquivos }
+}
+
 export function gerarManifesto(): void {
   const c = caminhos()
   atualizarTabelaDeRevisao(c.pacote)
   const r = raizProjeto()
   const caminhoPkg = existe(join(r, 'package.json')) ? join(r, 'package.json') : join(raizPacote(), 'package.json')
   const versao = existe(caminhoPkg) ? (lerJson<{ version?: string }>(caminhoPkg).version ?? '0.0.0') : '0.0.0'
-  const m: Manifesto = {
-    versao,
-    gerado_em: agoraIso(),
-    arquivos: Object.fromEntries(arquivosDoPacote(c.pacote)),
-  }
-  escreverJson(join(c.pacote, NOME), m)
-  console.log(`Manifesto gerado: ${Object.keys(m.arquivos).length} arquivos, versao ${versao}.`)
+  const destino = join(c.pacote, NOME)
+  const anterior = existe(destino) ? lerJson<Manifesto>(destino) : null
+  const m = manifestoAtualizado(anterior, versao, Object.fromEntries(arquivosDoPacote(c.pacote)), agoraIso())
+  if (m !== anterior) escreverJson(destino, m)
+  console.log(`${m === anterior ? 'Manifesto sem mudanca' : 'Manifesto gerado'}: ${Object.keys(m.arquivos).length} arquivos, versao ${versao}.`)
 }
 
 export interface Divergencia {
