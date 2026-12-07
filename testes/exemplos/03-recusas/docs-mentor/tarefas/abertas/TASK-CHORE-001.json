@@ -22,7 +22,7 @@
   "sem_requisito_motivo": null,
   "criada_em": "29/08/26 14:00",
   "iniciada_em": "29/08/26 14:00",
-  "commit_base": "b5cb6809bdc0bf90004a767b48b4eb30ef111f45",
+  "commit_base": "2503b21309ca98c0254e3c4a039076878bf8d838",
   "concluida_em": null,
   "plano": {
     "muda": [
@@ -47,15 +47,15 @@
       "codigo_saida": 1,
       "saida": "falhou de proposito",
       "executado_em": "29/08/26 14:00",
-      "commit_execucao": "b5cb6809bdc0bf90004a767b48b4eb30ef111f45",
-      "arvore_hash": "d6bf5049e85aea2c992850cc6feadc2c2c792058",
+      "commit_execucao": "2503b21309ca98c0254e3c4a039076878bf8d838",
+      "arvore_hash": "d79aaed9f21f59aed4737e10bcd41c37e96654ed",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-001-testes-1796624206801.log",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-001-testes-1796629953735.log",
       "chave_cache": null,
-      "digest_insumos": "d6bf5049e85aea2c992850cc6feadc2c2c792058",
+      "digest_insumos": "d79aaed9f21f59aed4737e10bcd41c37e96654ed",
       "vermelho_dispensado": null
     }
   },
@@ -79,9 +79,9 @@
   "narrativa": null,
   "revisao_de_task": {
     "em": "29/08/26 14:00",
-    "commit_base": "b5cb6809bdc0bf90004a767b48b4eb30ef111f45",
+    "commit_base": "2503b21309ca98c0254e3c4a039076878bf8d838",
     "digest_do_codigo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "duracao_ms": 23,
+    "duracao_ms": 17,
     "linhas_adicionadas": 0,
     "arquivos": [],
     "carregado": [],
