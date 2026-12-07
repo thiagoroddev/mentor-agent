@@ -3,7 +3,7 @@
 <!-- Gerado por `node mentor.mjs gerar`. Nao edite a mao: a proxima geracao sobrescreve. -->
 
 **Fase:** construcao · **Rigor:** N2
-**Respondido por voce:** 25 · **Padrao do pacote:** 23 · **Em aberto:** 146
+**Respondido por voce:** 26 · **Padrao do pacote:** 24 · **Em aberto:** 146
 
 ⚠️ **Portoes ainda abertos:** C_obrigacoes · P_problema · I_uso · N_persistencia · S_ameacas · O_automacao. Cada um tem arquivo em `.mentor/guia/00-indice.md`.
 
@@ -33,8 +33,9 @@
 - `gates.testes.comando`: node testes/executar.ts --unidade
 - `gates.validacao_manual.existe`: false
 - `convencoes.onde_ficam_as_de_stack`: docs/padroes-de-stack/
+- `versionamento.worktree_por_tarefa`: true
 - `offsets_de_id.CHORE`: 26
-23 campo(s) vieram preenchidos pelo pacote e ainda nao foram olhados.
+24 campo(s) vieram preenchidos pelo pacote e ainda nao foram olhados.
 Valem enquanto ninguem decidir outra coisa.
 
 > O JSON completo, com os campos em aberto, esta' em `docs-mentor/contexto.json`.
