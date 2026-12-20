@@ -1,6 +1,6 @@
 {
   "versao": "0.19.2",
-  "gerado_em": "2026-12-07T09:20:59.573Z",
+  "gerado_em": "2026-12-20T22:00:47.927Z",
   "arquivos": {
     "esquemas/contexto.json": "70209031401828dd",
     "esquemas/diretrizes-adr.json": "b2eac0e1d50d2250",
@@ -90,18 +90,30 @@
     "scripts/tipos.ts": "7a975a45447f1152",
     "scripts/vistas.ts": "ca3907ffb7ede412",
     "scripts/worktrees.ts": "c03885b5fed1e9f9",
+    "skills/build-e-exportacao-de-jogos/SKILL.md": "854337f1241d2d91",
+    "skills/cameras-secundarias-e-render-to-texture/SKILL.md": "f5f8276474fb753c",
     "skills/contratos-de-api/SKILL.md": "62fe2d681d63609b",
     "skills/data-modeling/SKILL.md": "a6e34fce6331c57b",
+    "skills/determinismo-e-replay/SKILL.md": "5db78b1c1fe08158",
+    "skills/diagnostico-de-bugs-em-jogos/SKILL.md": "7a8d451249fe52b8",
+    "skills/fisica-de-contato-na-pratica/SKILL.md": "1fee027ae77d001a",
     "skills/github-ci/SKILL.md": "6100f6a30e96631b",
+    "skills/iluminacao-e-pos-pbr/SKILL.md": "946873eebec32212",
+    "skills/jogos-na-web-webgpu-webgl/SKILL.md": "1a6ea67c7dfded3c",
+    "skills/medicao-de-desempenho-em-jogos/SKILL.md": "0e4d7fbe198a8a5d",
     "skills/mermaid/SKILL.md": "cf7a4a723b7129f1",
+    "skills/nucleo-de-simulacao-compartilhado/SKILL.md": "7f6271a704733c11",
     "skills/observabilidade-logs/SKILL.md": "2250a75cfb3bd104",
+    "skills/pipeline-blender-gltf/SKILL.md": "7ade530602486197",
     "skills/planejamento/SKILL.md": "6ad0da9b03686b23",
+    "skills/portar-cena-entre-engines/SKILL.md": "3be0f999d9f0d769",
     "skills/revisao-de-documentacao/SKILL.md": "4bdcab0322b67417",
     "skills/revisao/SKILL.md": "ba9dfcc4b1baa816",
     "skills/seguranca-privacidade/SKILL.md": "200b090be2f5afa3",
     "skills/spike-e-investigacao/SKILL.md": "5ab362eee5800a83",
     "skills/test-design/SKILL.md": "5ca95e8840298486",
     "skills/ui-design/SKILL.md": "1d4336c104824a1c",
+    "skills/ui-input-e-hud-em-jogos/SKILL.md": "61ca3374b997791a",
     "tetos.json": "3ff37e5747299705"
   }
 }

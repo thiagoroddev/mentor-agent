@@ -4,7 +4,7 @@
   "tipo": "DOC",
   "titulo": "Habilidades genéricas de desenvolvimento de jogos no pacote: 12 skills de campo vindas do motor_fisica_bolas em .mentor/skills",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -21,9 +21,9 @@
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "20/12/26 19:00",
-  "iniciada_em": null,
-  "commit_base": null,
-  "concluida_em": null,
+  "iniciada_em": "20/12/26 19:00",
+  "commit_base": "44c59826022e2000c1174c16fce44b61fcc7b1dc",
+  "concluida_em": "20/12/26 19:08",
   "plano": {
     "muda": [
       ".mentor/skills/diagnostico-de-bugs-em-jogos/SKILL.md",
@@ -39,7 +39,8 @@
       ".mentor/skills/nucleo-de-simulacao-compartilhado/SKILL.md",
       ".mentor/skills/jogos-na-web-webgpu-webgl/SKILL.md",
       ".mentor/manifesto.json",
-      "CHANGELOG.md"
+      "CHANGELOG.md",
+      "testes/cenarios/32-carregamento-nas-ferramentas.ts"
     ],
     "criterios_aceite": [
       {
@@ -68,7 +69,44 @@
       "o_que_existe_pronto_80_porcento": "As 12 skills prontas e validadas no motor_fisica_bolas (TASK-DOC-012) e o mecanismo de cópia de skills do gerar."
     }
   },
-  "gates": {},
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npx tsc --noEmit",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "20/12/26 19:07",
+      "commit_execucao": "44c59826022e2000c1174c16fce44b61fcc7b1dc",
+      "arvore_hash": "1b8a27d27f7e5f92fa8a3e6ea38142e504afdf31",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-DOC-001-tipos-1797804434370.log",
+      "chave_cache": "b62ef9c0e3c0f30bbe0a6d0c6fd90167851e1e7248cb2674741ee2187a290f31",
+      "digest_insumos": "1b8a27d27f7e5f92fa8a3e6ea38142e504afdf31",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "node testes/executar.ts --unidade",
+      "codigo_saida": 0,
+      "saida": "REV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-001: APROVADO · TASK-CHORE-123 · 0 achado(s)\nREV-002: APROVADO · TASK-CHORE-123 · 0 achado(s)\n... [479 linhas omitidas] ...\n\n✗ Resolucao finalizada com erro: ha falhas ou marcadores de conflito pendentes fora do Git.\n! Aviso: TASK-RF-003 mantem dependencias de ex-irmas (TASK-RF-002). Verifique se ainda fazem sentido.",
+      "executado_em": "20/12/26 19:08",
+      "commit_execucao": "44c59826022e2000c1174c16fce44b61fcc7b1dc",
+      "arvore_hash": "1b8a27d27f7e5f92fa8a3e6ea38142e504afdf31",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs/.evidencias/logs/TASK-DOC-001-testes-1797804487780.log",
+      "chave_cache": "bbea57bba9bb495bf3eebcfb00987eabd6010c449ce5f321c5bfd5b8a1a43fa6",
+      "digest_insumos": "1b8a27d27f7e5f92fa8a3e6ea38142e504afdf31",
+      "vermelho_dispensado": null
+    }
+  },
   "achados": [],
   "validacao": "nao_requer",
   "validado_em": null,
@@ -79,5 +117,26 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": "2026-12-20--19h08--TASK-DOC-001--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "20/12/26 19:08",
+    "commit_base": "44c59826022e2000c1174c16fce44b61fcc7b1dc",
+    "digest_do_codigo": "85292d206161b3bc5184d304bfaea6cac6cf0ac15bb48e1d8d4f6c63bed832a1",
+    "duracao_ms": 21,
+    "linhas_adicionadas": 1,
+    "arquivos": [
+      "testes/cenarios/32-carregamento-nas-ferramentas.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao"
+    ],
+    "mecanica": {
+      "declarada": false,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "testes/cenarios/32-carregamento-nas-ferramentas.ts linha 48 (unica linha de codigo da tarefa): a contagem do catalogo passa de 12 para 24 e confere tambem diagnostico-de-bugs-em-jogos. As 12 SKILL.md novas sao copia byte a byte da fonte revisada no motor_fisica_bolas (TASK-DOC-012). Contagem fixa e' intencional no cenario: pega remocao acidental de skill do pacote.",
+    "achados": []
+  }
 }
