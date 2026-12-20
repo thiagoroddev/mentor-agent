@@ -1,6 +1,6 @@
 {
-  "versao": "0.19.2",
-  "gerado_em": "2026-12-20T22:00:47.927Z",
+  "versao": "0.19.3",
+  "gerado_em": "2026-12-20T22:09:09.435Z",
   "arquivos": {
     "esquemas/contexto.json": "70209031401828dd",
     "esquemas/diretrizes-adr.json": "b2eac0e1d50d2250",

@@ -8,7 +8,7 @@ perguntar, e registra tudo de forma rastreavel.
 Na raiz do projeto que vai usar o pacote:
 
 ```bash
-npm i -D github:thiagoroddev/mentor-agent#v0.19.2
+npm i -D github:thiagoroddev/mentor-agent#v0.19.3
 npx mentor instalar        # copia .mentor/ e mentor.mjs para a raiz
 node mentor.mjs init       # cria docs-mentor/, sem tocar na docs/ do aplicativo
 ```
@@ -32,18 +32,18 @@ a IA le' `.mentor/` como arquivo, e o projeto versiona as convencoes dele ao lad
 isso em vez de estourar.
 
 A versao instalada fica gravada em `docs-mentor/contexto.json`, senao o relatorio de campo nao consegue
-dizer *"isto aconteceu com a 0.19.2"*.
+dizer *"isto aconteceu com a 0.19.3"*.
 
 ### Atualizar uma instalacao existente
 
 Atualizar a versao e' Light (nucleo §5, dependencia de desenvolvimento): sem tarefa e sem os gates do produto.
 
 ```bash
-npm i -D github:thiagoroddev/mentor-agent#v0.19.2
+npm i -D github:thiagoroddev/mentor-agent#v0.19.3
 npx mentor instalar --forcar
 node mentor.mjs gerar
 node mentor.mjs verificar
-# commit, com autorizacao: chore(light): atualizar mentor-agent para v0.19.2
+# commit, com autorizacao: chore(light): atualizar mentor-agent para v0.19.3
 ```
 
 Se o `instalar` avisar que a versao troca leis do projeto, leia `git diff -- .mentor/nucleo.md .mentor/processos/`
@@ -163,6 +163,13 @@ Onda 2 da organização da documentação (épico `TASK-CHORE-022`). Detalhe em 
 - **Remover o mentor:** roteiro na seção [Remover o mentor de um projeto](#remover-o-mentor-de-um-projeto).
 - **Correções de campo:** caminhos com acento e travessão no git, links com espaço na vista e no `verificar`, `instalar` pela raiz do projeto e arquivo de trabalho alheio no `finalizar`.
 - **Suíte completa verde de novo** (`TASK-CHORE-027`): os cenários que a validação de discordância da 0.18.0 barrava.
+
+### Habilidades de jogos e suíte isolada (v0.19.3)
+
+Detalhe em [`CHANGELOG.md`](./CHANGELOG.md).
+
+- **12 habilidades genéricas de desenvolvimento de jogos** (`TASK-DOC-001`), vindas do campo no `motor_fisica_bolas`: diagnóstico de bugs, determinismo e replay, física de contato, medição de desempenho, portar cena entre engines, build e exportação, pipeline Blender → glTF, iluminação e pós PBR, UI/input/HUD, câmeras secundárias, núcleo de simulação compartilhado e jogos na web. Projeto que já tenha uma skill com o mesmo nome em `docs-mentor/skills/` tira a dele ao atualizar.
+- **Suíte de testes isolada em pasta temporária** (`TASK-TEST-001`): os cenários não gravam mais no repositório do pacote; o `manifesto` não muda o arquivo quando versão e hashes são os mesmos.
 
 ### Correção de campo da Onda 2 (v0.19.2)
 

@@ -6,6 +6,10 @@ O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0
 
 ## [Não publicado]
 
+## [0.19.3] - 2026-12-20
+
+12 habilidades genéricas de desenvolvimento de jogos (`TASK-DOC-001`) e a suíte de testes isolada (`TASK-TEST-001`). Nenhuma lei do pacote muda: `nucleo.md` e `processos/` ficam iguais aos da 0.19.2.
+
 ### Adicionado
 - **12 habilidades genéricas de desenvolvimento de jogos** (`TASK-DOC-001`), vindas do campo no `motor_fisica_bolas` (TASK-DOC-012 de lá): `diagnostico-de-bugs-em-jogos`, `determinismo-e-replay`, `fisica-de-contato-na-pratica`, `medicao-de-desempenho-em-jogos`, `portar-cena-entre-engines`, `build-e-exportacao-de-jogos`, `pipeline-blender-gltf`, `iluminacao-e-pos-pbr`, `ui-input-e-hud-em-jogos`, `cameras-secundarias-e-render-to-texture`, `nucleo-de-simulacao-compartilhado` e `jogos-na-web-webgpu-webgl`. Cada item tem sintoma, causa real, solução e como provar, com a tarefa de origem. Vão para todo projeto pelo `gerar`; projeto que já tenha uma skill com o mesmo nome em `docs-mentor/skills/` precisa tirar a dele, senão o `gerar` recusa as duas.
 
