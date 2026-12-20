@@ -9,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| | | Nenhuma tarefa na fila | | | | | | |
+| 1 | `TASK-DOC-001` | Habilidades genéricas de desenvolvimento de jogos no pacote: 12 skills de campo vindas do motor_fisica_bolas em .mentor/skills | - | importante | normal | P/P | - | titulo-autossuficiente |

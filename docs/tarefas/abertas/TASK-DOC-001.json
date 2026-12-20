@@ -1,0 +1,83 @@
+{
+  "id": "TASK-DOC-001",
+  "revisao_incremental_requerida": false,
+  "tipo": "DOC",
+  "titulo": "Habilidades genéricas de desenvolvimento de jogos no pacote: 12 skills de campo vindas do motor_fisica_bolas em .mentor/skills",
+  "fatia_de": null,
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "20/12/26 19:00",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [
+      ".mentor/skills/diagnostico-de-bugs-em-jogos/SKILL.md",
+      ".mentor/skills/determinismo-e-replay/SKILL.md",
+      ".mentor/skills/fisica-de-contato-na-pratica/SKILL.md",
+      ".mentor/skills/medicao-de-desempenho-em-jogos/SKILL.md",
+      ".mentor/skills/portar-cena-entre-engines/SKILL.md",
+      ".mentor/skills/build-e-exportacao-de-jogos/SKILL.md",
+      ".mentor/skills/pipeline-blender-gltf/SKILL.md",
+      ".mentor/skills/iluminacao-e-pos-pbr/SKILL.md",
+      ".mentor/skills/ui-input-e-hud-em-jogos/SKILL.md",
+      ".mentor/skills/cameras-secundarias-e-render-to-texture/SKILL.md",
+      ".mentor/skills/nucleo-de-simulacao-compartilhado/SKILL.md",
+      ".mentor/skills/jogos-na-web-webgpu-webgl/SKILL.md",
+      ".mentor/manifesto.json",
+      "CHANGELOG.md"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "As 12 skills em .mentor/skills/<nome>/SKILL.md, iguais byte a byte às de docs-mentor/skills do motor_fisica_bolas (TASK-DOC-012 de lá)",
+        "teste": "nao se aplica: documentacao; cmp contra a fonte"
+      },
+      {
+        "texto": "Nenhum nome colide com skill que já existe no pacote",
+        "teste": "nao se aplica: documentacao; ls de .mentor/skills antes e depois"
+      },
+      {
+        "texto": "npm run verify verde: manifesto com os 12 arquivos, tipos e cenarios",
+        "teste": "npm run verify"
+      }
+    ],
+    "impacto": "Todo projeto que instalar ou atualizar o pacote recebe 12 skills de jogos nas pastas das ferramentas (.agents/skills e .claude/skills). Só documentação de habilidade; nenhuma regra, processo ou comando muda.",
+    "riscos": [
+      "Projeto que não é jogo passa a listar 12 descrições a mais por sessão; as descrições dizem quando usar e o corpo só carrega no assunto. Pacote opcional por domínio fica como melhoria se incomodar.",
+      "Projeto que já tem uma skill com o mesmo nome em docs-mentor/skills (o próprio motor_fisica_bolas) faz o gerar recusar as duas; lá a cópia do projeto sai ao atualizar."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram levar para o pacote as skills genéricas que só existiam no motor_fisica_bolas; proponho copiar as 12 sem mudar conteúdo, do tamanho do pedido.",
+    "discordancia": {
+      "o_que_faria_diferente": "Um pacote opcional por domínio (instalar --com jogos) seria mais limpo para projetos que não são jogos, mas exige mecanismo novo; o mantenedor escolheu enviar sempre.",
+      "o_que_preocupa": "A cópia em ~/.claude/skills do mantenedor e a do pacote podem divergir; quem mudar uma precisa mudar a outra.",
+      "o_que_existe_pronto_80_porcento": "As 12 skills prontas e validadas no motor_fisica_bolas (TASK-DOC-012) e o mecanismo de cópia de skills do gerar."
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}
