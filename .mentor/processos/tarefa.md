@@ -155,8 +155,10 @@ Quando múltiplas tarefas ou fatias rodam em paralelo em worktrees distintas ([`
 1. **Pré-cadastro e Reserva Centralizada:** todo o lote de tarefas deve ser registrado na reserva (`mentor task nova`) e commitado no ramo de planejamento ou na linha principal antes de qualquer slot iniciar sua execução. O ID da tarefa nasce único e compartilhado via Git; nunca crie tarefas concorrentes ad-hoc com IDs divergentes em worktrees separadas (CP-13).
 2. **Atribuição Exclusiva por Slot:** cada worktree assume no máximo uma tarefa em execução por vez (`0 de 1 em execucao`), respeitando o isolamento local. A atribuição é rastreada no modelo de atribuição ([`modelos/atribuicao-paralela.md`](../modelos/atribuicao-paralela.md)).
 3. **Handoff e Troca de Agente sem Novos Estados:** não existe estado "modelo-trocado". A tarefa, o plano e os artefatos pertencem ao repositório, não à ferramenta de IA. Se uma tarefa for transferida entre modelos ou sessões:
-   - Para transferir trabalho em andamento, utilize `mentor task pausar <ID> --motivo "handoff para sessão X" --commit` (ou preserve a branch na worktree).
-   - O agente substituto inspeciona a narrativa e o estudo do Portão 1 (`docs-mentor/tarefas/abertas/<ID>.md`), executa `mentor task retomar <ID>` e dá continuidade sem perda de contexto ou retrabalho (CP-01).
+   - **Quem chega** roda `mentor passagem`: onde parou, o que está sem commit, o que o humano autorizou, critérios e gates que faltam ou venceram, skills do plano e próximo passo. Vale mesmo que a outra IA tenha caído sem avisar. Item `NÃO GRAVADA` se pergunta ao humano, nunca se supõe.
+   - **Durante a execução**, grave o que só existe na conversa: `task autorizar` a cada portão (núcleo §2) e o próximo passo com `--proximo "..."` em `task criterio`, `task gate` ou `task pausar` (ou `task proximo <ID> "..."`).
+   - **Quem sai com tempo** pausa: `mentor task pausar <ID> --motivo "..." --proximo "..." --commit`. Sem tempo, nada a fazer: `mentor task retomar <ID>` também assume tarefa largada em execução, e recusa a cópia velha quando outro ramo tem versão mais nova.
+   - Só uma IA por pasta: confirme com o humano que a anterior parou. Depois leia o plano em `docs-mentor/tarefas/abertas/<ID>.md` (CP-01).
    - O ID da tarefa, nome da branch e contratos firmados permanecem inalterados.
 
 ## Teste

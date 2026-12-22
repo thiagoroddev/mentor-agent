@@ -16,6 +16,7 @@ import { relatorioDeCampo } from './cmd-campo.ts'
 import { gerarManifesto, instalar } from './cmd-pacote.ts'
 import { anotar } from './cmd-anotar.ts'
 import { revisar } from './cmd-revisar.ts'
+import { autorizar, gravarProximoPasso, lembrarDaAprovacao, passagem } from './cmd-passagem.ts'
 import { liberarManualmente, migrar as migrarPosse, relatarPosse } from './posse-de-execucao.ts'
 import { caminhos } from './arquivos.ts'
 import { contextoIncremental, preparar as prepararAuditoria, registrar as registrarAuditoria, relatar as relatarAuditorias, resolver as resolverPendencia } from './cmd-auditar.ts'
@@ -53,8 +54,14 @@ mentor <comando>
   task validar <ID> --aprovado         registra a validacao manual
        | --dispensado --motivo "..."
   task iniciar <ID>                    escreve o esqueleto do plano e da narrativa
+  passagem [<ID>]                      troca de IA no meio da tarefa: onde parou, o que o humano autorizou, o que falta
+                                       e o proximo passo. Quem chega roda; nao depende de quem saiu
+  task autorizar <ID> <executar|finalizar|push> --frase "..."
+                                       grava a autorizacao dada na conversa, com as palavras do humano
+  task proximo <ID> "..."              grava o que fazer primeiro ao continuar (ou --proximo "..." em
+                                       task gate, gates, criterio e pausar)
   task pausar <ID> --motivo "..."      pausa tarefa em execucao, liberando slot [--commit --bloqueada-por <IDs>]
-  task retomar <ID>                    retoma tarefa pausada [--forcar] [--sem-merge]
+  task retomar <ID>                    retoma tarefa pausada, ou largada em execucao [--forcar] [--sem-merge]
                                        (recusa se o ramo principal avancou: merge antes, nunca rebase)
   task gate <ID> <gate>                executa o comando declarado e grava a evidencia
        [--esperando-vermelho]          registra o gate falhando ANTES de implementar (tdd/bdd)
@@ -136,6 +143,13 @@ function lerArgumentos(args: string[]): {
     else flags[a.slice(2)] = 'true'
   }
   return { flags, posicionais }
+}
+
+/** Criterio e gate sao os pontos em que a tarefa anda: e' onde se grava o que a proxima IA precisa. */
+function registrarAndamento(id: string, flags: Record<string, string | undefined>): number {
+  if (flags.proximo) gravarProximoPasso(id, flags.proximo)
+  lembrarDaAprovacao(id)
+  return 0
 }
 
 function principal(argv: string[]): number {
@@ -223,6 +237,7 @@ function principal(argv: string[]): number {
       }
       throw new Error(`Subcomando de posse desconhecido: "${sub}". Use: mentor posse [listar|migrar|liberar <ID>]`)
     }
+    case 'passagem': return passagem(posicionais[0])
     case 'reserva': listarReserva(); return 0
     case 'regras':
       if (flags.sincronizar) sincronizarRegras()
@@ -282,8 +297,14 @@ function principal(argv: string[]): number {
       if (sub === 'nova') { nova(flags); return 0 }
       if (!id) throw new Error(`Falta o ID da tarefa. Use: mentor task ${sub ?? '<sub>'} <ID>`)
       if (sub === 'iniciar') { iniciar(id, flags); return process.exitCode === 1 ? 1 : 0 }
-      if (sub === 'pausar') { pausar(id, flags); return process.exitCode === 1 ? 1 : 0 }
-      if (sub === 'retomar') { retomar(id, flags); return process.exitCode === 1 ? 1 : 0 }
+      if (sub === 'autorizar') { autorizar(id, posicionais[2], flags.frase); return 0 }
+      if (sub === 'proximo') { gravarProximoPasso(id, posicionais.slice(2).join(' ')); return 0 }
+      if (sub === 'pausar') {
+        if (flags.proximo) gravarProximoPasso(id, flags.proximo) // antes, para entrar no commit da pausa
+        pausar(id, flags); return process.exitCode === 1 ? 1 : 0
+      }
+      // Quem retoma pode ser outra IA: a passagem sai junto, sem depender de alguem lembrar dela.
+      if (sub === 'retomar') { retomar(id, flags); console.log(''); return passagem(id) }
       if (sub === 'puxar') { puxar(id, flags); return process.exitCode === 1 ? 1 : 0 }
       if (sub === 'guardar') { guardar(id); return 0 }
       if (sub === 'fatiar') { fatiar(id, flags); return 0 }
@@ -296,7 +317,7 @@ function principal(argv: string[]): number {
       if (sub === 'criterio') {
         const indice = posicionais[2]
         if (!indice) throw new Error('Falta o indice do criterio. Use: mentor task criterio <ID> <indice> [--comando "..."] [--saida "..."]')
-        criterio(id, indice, flags); return 0
+        criterio(id, indice, flags); return registrarAndamento(id, flags)
       }
       if (sub === 'fila') {
         const posicao = Number(posicionais[2])
@@ -307,12 +328,16 @@ function principal(argv: string[]): number {
       if (sub === 'revisar') return revisar(id, flags)
       if (sub === 'finalizar') { finalizar(id, flags); return process.exitCode === 1 ? 1 : 0 }
       if (sub === 'gates') {
-        return executarGatesDaTarefa(id, flags)
+        const codigo = executarGatesDaTarefa(id, flags)
+        registrarAndamento(id, flags)
+        return codigo
       }
       if (sub === 'gate') {
         const gate = posicionais[2]
         if (!gate) throw new Error('Falta o nome do gate. Use: mentor task gate <ID> <gate>')
-        return executarGateDaTarefa(id, gate, flags)
+        const codigo = executarGateDaTarefa(id, gate, flags)
+        registrarAndamento(id, flags)
+        return codigo
       }
       throw new Error(`Subcomando de task desconhecido: "${sub}".`)
     }

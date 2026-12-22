@@ -28,11 +28,11 @@ import { origemNaoResolve } from './cmd-fila.ts'
 import { extrairMemoriaOperacional, incorporarPlanoNaNarrativa } from './narrativa.ts'
 import { pastaDeLogs, recortarResumo } from './executor-gates.ts'
 import { estadoDaRevisao, faltasDaRevisao } from './cmd-revisar.ts'
-import { conferirVaga, identidadeDoWorktree, liberar, reservar, temPosseNesteWorktree } from './posse-de-execucao.ts'
+import { conferirVaga, identidadeDoWorktree, liberar, listarReservas, pastaDePosse, reservar, temPosseNesteWorktree } from './posse-de-execucao.ts'
 import type { OperacaoDePosse } from './posse-de-execucao.ts'
 import { arvoreDeIntegracao, conferirArvoreDeIntegracao, conferirIgnorados, conferirMensagemDeCommit, encerrarProcessosDaPasta, IgnoradosPendentes, integrarEEnviar, jaEnviado, type OpcoesDeIgnorados, removerWorktreeIntegrado, temRemoto, trazerPrincipal } from './integracao.ts'
 import { resolverGerados } from './cmd-resolver.ts'
-import { bloqueiosParaAbrir, bloqueiosParaPausar, exigirPastaPrincipal, lerPanorama, textoDoPanorama, type LimitesDeAbertas } from './panorama.ts'
+import { bloqueiosParaAbrir, bloqueiosParaPausar, exigirPastaPrincipal, lerPanorama, textoDoPanorama, versaoMaisNova, type LimitesDeAbertas } from './panorama.ts'
 
 /**
  * Recupera o log completo de uma evidência (de critério ou gate).
@@ -118,7 +118,7 @@ function umDe<T extends string>(valor: string, aceitos: readonly T[], campo: str
   return valor as T
 }
 
-function localizar(id: string): { caminho: string; tarefa: Tarefa } {
+export function localizar(id: string): { caminho: string; tarefa: Tarefa } {
   const c = caminhos()
   for (const arquivo of [...listar(c.abertas, '.json'), ...listar(c.concluidas, '.json')]) {
     const tarefa = lerJson<Tarefa>(arquivo)
@@ -194,7 +194,7 @@ function rastroDaExecucao() {
 }
 
 /** Arquivos do projeto que diferem entre duas arvores. `null` se uma delas nao existe mais. */
-function arquivosEntreArvores(antes: string, depois: string): string[] | null {
+export function arquivosEntreArvores(antes: string, depois: string): string[] | null {
   const c = caminhos()
   const r = spawnSync('git', ['-c', 'core.quotepath=false', 'diff-tree', '-r', '--name-only', '--no-renames', antes, depois], { cwd: c.raiz, encoding: 'utf8' })
   if (r.status !== 0) return null
@@ -202,6 +202,40 @@ function arquivosEntreArvores(antes: string, depois: string): string[] | null {
   const prefixo = (spawnSync('git', ['rev-parse', '--show-prefix'], { cwd: c.raiz, encoding: 'utf8' }).stdout ?? '').trim()
   return (r.stdout ?? '').split('\n').map((s) => s.trim()).filter((s) => s && s.startsWith(prefixo)).map((s) => s.slice(prefixo.length))
 }
+
+/**
+ * O que a tarefa mudou, commitado ou nao, sem o que entrou nos periodos em que ela esteve pausada. E' a
+ * conta que o `finalizar` cobra contra o plano; a passagem mostra a mesma, para a cobranca nao surpreender.
+ */
+export function arquivosDaTarefa(tarefa: Tarefa, ctx: Contexto): { arquivos: Set<string>; naoRastreados: Set<string> } {
+  const { raiz } = caminhos()
+  const nomes = (...args: string[]): string[] => {
+    const r = spawnSync('git', ['-c', 'core.quotepath=false', ...args], { cwd: raiz, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    return (r.status === 0 ? (r.stdout ?? '') : '').split('\n').map((f) => f.trim().replace(/\\/g, '/')).filter(Boolean)
+  }
+  const arquivos = new Set<string>()
+  const somar = (lista: string[]) => lista.forEach((f) => arquivos.add(f))
+  if (tarefa.commit_base && tarefa.pausas?.length) {
+    let pontoAnterior: string | null = tarefa.commit_base
+    for (const p of tarefa.pausas) {
+      if (pontoAnterior && p.commit_pausa && pontoAnterior !== p.commit_pausa) somar(nomes('diff', '--name-only', pontoAnterior, p.commit_pausa, '--relative'))
+      pontoAnterior = p.commit_retomada
+    }
+    if (pontoAnterior) somar(nomes('diff', '--name-only', pontoAnterior, '--relative'))
+  } else if (tarefa.commit_base) {
+    const ramoPrincipal = (ctx['versionamento'] as { ramo_principal?: string } | undefined)?.ramo_principal ?? 'main'
+    somar(nomes('diff', '--name-only', baseDoEscopoDaTarefa(raiz, tarefa.commit_base, ramoPrincipal), '--relative'))
+  }
+  const naoRastreados = new Set(nomes('ls-files', '--others', '--exclude-standard'))
+  somar([...naoRastreados])
+  return { arquivos, naoRastreados }
+}
+
+const FORA_DA_CONTA_DO_PLANO = [`${NOME_DOS_DOCUMENTOS}/`, 'docs/', 'docs-mentor/', 'package-lock.json', '.gitattributes', '.gitignore']
+
+/** Arquivo que o plano precisa declarar. O do pacote igual ao manifesto nao e' mudanca do projeto: a mesma regra do hook e da auditoria. */
+export const contaNoPlano = (arquivo: string): boolean =>
+  !FORA_DA_CONTA_DO_PLANO.some((ig) => arquivo.startsWith(ig) || arquivo === ig) && !arquivoIntactoDoPacote(arquivo)
 
 export { caminhoCorrespondeDeclaracao, extrairCaminhosDeclarados } from './arquivos.ts'
 
@@ -841,6 +875,7 @@ export function pausar(id: string, flags: Flags = {}): void {
   console.log(
     `Tarefa ${id} pausada com sucesso.${bloqueadaPor.length ? ` Bloqueada por: ${bloqueadaPor.join(', ')}.` : ''} Slot de execucao liberado.`,
   )
+  if (!tarefa.proximo_passo) console.log(`! Proximo passo nao gravado. Quem retomar vai deduzir: node mentor.mjs task proximo ${id} "<o que fazer primeiro>"`)
   // Pausa so' no disco se perde com o disco. O push continua sendo ato do humano (portao 3).
   console.log(`Para guardar fora do disco (envio para wip/ nao passa por gates nem checagem de ID): git push -u origin HEAD:wip/${id.toLowerCase()}`)
 }
@@ -848,7 +883,7 @@ export function pausar(id: string, flags: Flags = {}): void {
 // ---------------------------------------------------------------- retomar
 
 /** O ramo principal (remoto, pelo ultimo fetch, ou local) com commits que o ramo atual nao tem. */
-function principalAFrente(): { ref: string; commits: number } | null {
+export function principalAFrente(): { ref: string; commits: number } | null {
   const c = caminhos()
   const git = (args: string[]) => spawnSync('git', args, { cwd: c.raiz, encoding: 'utf8' })
   const principal = (carregarContexto()['versionamento'] as { ramo_principal?: string | null } | undefined)?.ramo_principal ?? 'main'
@@ -861,10 +896,41 @@ function principalAFrente(): { ref: string; commits: number } | null {
   return null
 }
 
+/**
+ * A sessao anterior caiu sem pausar (os tokens acabaram): a tarefa segue `em-execucao`. Com a posse
+ * nesta pasta nao ha o que mudar. Sem posse (clone novo, ou posse liberada) ela e' tomada aqui, menos
+ * quando outro ramo tem versao mais nova da tarefa: ai' o `em-execucao` daqui e' copia velha de merge.
+ */
+function assumirEmExecucao(id: string, flags: Flags): void {
+  const c = caminhos()
+  const identidade = identidadeDoWorktree(c.raiz)
+  const reserva = identidade ? listarReservas(pastaDePosse(identidade)).find((r) => r.tarefa === id) : undefined
+  if (!identidade || reserva?.worktree === identidade.gitDir) {
+    console.log(`${id} ja esta em execucao nesta pasta: e' so' continuar.`)
+    return
+  }
+  if (reserva && !existsSync(reserva.caminho)) {
+    throw new Error(`${id} estava em ${reserva.caminho}, que nao existe mais. Libere e retome de novo: node mentor.mjs posse liberar ${id} --motivo "..."`)
+  }
+  const principal = (carregarContexto()['versionamento'] as { ramo_principal?: string | null } | undefined)?.ramo_principal ?? 'main'
+  const outra = reserva || flags.forcar ? null : versaoMaisNova(c.raiz, id, relative(c.raiz, c.docs).replace(/\\/g, '/'), principal)
+  if (outra) {
+    throw new Error(`${id} esta "${outra.estado}" em ${outra.ref}, que tem versao mais nova: a copia desta pasta e' velha. Continue por la, ou traga o ramo com git merge antes de assumir (ou use --forcar).`)
+  }
+  exigirVaga(id, 'retomar')
+  ocuparVaga(id, 'retomar')
+  regenerarTudo()
+  console.log(`${id} estava em execucao sem dono: assumida nesta pasta.`)
+}
+
 export function retomar(id: string, flags: Flags = {}): void {
   const { caminho, tarefa } = localizar(id)
+  if (tarefa.estado === 'em-execucao') {
+    assumirEmExecucao(id, flags)
+    return
+  }
   if (tarefa.estado !== 'pausada') {
-    throw new Error(`${id} esta em "${tarefa.estado}", nao em "pausada".`)
+    throw new Error(`${id} esta em "${tarefa.estado}", nao em "pausada". Para saber onde o trabalho dela esta: node mentor.mjs passagem ${id}`)
   }
 
   exigirVaga(id, 'retomar')
@@ -1638,47 +1704,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
   // Disciplina de escopo Git vs plano.muda (AUD-001-B05: previne arquivos fantasmas)
   let registroArtefatosLocais = ''
   if (tarefa.commit_base) {
-    const arquivosSet = new Set<string>()
-    if (tarefa.pausas && tarefa.pausas.length > 0) {
-      let pontoAnterior: string | null = tarefa.commit_base
-      for (const p of tarefa.pausas) {
-        if (pontoAnterior && p.commit_pausa && pontoAnterior !== p.commit_pausa) {
-          const r = spawnSync('git', ['-c', 'core.quotepath=false', 'diff', '--name-only', pontoAnterior, p.commit_pausa, '--relative'], {
-            cwd: caminhos().raiz,
-            encoding: 'utf8',
-          })
-          if (r.status === 0 && r.stdout) {
-            r.stdout.split('\n').forEach((f) => arquivosSet.add(f.trim().replace(/\\/g, '/')))
-          }
-        }
-        pontoAnterior = p.commit_retomada
-      }
-      if (pontoAnterior) {
-        const r = spawnSync('git', ['-c', 'core.quotepath=false', 'diff', '--name-only', pontoAnterior, '--relative'], {
-          cwd: caminhos().raiz,
-          encoding: 'utf8',
-        })
-        if (r.status === 0 && r.stdout) {
-          r.stdout.split('\n').forEach((f) => arquivosSet.add(f.trim().replace(/\\/g, '/')))
-        }
-      }
-    } else {
-      const ramoPrincipal = (ctx['versionamento'] as { ramo_principal?: string } | undefined)?.ramo_principal ?? 'main'
-      const base = baseDoEscopoDaTarefa(caminhos().raiz, tarefa.commit_base, ramoPrincipal)
-      const rDiff = spawnSync('git', ['-c', 'core.quotepath=false', 'diff', '--name-only', base, '--relative'], {
-        cwd: caminhos().raiz,
-        encoding: 'utf8',
-      })
-      if (rDiff.status === 0 && rDiff.stdout) {
-        rDiff.stdout.split('\n').forEach((f) => arquivosSet.add(f.trim().replace(/\\/g, '/')))
-      }
-    }
-    const rUntracked = spawnSync('git', ['-c', 'core.quotepath=false', 'ls-files', '--others', '--exclude-standard'], {
-      cwd: caminhos().raiz,
-      encoding: 'utf8',
-    })
-    const naoRastreados = new Set((rUntracked.status === 0 ? rUntracked.stdout : '').split('\n').map((f) => f.trim().replace(/\\/g, '/')).filter(Boolean))
-    naoRastreados.forEach((f) => arquivosSet.add(f))
+    const { arquivos: arquivosSet, naoRastreados } = arquivosDaTarefa(tarefa, ctx)
     if (flags['artefatos-locais']) {
       const motivo = flags['motivo-artefatos-locais']?.trim()
       if (!motivo || motivo === 'true' || motivo.length < MOTIVO_MINIMO_DE_DISPENSA) {
@@ -1692,25 +1718,12 @@ export function finalizar(id: string, flags: Flags = {}): void {
     }
     const arquivosModificados = [...arquivosSet].filter(Boolean)
     const declarados = extrairCaminhosDeclarados(planoResolvido.muda)
-    const ignorados = [
-      `${NOME_DOS_DOCUMENTOS}/`,
-      'docs/',
-      'docs-mentor/',
-      'package-lock.json',
-      '.gitattributes',
-      '.gitignore',
-    ]
-    const naoDeclarados = arquivosModificados.filter((arq) => {
-      if (ignorados.some((ig) => arq.startsWith(ig) || arq === ig)) return false
-      // Arquivo do pacote igual ao manifesto nao e' mudanca do projeto: a mesma regra do hook e da auditoria.
-      if (arquivoIntactoDoPacote(arq)) return false
-      return !caminhoCorrespondeDeclaracao(arq, declarados)
-    })
+    const codigoModificado = arquivosModificados.filter(contaNoPlano)
+    const naoDeclarados = codigoModificado.filter((arq) => !caminhoCorrespondeDeclaracao(arq, declarados))
     // 0.10.0: spike e' descartavel. Codigo dele fora do laboratorio e' produto, e produto e' outra tarefa.
     if (ehSpike) {
       const lab = laboratorioDe(ctx)
-      const codigo = arquivosModificados.filter((arq) =>
-        !ignorados.some((ig) => arq.startsWith(ig) || arq === ig) && !arquivoIntactoDoPacote(arq))
+      const codigo = codigoModificado
       if (lab.caminhos === null) {
         if (codigo.length) {
           console.warn(`! Aviso: spike com ${codigo.length} arquivo(s) de codigo e contexto.laboratorio.caminhos nao declarado: nao da para saber o que e produto (processos/laboratorio.md).`)

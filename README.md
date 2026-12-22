@@ -127,6 +127,12 @@ node mentor.mjs task pausar TASK-RF-001 --motivo "aguarda ajuste de UI" --bloque
 # Retomar apos conclusao das tarefas bloqueadoras
 node mentor.mjs task retomar TASK-RF-001
 
+# Trocar de IA no meio da tarefa: a que chega roda, mesmo que a outra tenha caido sem avisar
+node mentor.mjs passagem
+# O que so existe na conversa se grava na hora, para a proxima IA saber
+node mentor.mjs task autorizar TASK-RF-001 executar --frase "pode comecar"
+node mentor.mjs task criterio TASK-RF-001 0 --comando "npm test" --proximo "ligar a soma na tela"
+
 # Gates automatizados (Tipos, Lint, Testes, Build) - grava hash da árvore e commit
 node mentor.mjs task gate TASK-RF-001 testes
 # (suporta --vermelho-dispensado --motivo "<mutacao>" no TDD com prova por mutacao)

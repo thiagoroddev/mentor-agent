@@ -42,7 +42,7 @@ Worktree efêmera por tarefa é alternativa permitida.
 Toda sessão preenche `.mentor/modelos/atribuicao-paralela.md`.
 
 - **Referência canônica**: o modelo orienta operador e IA; o estado real reside exclusivamente nos JSONs em `docs-mentor/tarefas/abertas/<ID>.json`. O modelo não vira catálogo paralelo de andamento.
-- **Passagem de sessão (handoff)**: para alternar executor, interrompe-se a escrita, preserva-se o branch com estado limpo/salvo e informa-se: ID da tarefa, HEAD, gates executados e recursos alocados. Nova sessão lê o estudo integral e retoma sem reiniciar nem fechar a tarefa.
+- **Passagem de sessão (handoff)**: para alternar executor, interrompe-se a escrita, preserva-se o branch e a nova sessão roda `mentor passagem` na pasta da tarefa (`processos/tarefa.md`). Recursos alocados (porta, servidor) vão no próximo passo.
 
 ---
 
