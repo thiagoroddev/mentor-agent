@@ -6,7 +6,9 @@ O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0
 
 ## [Não publicado]
 
-Troca de IA no meio da tarefa, plano conferido antes do código, correção de campo do `motor_fisica_bolas` (nota de 20/12/2026, TASK-SPIKE-028 de lá) e skills sob demanda. Esta versão aparece no ATENCAO, porque `nucleo.md`, `processos/tarefa.md`, `processos/trabalho-paralelo.md`, `processos/entrega.md` e `processos/planejamento.md` mudam.
+## [0.20.0] - 2026-12-22
+
+Troca de IA no meio da tarefa, com registro de qual IA fez o quê; plano conferido antes do código; fechamento que funciona no Windows; correção de campo do `motor_fisica_bolas` (nota de 20/12/2026, TASK-SPIKE-028 de lá) e skills sob demanda. Esta versão aparece no ATENCAO, porque `nucleo.md`, `processos/tarefa.md`, `processos/trabalho-paralelo.md`, `processos/entrega.md` e `processos/planejamento.md` mudam.
 
 ### Adicionado
 - **`node mentor.mjs passagem [<ID>]`: troca de IA no meio da tarefa.** Quem chega roda, e não depende de quem saiu, que pode ter ficado sem tokens. Mostra o que está sem commit, o que o humano autorizou, itens do plano sem mudança e arquivos fora dele (a mesma conta do `finalizar`), critérios que faltam, gates vencidos por código mudado depois, skills do plano e próximo passo. Da pasta principal, diz em que worktree cada tarefa está, inclusive a que nunca foi commitada. `task retomar` já imprime a passagem, e o `doctor` aponta para ela.

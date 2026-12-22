@@ -8,7 +8,7 @@ perguntar, e registra tudo de forma rastreavel.
 Na raiz do projeto que vai usar o pacote:
 
 ```bash
-npm i -D github:thiagoroddev/mentor-agent#v0.19.3
+npm i -D github:thiagoroddev/mentor-agent#v0.20.0
 npx mentor instalar        # copia .mentor/ e mentor.mjs para a raiz
 node mentor.mjs init       # cria docs-mentor/, sem tocar na docs/ do aplicativo
 ```
@@ -32,18 +32,18 @@ a IA le' `.mentor/` como arquivo, e o projeto versiona as convencoes dele ao lad
 isso em vez de estourar.
 
 A versao instalada fica gravada em `docs-mentor/contexto.json`, senao o relatorio de campo nao consegue
-dizer *"isto aconteceu com a 0.19.3"*.
+dizer *"isto aconteceu com a 0.20.0"*.
 
 ### Atualizar uma instalacao existente
 
 Atualizar a versao e' Light (nucleo §5, dependencia de desenvolvimento): sem tarefa e sem os gates do produto.
 
 ```bash
-npm i -D github:thiagoroddev/mentor-agent#v0.19.3
+npm i -D github:thiagoroddev/mentor-agent#v0.20.0
 npx mentor instalar --forcar
 node mentor.mjs gerar
 node mentor.mjs verificar
-# commit, com autorizacao: chore(light): atualizar mentor-agent para v0.19.3
+# commit, com autorizacao: chore(light): atualizar mentor-agent para v0.20.0
 ```
 
 Se o `instalar` avisar que a versao troca leis do projeto, leia `git diff -- .mentor/nucleo.md .mentor/processos/`
@@ -176,6 +176,17 @@ Onda 2 da organização da documentação (épico `TASK-CHORE-022`). Detalhe em 
 - **Remover o mentor:** roteiro na seção [Remover o mentor de um projeto](#remover-o-mentor-de-um-projeto).
 - **Correções de campo:** caminhos com acento e travessão no git, links com espaço na vista e no `verificar`, `instalar` pela raiz do projeto e arquivo de trabalho alheio no `finalizar`.
 - **Suíte completa verde de novo** (`TASK-CHORE-027`): os cenários que a validação de discordância da 0.18.0 barrava.
+
+### Troca de IA, plano conferido e fechamento no Windows (v0.20.0)
+
+Detalhe em [`CHANGELOG.md`](./CHANGELOG.md).
+
+- **`mentor passagem`:** a IA que chega vê onde a outra parou, o que está sem commit, o que o humano autorizou e o próximo passo, mesmo que a outra tenha ficado sem tokens. `task autorizar` e `task proximo` gravam o que antes só existia na conversa.
+- **Qual IA fez cada tarefa:** ferramenta, modelo e effort gravados pelos próprios comandos, e comparados no `relatorio-de-campo`.
+- **`plano conferir`:** o que o fechamento vai cobrar do plano aparece antes do código, e plano incompleto não recebe aprovação.
+- **Achados:** `task achado` grava na forma do núcleo §6, e o fechamento confere a forma inteira.
+- **Fechamento mais seguro:** para antes de apagar o que o git ignora, limpa depois do envio manual e termina certo de dentro do worktree no Windows.
+- **Catálogo de skills:** `mentor skills` mostra para que serve cada uma e a diferença entre as parecidas. As 12 de jogos abrem sob demanda.
 
 ### Habilidades de jogos e suíte isolada (v0.19.3)
 
