@@ -372,6 +372,22 @@ export interface Autorizacao {
 }
 
 /** O que a proxima sessao faz primeiro, escrito por quem estava executando. */
+/** Quem roda o comando. So' estes tres campos: nem conta, nem sessao. */
+export interface QuemTrabalha {
+  /** Ferramenta: claude, codex, antigravity... */
+  ia: string
+  modelo: string | null
+  effort: string | null
+}
+
+/** Um periodo de trabalho de uma IA na tarefa. Trocou de ferramenta, modelo ou effort, comeca outro. */
+export interface Autoria extends QuemTrabalha {
+  de: string
+  ate: string
+  /** Campos que vieram de 'task ia', e nao do ambiente. */
+  declarado?: Array<keyof QuemTrabalha>
+}
+
 export interface ProximoPasso {
   texto: string
   em: string
@@ -444,6 +460,8 @@ export interface Tarefa {
   /** Gravadas por 'task autorizar'; a passagem entre IAs le' daqui. */
   autorizacoes?: Autorizacao[]
   proximo_passo?: ProximoPasso | null
+  /** Gravada pelos comandos que andam a tarefa (autoria.ts), na ordem das trocas. */
+  autoria?: Autoria[]
   /** SPIKE que fechou mudando arquivo fora de `contexto.laboratorio.caminhos`, e por que (0.10.0). */
   produto_tocado_motivo?: string | null
   plano_ref?: PlanoRef | null
@@ -697,6 +715,8 @@ export interface Recusa {
   comando: string
   alvo: string
   impedimentos: string[]
+  /** Quem levou a recusa. Ausente nas gravadas antes da 0.20.0. */
+  por?: QuemTrabalha
 }
 
 export interface RegraDeTeto { padrao: string; teto: number }

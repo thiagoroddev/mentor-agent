@@ -13,6 +13,8 @@ import { join, relative } from 'node:path'
 import { agora, caminhoCorrespondeDeclaracao, caminhos, extrairCaminhosDeclarados, lerJson } from './arquivos.ts'
 import { resolverPlano, type PlanoResolvido } from './cmd-plano.ts'
 import { arquivosDaTarefa, arquivosEntreArvores, contaNoPlano, hashDaArvoreAtual, localizar, principalAFrente } from './cmd-tarefa.ts'
+import { avisoDosAchados } from './achados.ts'
+import { anotarAutoria, linhaDeAutoria } from './autoria.ts'
 import { faltasParaApresentar, linhasDaConferencia } from './conferir-plano.ts'
 import { atualizarTarefaAtomicamente } from './executor-gates.ts'
 import { lerPanorama, textoDoPanorama, versaoMaisNova, worktreesPorRamo, type Panorama, type TarefaAberta } from './panorama.ts'
@@ -60,6 +62,7 @@ export function autorizar(id: string, ato: string | undefined, frase: string | u
   atualizarTarefaAtomicamente(id, (t) => {
     t.autorizacoes = [...(t.autorizacoes ?? []), { ato: ato as AtoAutorizavel, em: agora().log, frase: dita, sobre }]
   })
+  anotarAutoria(id)
   console.log(`${id} · autorizacao gravada: ${ato}, "${dita}"`)
   for (const linha of plano?.linhas.slice(1) ?? []) console.log(linha)
 }
@@ -69,6 +72,7 @@ export function gravarProximoPasso(id: string, texto: string | undefined): void 
   exigirAberta(id, localizar(id).tarefa)
   const arvore_hash = hashDaArvoreAtual()
   atualizarTarefaAtomicamente(id, (t) => { t.proximo_passo = { texto: passo, em: agora().log, arvore_hash } })
+  anotarAutoria(id)
   console.log(`${id} · proximo passo gravado.`)
 }
 
@@ -77,6 +81,8 @@ export function lembrarDoPortao1(id: string): void {
   const { tarefa } = localizar(id)
   if (tarefa.estado !== 'em-execucao') return
   const { faltas } = faltasParaApresentar(tarefa)
+  const achados = avisoDosAchados(tarefa)
+  if (achados) console.log(`! ${achados}`)
   if (faltas.length) console.log(`! O plano tem ${faltas.length} falta(s) que barram o fechamento: ${COMANDO} plano conferir ${id}`)
   if (tarefa.autorizacoes?.some((a) => a.ato === 'executar')) return
   console.log(`! A aprovacao do plano nao esta gravada, e a proxima IA nao tem como saber dela: ${COMANDO} task autorizar ${id} executar --frase "<palavras do humano>"`)
@@ -139,6 +145,8 @@ function linhasDaTarefa(raiz: string, docs: string, ctx: Contexto, tarefa: Taref
   linhas.push(tarefa.estado === 'pausada'
     ? `Estado: pausada em ${tarefa.pausada_em ?? '?'}. Motivo: ${tarefa.pausa_motivo ?? 'não gravado'}`
     : `Estado: em execução desde ${tarefa.pausas?.at(-1)?.retomada_em ?? tarefa.iniciada_em ?? '?'}`)
+  const autoria = linhaDeAutoria(tarefa.autoria)
+  if (autoria) linhas.push(autoria)
   if (identidade) {
     linhas.push(`Ramo ${identidade.ramo ?? '(nenhum)'}, último commit ${git(raiz, 'log', '-1', '--format=%h de %cd: %s', '--date=format:%d/%m/%y %H:%M') || 'nenhum'}`)
     linhas.push(...linhasDoTrabalhoSemCommit(raiz, docs, tarefa.estado === 'em-execucao'))
@@ -187,6 +195,9 @@ function linhasDaTarefa(raiz: string, docs: string, ctx: Contexto, tarefa: Taref
   const gates = Object.entries(ctx.gates ?? {}).filter(([nome, g]) => g?.comando && nome !== 'validacao_manual')
     .map(([nome]) => ({ nome, ...situacaoDoGate(nome, tarefa.gates?.[nome], mudouDesde, valem) }))
   linhas.push(`GATES: ${gates.map((g) => g.texto).join(' · ') || 'nenhum declarado pelo projeto'}`)
+
+  const achados = avisoDosAchados(tarefa)
+  if (achados) linhas.push(`ACHADOS: ${achados}`)
 
   const skills = (plano.habilidades?.execucao ?? []).map((h) => h.nome).filter(Boolean)
   const adrs = adrsDoPlano(plano)

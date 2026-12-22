@@ -167,6 +167,7 @@ Quando múltiplas tarefas ou fatias rodam em paralelo em worktrees distintas ([`
    - **Quem chega** roda `mentor passagem`: onde parou, o que está sem commit, o que o humano autorizou, critérios e gates que faltam ou venceram, skills do plano e próximo passo. Vale mesmo que a outra IA tenha caído sem avisar. Item `NÃO GRAVADA` se pergunta ao humano, nunca se supõe.
    - **Durante a execução**, grave o que só existe na conversa: `task autorizar` a cada portão (núcleo §2) e o próximo passo com `--proximo "..."` em `task criterio`, `task gate` ou `task pausar` (ou `task proximo <ID> "..."`).
    - **Quem sai com tempo** pausa: `mentor task pausar <ID> --motivo "..." --proximo "..." --commit`. Sem tempo, nada a fazer: `mentor task retomar <ID>` também assume tarefa largada em execução, e recusa a cópia velha quando outro ramo tem versão mais nova.
+   - **Quem trabalhou** (ferramenta, modelo e effort) os comandos gravam sozinhos na tarefa. Se um deles disser que não identificou o modelo, responda uma vez com `task ia <ID> --modelo "..." --effort <nivel>`; não sabe o seu, não invente.
    - Só uma IA por pasta: confirme com o humano que a anterior parou. Depois leia o plano em `docs-mentor/tarefas/abertas/<ID>.md` (CP-01).
    - O ID da tarefa, nome da branch e contratos firmados permanecem inalterados.
 

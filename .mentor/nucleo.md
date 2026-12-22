@@ -123,7 +123,8 @@ nunca precisa de permissão; corrigir sempre precisa.
 5. Gate que existe e não checa nada
 
 A lista é fechada de propósito: sem ela, "seja proativo" vira ruído ou silêncio conforme o dia, e o
-humano aprende a ignorar a seção. O aviso vai para o registro da tarefa, nunca só para o chat. Nada
+humano aprende a ignorar a seção. O aviso vai para o registro da tarefa, nunca só para o chat:
+`node mentor.mjs task achado <ID>` grava na forma que o fechamento aceita. Nada
 encontrado é resposta legítima, e se escreve. Risco que o humano já recusou por escrito não volta.
 
 ## 7 · Gates

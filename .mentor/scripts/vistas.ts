@@ -2,6 +2,7 @@ import { agora, caminhos, escreverJson, escreverTexto, existe, lerData, lerJson,
 import { existsSync, readdirSync, unlinkSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { estadoDaRevisaoGeral } from './revisao-geral.ts'
+import { quemRoda } from './quem-roda.ts'
 import type { Contexto, DividaTecnica, Invariante, Recusa, ReferenciaExterna, Requisito, RiscoAceito, Tarefa } from './tipos.ts'
 
 const AVISO = '<!-- Gerado por `node mentor.mjs gerar`. Nao edite a mao: a proxima geracao sobrescreve. -->'
@@ -92,7 +93,7 @@ export function carregarRecusas(): Recusa[] {
  */
 export function registrarRecusa(comando: string, alvo: string, impedimentos: string[]): void {
   const c = caminhos()
-  const nova: Recusa = { quando: agora().log, comando, alvo, impedimentos }
+  const nova: Recusa = { quando: agora().log, comando, alvo, impedimentos, por: quemRoda() }
   const linhaNova = JSON.stringify(nova) + '\n'
 
   if (existe(c.recusas)) {

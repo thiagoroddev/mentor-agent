@@ -2,12 +2,13 @@ import { join } from 'node:path'
 import { agora, caminhos, diasDesde, escreverTexto, existe, lerJson, lerTexto } from './arquivos.ts'
 import { lerInventario } from './cmd-regras.ts'
 import { tetos } from './cmd-verificar.ts'
+import { problemasDosAchados } from './achados.ts'
 import {
   carregarContexto, carregarDividas, carregarRecusas, carregarRequisitos, carregarRiscos,
   carregarTarefas, riscoVencido,
 } from './vistas.ts'
 import { FASES, MARCADOR } from './tipos.ts'
-import type { Tarefa } from './tipos.ts'
+import type { QuemTrabalha, Recusa, Tarefa } from './tipos.ts'
 
 /**
  * Relatorio de campo: como a melhoria volta ao pacote sem o projeto virar projeto sobre o pacote.
@@ -104,6 +105,8 @@ export function relatorioDeCampo(flags: Record<string, string | undefined> = {})
   l.push(...(achados.length
     ? tabela(['Destino', 'Vezes'], contar(achados.map((a) => a.destino)).map(([d, n]) => [d, String(n)]))
     : ['Nenhum achado registrado.']))
+  const tortos = achados.filter((a) => problemasDosAchados({ achados: [a] } as unknown as Tarefa).length).length
+  if (tortos) l.push('', `**${tortos} de ${achados.length}** fora da forma do nucleo §6 (classe, descricao, destino, ref). \`task achado\` grava na forma certa.`)
   l.push('')
 
   l.push('### A.6 Divida tecnica e risco aceito', '')
@@ -156,6 +159,8 @@ export function relatorioDeCampo(flags: Record<string, string | undefined> = {})
     }
   }
 
+  l.push('### A.11 Qual IA trabalhou', '', ...porIA(tarefas, recusas), '')
+
   // A ancora pode ser tarefa OU fase, e a fase existe por um motivo medido: **todo o atrito da
   // adocao acontece antes da primeira tarefa.** Exigindo so' ID de tarefa, a parte B nao alcancava
   // nada da inicializacao, e cinco defeitos reais so' sobreviveram porque cairam em A.10 como texto
@@ -193,6 +198,25 @@ export function relatorioDeCampo(flags: Record<string, string | undefined> = {})
   console.log('A parte B se escreve em docs-mentor/atrito-de-campo.md, que este comando nunca sobrescreve.')
   console.log('Leve o relatorio ao repositorio do pacote. Ele nao cria tarefa em lugar nenhum.')
   return 0
+}
+
+/**
+ * Uma linha por ferramenta, modelo e effort. A tarefa conta uma vez em cada combinacao que mexeu nela, entao a
+ * soma passa do total quando houve troca. Tarefa e recusa de antes da 0.20.0 nao dizem quem foi: ficam fora.
+ */
+export function porIA(tarefas: Tarefa[], recusas: Recusa[]): string[] {
+  const chave = (q: QuemTrabalha): string => [q.ia, q.modelo ?? '-', q.effort ?? '-'].join(' | ')
+  const comAutoria = tarefas.filter((t) => t.autoria?.length)
+  if (!comAutoria.length) return ['Nenhuma tarefa com autoria gravada: ela comeca na 0.20.0.']
+  const trabalhou = new Map(contar(comAutoria.flatMap((t) => [...new Set(t.autoria!.map(chave))])))
+  const recusada = new Map(contar(recusas.filter((r) => r.por).map((r) => chave(r.por!))))
+  const chaves = [...new Set([...trabalhou.keys(), ...recusada.keys()])]
+  const trocas = comAutoria.filter((t) => new Set(t.autoria!.map((a) => a.ia)).size > 1).length
+  return [
+    ...tabela(['IA', 'Modelo', 'Effort', 'Tarefas', 'Recusas'], chaves.map((k) => [k, String(trabalhou.get(k) ?? 0), String(recusada.get(k) ?? 0)])),
+    '', `${trocas} de ${comAutoria.length} tarefa(s) passaram por mais de uma ferramenta. Recusa nao mede qualidade sozinha: quem pega`,
+    'tarefa maior leva mais.',
+  ]
 }
 
 /**

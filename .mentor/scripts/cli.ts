@@ -2,6 +2,8 @@
 import { inicializar } from './cmd-init.ts'
 import { anexar, criterio, fila, finalizar, iniciar, localizar, nova, pausar, retomar, validar } from './cmd-tarefa.ts'
 import { linhasDaConferencia } from './conferir-plano.ts'
+import { registrarAchado } from './achados.ts'
+import { anotarAutoria, declararAutoria } from './autoria.ts'
 import { absorver, cancelar, desvincular, fatiar, guardar, listarReserva, puxar } from './cmd-fila.ts'
 import { adicionarFerramenta } from './cmd-stack.ts'
 import { verificar } from './cmd-verificar.ts'
@@ -61,6 +63,10 @@ mentor <comando>
                                        grava a autorizacao dada na conversa, com as palavras do humano
   task proximo <ID> "..."              grava o que fazer primeiro ao continuar (ou --proximo "..." em
                                        task gate, gates, criterio e pausar)
+  task achado <ID> --classe <1-5> --descricao "..." --destino <tarefa|divida_tecnica|risco_aceito|descartado>
+       --ref "..."                     grava um achado do nucleo §6 na forma certa, em tarefa aberta
+  task ia <ID> --modelo "..." --effort <nivel> [--ferramenta <nome>]
+                                       a IA diz o que o mentor nao identificou sozinho sobre ela
   task pausar <ID> --motivo "..."      pausa tarefa em execucao, liberando slot [--commit --bloqueada-por <IDs>]
   task retomar <ID>                    retoma tarefa pausada, ou largada em execucao [--forcar] [--sem-merge]
                                        (recusa se o ramo principal avancou: merge antes, nunca rebase)
@@ -151,6 +157,7 @@ function lerArgumentos(args: string[]): {
 /** Criterio e gate sao os pontos em que a tarefa anda: e' onde se grava o que a proxima IA precisa. */
 function registrarAndamento(id: string, flags: Record<string, string | undefined>): number {
   if (flags.proximo) gravarProximoPasso(id, flags.proximo)
+  anotarAutoria(id)
   lembrarDoPortao1(id)
   return 0
 }
@@ -334,7 +341,13 @@ function principal(argv: string[]): number {
         if (!liberar && (!Number.isInteger(posicao) || posicao < 1)) throw new Error('Use: mentor task fila <ID> <posicao> | mentor task fila <ID> --soltar')
         fila(id, posicao, liberar); return 0
       }
-      if (sub === 'revisar') return revisar(id, flags)
+      if (sub === 'revisar') {
+        const codigo = revisar(id, flags)
+        if (flags.registrar && codigo === 0) anotarAutoria(id)
+        return codigo
+      }
+      if (sub === 'achado') { registrarAchado(id, flags); return 0 }
+      if (sub === 'ia') { declararAutoria(id, flags); return 0 }
       if (sub === 'finalizar') { finalizar(id, flags); return process.exitCode === 1 ? 1 : 0 }
       if (sub === 'gates') {
         const codigo = executarGatesDaTarefa(id, flags)

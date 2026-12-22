@@ -9,6 +9,7 @@
       "iniciada_em",
       "commit_base",
       "concluida_em",
+      "autoria",
       "arquivo",
       "gates.*.executado_em",
       "gates.*.comando",
@@ -202,7 +203,7 @@
     "destino": "tarefa | divida_tecnica | risco_aceito | descartado",
     "ref": "o ID criado, ou o motivo do descarte. Nunca vazio."
   },
-  "achados_nota": "Achado nao sobrevive ao fechamento: 'task finalizar' recusa achado sem destino. Nao existe achado pendente.",
+  "achados_nota": "Grave com 'task achado <ID>', que confere a forma. 'task finalizar' recusa achado fora dela ou sem destino: nao existe achado pendente. Achado de revisao de codigo tem outra forma e vai em 'task revisar --registrar'.",
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
@@ -214,6 +215,8 @@
   "autorizacoes_nota": "Gravadas por 'task autorizar <ID> <executar|finalizar|push> --frase': { ato, em, frase, sobre }. A frase e' do humano, sem dado pessoal; 'sobre' diz se o plano ou o codigo mudou depois.",
   "proximo_passo": null,
   "proximo_passo_nota": "Gravado por 'task proximo' ou --proximo: { texto, em, arvore_hash }. Lido por 'mentor passagem'.",
+  "autoria": [],
+  "autoria_nota": "Gravada pelos comandos que andam a tarefa, um periodo por troca: { ia, modelo, effort, de, ate, declarado?: [campos ditos pela IA] }. So' ferramenta, modelo e effort; nunca conta, sessao ou pessoa. O que o mentor nao le' sozinho, a IA diz com 'task ia'.",
   "memoria_operacional": null,
   "memoria_operacional_nota": "Memoria operacional extraida literalmente do bloco mentor:memoria da narrativa no encerramento: { resultado, aprendizados: [...], limites_conhecidos: [...] }.",
   "tipos_nota": "SPIKE e' exploracao declarada: responde uma pergunta, e' descartavel, e nao exige criterio com teste. Existe para a exploracao nao se disfarcar de tarefa normal."
