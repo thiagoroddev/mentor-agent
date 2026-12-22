@@ -44,7 +44,7 @@ O Mentor adota a prática de **planejamento em ondas sucessivas**:
   1. Inspecione o código implementado e os aprendizados deixados pelas fatias concluídas.
   2. Carregue as decisões arquiteturais vigentes e as habilidades especializadas pertinentes.
   3. Atualize arquivos tocados, critérios de aceite, riscos e avaliação de modelo/effort.
-  4. Apresente as mudanças materiais ao operador humano para autorização explícita no Portão 1.
+  4. Rode `plano conferir <ID>` e apresente as mudanças materiais ao humano para autorização no Portão 1.
 
 ---
 

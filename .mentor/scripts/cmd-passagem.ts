@@ -13,6 +13,7 @@ import { join, relative } from 'node:path'
 import { agora, caminhoCorrespondeDeclaracao, caminhos, extrairCaminhosDeclarados, lerJson } from './arquivos.ts'
 import { resolverPlano, type PlanoResolvido } from './cmd-plano.ts'
 import { arquivosDaTarefa, arquivosEntreArvores, contaNoPlano, hashDaArvoreAtual, localizar, principalAFrente } from './cmd-tarefa.ts'
+import { faltasParaApresentar, linhasDaConferencia } from './conferir-plano.ts'
 import { atualizarTarefaAtomicamente } from './executor-gates.ts'
 import { lerPanorama, textoDoPanorama, versaoMaisNova, worktreesPorRamo, type Panorama, type TarefaAberta } from './panorama.ts'
 import { identidadeDoWorktree, listarReservas, pastaDePosse, type IdentidadeDoWorktree } from './posse-de-execucao.ts'
@@ -50,11 +51,17 @@ export function autorizar(id: string, ato: string | undefined, frase: string | u
   const dita = textoCurto(frase, `Falta --frase com as palavras do humano. Autorizacao sem o que ele disse e' deducao. ${uso}`)
   const { tarefa } = localizar(id)
   exigirAberta(id, tarefa)
+  const plano = ato === 'executar' ? linhasDaConferencia(tarefa) : null
+  // Antes de gravar, para a aprovacao valer para o plano completo e nao para o que ainda vai mudar.
+  if (plano && !plano.pronto) {
+    throw new Error([...plano.linhas, 'Nada foi gravado. Complete e rode o mesmo comando de novo, com a mesma frase. Se completar mudou arquivos, criterios, dependencias ou impacto, mostre a diferenca ao humano antes.'].join('\n'))
+  }
   const sobre = ato === 'executar' ? digestDoPlano(resolverPlano(tarefa)) : hashDaArvoreAtual()
   atualizarTarefaAtomicamente(id, (t) => {
     t.autorizacoes = [...(t.autorizacoes ?? []), { ato: ato as AtoAutorizavel, em: agora().log, frase: dita, sobre }]
   })
   console.log(`${id} · autorizacao gravada: ${ato}, "${dita}"`)
+  for (const linha of plano?.linhas.slice(1) ?? []) console.log(linha)
 }
 
 export function gravarProximoPasso(id: string, texto: string | undefined): void {
@@ -66,9 +73,12 @@ export function gravarProximoPasso(id: string, texto: string | undefined): void 
 }
 
 /** Chamado depois dos comandos que so' acontecem com o plano ja aprovado: e' quando da' para cobrar. */
-export function lembrarDaAprovacao(id: string): void {
+export function lembrarDoPortao1(id: string): void {
   const { tarefa } = localizar(id)
-  if (tarefa.estado !== 'em-execucao' || tarefa.autorizacoes?.some((a) => a.ato === 'executar')) return
+  if (tarefa.estado !== 'em-execucao') return
+  const { faltas } = faltasParaApresentar(tarefa)
+  if (faltas.length) console.log(`! O plano tem ${faltas.length} falta(s) que barram o fechamento: ${COMANDO} plano conferir ${id}`)
+  if (tarefa.autorizacoes?.some((a) => a.ato === 'executar')) return
   console.log(`! A aprovacao do plano nao esta gravada, e a proxima IA nao tem como saber dela: ${COMANDO} task autorizar ${id} executar --frase "<palavras do humano>"`)
 }
 
@@ -162,6 +172,9 @@ function linhasDaTarefa(raiz: string, docs: string, ctx: Contexto, tarefa: Taref
     ? `PLANO: ${itens.length - faltam.length} de ${itens.length} itens já têm mudança.${faltam.length ? ` Sem mudança: ${alguns(faltam.map((m) => extrairCaminhosDeclarados([m]).find((d) => /[./]/.test(d)) ?? cortar(m, 60)))}.` : ''}`
     : 'PLANO: ainda não escrito.')
   if (itens.length && fora.length) linhas.push(`  Fora do plano, e o finalizar vai cobrar: ${fora.length} arquivo(s): ${alguns(fora)}.`)
+
+  const { faltas } = itens.length ? faltasParaApresentar(tarefa) : { faltas: [] }
+  if (faltas.length) linhas.push(`  FALTA NO PLANO, e barra o fechamento: ${faltas.length}, a começar por: ${cortar(faltas[0]!)}. Lista: ${COMANDO} plano conferir ${id}`)
 
   // O indice e' o do plano, o mesmo que 'task criterio' recebe: numera antes de filtrar.
   const criterios = plano.criterios_aceite.map((c, i) => ({ c, i })).filter(({ c }) => c?.texto && !c.texto.includes(MARCADOR))

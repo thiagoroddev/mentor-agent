@@ -35,6 +35,11 @@ const mudarTarefa = (pasta: string, fn: (t: any) => void) => {
   fn(t);
   gravar(pasta, REGISTRO, JSON.stringify(t, null, 2));
 };
+/** So' plano completo recebe a aprovacao gravada (plano-no-portao.test.ts). */
+const completarPlano = (pasta: string) => mudarTarefa(pasta, (t) => {
+  t.plano.criterios_aceite[0] = { texto: "abre sem entregas", teste: "t0", evidencia: { comando: null, codigo_saida: 0, saida: "ok", executado_em: "20/12/26 12:00" } };
+  t.plano.discordancia = { o_que_faria_diferente: "Nada a objetar", o_que_preocupa: "Nada a objetar", o_que_existe_pronto_80_porcento: "Nenhuma" };
+});
 const commit = (pasta: string, msg: string) => { git(pasta, "add", "-A"); git(pasta, "commit", "-q", "-m", msg); };
 const linha = (saida: string, inicio: string) => saida.split("\n").find((l) => l.trim().startsWith(inicio)) ?? "";
 
@@ -106,13 +111,14 @@ describe("passagem entre IAs", () => {
 
   it("PAS-3: a aprovacao do plano passa com a frase do humano, e avisa se o plano mudou depois", com(({ pasta }) => {
     expect(mentor(pasta, "task", "criterio", ID, "1", "--saida", "ok").saida).toContain(`task autorizar ${ID} executar`);
+    completarPlano(pasta);
     expect(mentor(pasta, "task", "autorizar", ID, "executar", "--frase", "pode começar").status).toBe(0);
     const lembrete = mentor(pasta, "task", "criterio", ID, "2", "--saida", "ok", "--proximo", "ligar a soma na tela").saida;
     expect(lembrete.includes("task autorizar")).toBe(false);
     let s = passagem(pasta);
     expect(linha(s, "executar o plano")).toContain('"pode começar"');
     expect(linha(s, "executar o plano").includes("MUDOU")).toBe(false); // evidencia nova nao e' plano novo
-    expect(linha(s, "CRITÉRIOS")).toContain("2 de 2");
+    expect(linha(s, "CRITÉRIOS")).toContain("3 de 3");
     expect(linha(s, "PRÓXIMO PASSO, gravado")).toContain("ligar a soma na tela");
     mudarTarefa(pasta, (t) => t.plano.muda.push("src/outra.ts: surpresa"));
     s = passagem(pasta);

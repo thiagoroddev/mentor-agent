@@ -102,19 +102,21 @@ export function saidasVersionadas(ctx: Contexto, raiz: string = caminhos().raiz)
   return problemas
 }
 
-/**
- * O que o `finalizar` cobra da saida de um SPIKE com plano da 0.10.0. `importavel` exige teste de
- * contrato que resolve **e** registrado no contexto: o spike e' descartavel, o inventario fica.
- */
-export function problemasDaSaidaDoSpike(t: Tarefa, ctx: Contexto, raiz: string = caminhos().raiz): string[] {
-  const saida = t.plano.saida_do_laboratorio
+/** O que o plano de um SPIKE (0.10.0) precisa dizer da saida: o tipo e, se `importavel`, o que o produto importa. */
+export function problemasDaFormaDaSaida(t: Tarefa): string[] {
+  const saida = t.plano?.saida_do_laboratorio
   if (saida === undefined) return []
   if (!saida || !TIPOS_DE_SAIDA_DO_LABORATORIO.includes(saida.tipo as never)) {
     return [`plano.saida_do_laboratorio.tipo precisa ser ${TIPOS_DE_SAIDA_DO_LABORATORIO.map((x) => `"${x}"`).join(' ou ')}`]
   }
-  if (saida.tipo !== 'importavel') return []
+  return saida.tipo === 'importavel' && !saida.artefato?.trim() ? ['saida importavel sem "artefato": diga o que o produto importa'] : []
+}
+
+/** Saida `importavel` exige teste de contrato que resolve **e** registrado no contexto: o spike e' descartavel, o inventario fica. */
+export function problemasDoTesteDeContrato(t: Tarefa, ctx: Contexto, raiz: string = caminhos().raiz): string[] {
+  const saida = t.plano?.saida_do_laboratorio
+  if (saida?.tipo !== 'importavel') return []
   const problemas: string[] = []
-  if (!saida.artefato?.trim()) problemas.push('saida importavel sem "artefato": diga o que o produto importa')
   const teste = problemaDaReferenciaDeTeste(saida.teste_de_contrato, raiz)
   if (teste) {
     problemas.push(`saida importavel sem teste de contrato que resolve: ${teste}`)

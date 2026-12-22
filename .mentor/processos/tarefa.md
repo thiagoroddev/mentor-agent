@@ -78,6 +78,15 @@ O `mentor-agent` recusa planos que constroem do zero sem pesquisar o estado da a
 
 **Planejamento portátil e status derivado:** quando houver plano prévio aprovado ou importado (`mentor plano registrar` / `mentor plano importar`), vincule com `mentor task vincular-plano <ID> [<PLANO-ID> | --arquivo <path>]` para reutilizar critérios, contratos e referências sem duplicar a narrativa. Consulte o status derivado e integridade de revisão a qualquer momento com `mentor plano status`.
 
+### Conferir antes de apresentar
+
+`node mentor.mjs plano conferir <ID>` aplica ao plano as mesmas regras do `task finalizar` e separa:
+
+- **Falta no plano** (marcador, critério sem teste, discordância, composição da fatia, estado da arte em G/XG): complete antes de mostrar ao humano. `task autorizar <ID> executar` recusa enquanto faltar.
+- **Ainda não existe** (artefato de validação, teste de contrato, ADR): a própria tarefa vai produzir, e só o fechamento barra.
+
+Com método `tdd` ou `bdd`, também lembra de registrar o vermelho antes do código. `task iniciar` com plano já preenchido, `task criterio`, `task gate` e `passagem` avisam da falta sem barrar.
+
 ### Preservação Integral do Plano Técnico (implementation_plan na Narrativa)
 
 Para evitar desperdício de tokens com reescrita ou perda de profundidade técnica por resumos artificiais, o plano de implementação técnico detalhado gerado na sessão de planejamento (`implementation_plan.md` ou artefato equivalente) deve ser transferido **integralmente** para a narrativa da tarefa (`docs-mentor/tarefas/abertas/<ID>.md`).

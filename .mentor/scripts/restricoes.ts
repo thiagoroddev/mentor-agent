@@ -120,16 +120,27 @@ export function coletarRestricoesReconfirmadas(tarefas: Tarefa[]): RestricaoAgru
   }))
 }
 
-/**
- * Valida as restrições reavaliadas no momento de finalizar a tarefa.
- */
+/** Campos que faltam em cada restrição reavaliada do plano. */
+export function problemasDaFormaDasRestricoes(tarefa: Tarefa): string[] {
+  const problemas: string[] = []
+  for (const [i, r] of (tarefa.plano?.restricoes_reavaliadas ?? []).entries()) {
+    const onde = `plano.restricoes_reavaliadas[${i}]`
+    if (!r?.restricao?.trim()) { problemas.push(`${onde}: falta "restricao"`); continue }
+    if (!r.onde_foi_escrita?.trim()) problemas.push(`${onde} ("${r.restricao}"): falta "onde_foi_escrita"`)
+    if (!r.o_que_elimina_nesta_tarefa?.trim()) problemas.push(`${onde} ("${r.restricao}"): falta "o_que_elimina_nesta_tarefa"`)
+    if (typeof r.reconfirmada !== 'boolean') problemas.push(`${onde} ("${r.restricao}"): "reconfirmada" deve ser boolean (true/false)`)
+  }
+  return problemas
+}
+
+/** A ADR que a restrição reavaliada exige. Ela pode nascer na própria tarefa: só o fechamento barra. */
 export function validarRestricoesNoFechamento(
   tarefa: Tarefa,
   todasTarefas: Tarefa[],
   c: Caminhos,
 ): string[] {
   const impedimentos: string[] = []
-  const lista = tarefa.plano.restricoes_reavaliadas
+  const lista = tarefa.plano?.restricoes_reavaliadas
   if (!lista || lista.length === 0) return impedimentos
 
   const reconfirmadasPassadas = coletarRestricoesReconfirmadas(
@@ -138,20 +149,7 @@ export function validarRestricoesNoFechamento(
 
   for (let i = 0; i < lista.length; i++) {
     const r = lista[i]!
-    if (!r.restricao || !r.restricao.trim()) {
-      impedimentos.push(`plano.restricoes_reavaliadas[${i}]: falta "restricao"`)
-      continue
-    }
-    if (!r.onde_foi_escrita || !r.onde_foi_escrita.trim()) {
-      impedimentos.push(`plano.restricoes_reavaliadas[${i}] ("${r.restricao}"): falta "onde_foi_escrita"`)
-    }
-    if (!r.o_que_elimina_nesta_tarefa || !r.o_que_elimina_nesta_tarefa.trim()) {
-      impedimentos.push(`plano.restricoes_reavaliadas[${i}] ("${r.restricao}"): falta "o_que_elimina_nesta_tarefa"`)
-    }
-    if (typeof r.reconfirmada !== 'boolean') {
-      impedimentos.push(`plano.restricoes_reavaliadas[${i}] ("${r.restricao}"): "reconfirmada" deve ser boolean (true/false)`)
-      continue
-    }
+    if (!r?.restricao?.trim() || typeof r.reconfirmada !== 'boolean') continue
 
     // Se desmarcada (reconfirmada: false), a restrição caiu -> exige ADR duradoura
     if (r.reconfirmada === false) {
