@@ -1,6 +1,11 @@
 ---
 name: test-design
 description: Engenharia de testes, metodologia TDD prática, testes de caracterização antes de refatorar, estrutura AAA e validação discriminatória de contratos.
+metadata:
+  grupo: código
+  carga: sempre
+  serve-para: Escolher e escrever testes que falham quando o código quebra.
+  diferenca: Trata do teste em si. Rodar os testes na esteira é `github-ci`; provar que a simulação repete o resultado é `determinismo-e-replay`.
 ---
 
 # Habilidade · Engenharia de Testes, TDD e Caracterização

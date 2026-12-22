@@ -1,6 +1,11 @@
 ---
 name: ui-input-e-hud-em-jogos
 description: Teclado, atalhos, foco, HUD, placar, fontes, layout desktop/celular, flags de linha de comando e áudio de jogos, com as armadilhas reais de layout de teclado (ABNT2), texto que pisca, glifo ausente, catálogo de atalhos desatualizado e pausa ambígua. Use ao criar controles, atalhos, HUD, menus, painéis de opções, flags de CLI ou som de jogo.
+metadata:
+  grupo: jogos
+  carga: sob-demanda
+  serve-para: Criar teclas, atalhos, placar, menus, opções e som de jogo.
+  diferenca: Trata de dentro do jogo. Tela de site ou aplicativo é `ui-design`.
 ---
 
 # Habilidade · UI, input e HUD em jogos

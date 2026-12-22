@@ -355,8 +355,8 @@ Titulo com espaco vai entre aspas, no PowerShell e no cmd igual: `--titulo "text
 | `docs-mentor/rascunhos/` | gaveta livre para prototipos, pesquisas e anotacoes |
 | `.mentor/nucleo.md` | as leis do mentor. Vai inteiro, gerado, dentro do `AGENTS.md` |
 | `AGENTS.md` · `CLAUDE.md` · `GEMINI.md` | o que as ferramentas de IA carregam sozinhas; o nucleo vem no `AGENTS.md` |
-| `.mentor/skills/` | catalogo de 8 habilidades nativas de apoio (`github-ci`, `ui-design`, `revisao`, etc.) |
-| `.agents/skills/` · `.claude/skills/` | copias geradas das skills do pacote e de `docs-mentor/skills/`. Edite a fonte |
+| `.mentor/skills/` | 24 habilidades de apoio (`github-ci`, `ui-design`, `revisao`, jogos etc.), cada uma com ficha de catalogo |
+| `.agents/skills/` · `.claude/skills/` | copias geradas das skills do pacote e de `docs-mentor/skills/`, mais o `catalogo-de-skills`. Edite a fonte |
 | `.mentor/processos/` | como conduzir o trabalho (`tarefa.md`, `entrega.md`). Carregados por gatilho |
 | `.mentor/guia/` | 13 areas de orientacao. Consultadas por lacuna, nunca inteiras |
 | `.mentor/esquemas/` | a forma dos JSON, com os valores possiveis de cada campo |

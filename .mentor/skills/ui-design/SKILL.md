@@ -1,6 +1,11 @@
 ---
 name: ui-design
 description: Decomposição de interfaces (novas ou existentes), inventário de reuso, primitivas vs componentes de domínio, especificação dos 4 estados de UI e preservação de comportamento e acessibilidade.
+metadata:
+  grupo: interface e diagramas
+  carga: sempre
+  serve-para: Decompor tela de site ou aplicativo em componentes, com os quatro estados e acessibilidade.
+  diferenca: Trata de site e aplicativo. HUD, atalhos e menus dentro de jogo são `ui-input-e-hud-em-jogos`.
 ---
 
 # Habilidade · UI Design: Da Descoberta aos Componentes

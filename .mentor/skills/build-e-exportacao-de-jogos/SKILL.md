@@ -1,6 +1,11 @@
 ---
 name: build-e-exportacao-de-jogos
 description: Builds e exportações de jogos (desktop, Android, web) em Godot, Unity, Unreal e Bevy com o que funciona no editor e quebra no executável: stripping de shaders, assets só por caminho, cache de PSO, caminhos relativos, SDKs Android, chaves, configurações salvas, memória do linker e worktrees. Use ao exportar, empacotar, automatizar build headless ou investigar "no editor funciona".
+metadata:
+  grupo: jogos
+  carga: sob-demanda
+  serve-para: Gerar o executável do jogo e resolver o que funciona no editor e quebra fora dele.
+  diferenca: Trata de empacotar. Rodar bem no navegador é `jogos-na-web-webgpu-webgl`; esteira de CI é `github-ci`.
 ---
 
 # Habilidade · Build e exportação de jogos

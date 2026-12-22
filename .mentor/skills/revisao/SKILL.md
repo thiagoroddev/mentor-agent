@@ -1,6 +1,11 @@
 ---
 name: revisao
 description: Revisão de código ou de mudança pelo processo do mentor-agent. Use sempre que pedirem para revisar, fazer review, code review, /review, /code-review, auditar um diff ou dar parecer sobre uma alteração, antes de usar a revisão nativa da ferramenta.
+metadata:
+  grupo: processo
+  carga: sempre
+  serve-para: Revisar código ou uma mudança e dar o veredito.
+  diferenca: Olha o código. Para conferir README e documentos contra o código, use `revisao-de-documentacao`.
 ---
 
 # Revisão pelo processo do mentor

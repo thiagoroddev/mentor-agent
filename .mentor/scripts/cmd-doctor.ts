@@ -390,7 +390,7 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
   if (fase && EXIGE_VERSIONAMENTO.includes(fase)) {
     const v = ctx['versionamento'] as Record<string, unknown> | undefined
     // Chaves com padrao no esquema (opcoes, nao declaracao) nao contam: com elas, nada seria "nao declarado".
-    const COM_PADRAO = ['esteira_barra', 'worktree_por_tarefa', 'fechar_inclui_push']
+    const COM_PADRAO = ['esteira_barra', 'worktree_por_tarefa', 'fechar_inclui_push', 'ignorados_descartaveis']
     const declaraveis = Object.entries(v ?? {}).filter(([k]) => !k.startsWith('_') && !COM_PADRAO.includes(k))
     const nulos = declaraveis.filter(([, x]) => x === null).map(([k]) => k)
     if (!v || nulos.length === declaraveis.length) {

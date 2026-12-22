@@ -1,6 +1,11 @@
 ---
 name: cameras-secundarias-e-render-to-texture
 description: Câmeras secundárias, picture-in-picture, telas de TV no cenário, retrovisores e render-to-texture em jogos (Bevy, Godot, Unity, Unreal, Babylon) sem dobrar o custo do quadro nem gerar imagem preta, UI na câmera errada ou contraste perdido. Use ao criar PiP, monitor/TV dentro da cena, minimapa, câmera de replay ou várias câmeras ao vivo.
+metadata:
+  grupo: jogos
+  carga: sob-demanda
+  serve-para: Criar câmera extra, como TV no cenário, retrovisor, minimapa ou quadro dentro do quadro.
+  diferenca: Trata de mais de uma câmera ao mesmo tempo. Luz e efeitos da câmera principal são `iluminacao-e-pos-pbr`; placar e menus são `ui-input-e-hud-em-jogos`.
 ---
 
 # Habilidade · Câmeras secundárias e render-to-texture

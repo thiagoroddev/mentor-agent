@@ -1,6 +1,11 @@
 ---
 name: planejamento
 description: Entender o problema, descobrir stack e padrões, selecionar decisões (ADRs), reuso e habilidades, avaliar complexidade/modelo/effort e estruturar entregas e fatias em ondas.
+metadata:
+  grupo: processo
+  carga: sempre
+  serve-para: Entender o problema e montar o plano antes de codar, de uma tarefa ou de um épico.
+  diferenca: Dúvida técnica que só um experimento responde é `spike-e-investigacao`. Decisão já tomada no projeto se consulta, não se planeja de novo.
 ---
 
 # Habilidade · Planejamento e Estruturação de Trabalho

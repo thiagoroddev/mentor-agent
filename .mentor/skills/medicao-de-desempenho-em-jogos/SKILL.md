@@ -1,6 +1,11 @@
 ---
 name: medicao-de-desempenho-em-jogos
 description: Medir FPS, tempo de quadro, 1% low e engasgos de jogos (desktop, web, Android) sem enganos de VSync, compositor, aba escondida, build debug, aquecimento de shaders ou máquina ocupada; e otimizar com base em medida. Use ao criar benchmark, comparar engines/presets, investigar queda de FPS ou otimizar render.
+metadata:
+  grupo: jogos
+  carga: sob-demanda
+  serve-para: Medir FPS e engasgos sem engano e otimizar com base na medida.
+  diferenca: Trata de velocidade. Defeito que não é lentidão é `diagnostico-de-bugs-em-jogos`; logs e métricas de sistema são `observabilidade-logs`.
 ---
 
 # Habilidade · Medição de desempenho em jogos

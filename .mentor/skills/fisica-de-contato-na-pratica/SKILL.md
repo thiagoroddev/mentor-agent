@@ -1,6 +1,11 @@
 ---
 name: fisica-de-contato-na-pratica
 description: Contato e colisão em física de jogos (bolas, paredes, cantos, peças móveis, corpos articulados, pilhas densas) com as armadilhas reais de solver de penalidade, ganho de energia, túnel, contato enterrado e calibração de materiais. Use ao escrever ou depurar colisão, quique, atrito, rolamento ou ao calibrar materiais.
+metadata:
+  grupo: jogos
+  carga: sob-demanda
+  serve-para: Escrever e calibrar colisão, quique, atrito e pilhas sem atravessar parede nem ganhar energia.
+  diferenca: Trata de como os corpos se tocam. Resultado que muda entre máquinas é `determinismo-e-replay`.
 ---
 
 # Habilidade · Física de contato na prática

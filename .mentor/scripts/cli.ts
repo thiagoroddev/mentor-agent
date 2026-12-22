@@ -26,7 +26,7 @@ import { importarPlano, listarPlanos, registrarPlano, statusPlano, vincularPlano
 import { listarPatches, registrarPatch, registrarTodosPatches } from './cmd-patches.ts'
 import { executarGateDaTarefa, executarGatesDaTarefa } from './executor-gates.ts'
 import { regenerarTudo } from './vistas.ts'
-import { gerarCarregamento, migrarEntrada } from './entrada.ts'
+import { gerarCarregamento, listarSkills, migrarEntrada } from './entrada.ts'
 
 const AJUDA = `
 mentor <comando>
@@ -76,6 +76,8 @@ mentor <comando>
                                        arquivo de trabalho que nao e codigo nem configuracao
        [--motivo-artefatos-locais "..."] justificativa obrigatoria da exclusao explicita
        [--produto-tocado "..."]        spike que mudou arquivo fora do laboratorio, e por que
+       [--descartar-ignorados]         o worktree sai com o que o git ignora e so existe nele; sem a flag, o
+                                       fechamento para e lista (so com autorizacao do mantenedor)
   plano [registrar|importar|listar|status] plano portatil (versao, revisao SHA-256 e contrato)
        registrar --arquivo <caminho> [--secao <id>] [--titulo <titulo>]
        importar --arquivo <origem> --destino <destino> [--forcar]
@@ -111,6 +113,7 @@ mentor <comando>
        resolver <REV-ID-Bxx|AUD-ID-Bxx> decide o destino do achado
             --destino tarefa|divida_tecnica|risco_aceito|descartado --ref "..."
   gerar                                regenera as vistas em Markdown, o nucleo no AGENTS.md e as copias das skills
+  skills [termo]                       catalogo: para que serve cada skill e a diferenca entre as parecidas
   entrada migrar                       leva CLAUDE.md, AGENTS.md, GEMINI.md e skills de instalacao antiga ao modelo novo
 `
 
@@ -190,6 +193,7 @@ function principal(argv: string[]): number {
       throw new Error(`Subcomando de patch desconhecido: "${sub}". Use: mentor patch [listar|registrar|registrar-todos|conferir]`)
     }
     case 'gerar': regenerarTudo(); console.log('Vistas regeneradas.'); return gerarCarregamento()
+    case 'skills': return listarSkills(posicionais.join(' ') || undefined)
     case 'entrada':
       if (posicionais[0] === 'migrar') return migrarEntrada()
       throw new Error('Use: mentor entrada migrar')

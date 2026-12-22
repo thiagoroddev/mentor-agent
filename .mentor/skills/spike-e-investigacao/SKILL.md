@@ -1,6 +1,11 @@
 ---
 name: spike-e-investigacao
 description: Roteiro estruturado para tarefas SPIKE, provas de conceito técnicas e diagnóstico sistemático de bugs com teste de reprodução mínimo.
+metadata:
+  grupo: processo
+  carga: sempre
+  serve-para: Responder uma dúvida técnica com tempo limitado, ou achar a causa de um bug com teste mínimo.
+  diferenca: Vale para qualquer software. Defeito de física, render ou captura em jogo tem os erros já vividos em `diagnostico-de-bugs-em-jogos`.
 ---
 
 # Habilidade · Spikes e Diagnóstico Sistemático

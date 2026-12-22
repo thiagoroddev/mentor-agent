@@ -1,6 +1,11 @@
 ---
 name: seguranca-privacidade
 description: Analise ameaças, identidade, permissões, segredos e ciclo de dados pessoais; use quando uma tarefa tocar segurança ou privacidade de software.
+metadata:
+  grupo: código
+  carga: sempre
+  serve-para: Analisar ameaça, login, permissão, segredo e dado pessoal.
+  diferenca: Trata do código e dos dados. Configurar as proteções do repositório no GitHub é `github-ci`.
 ---
 
 # Habilidade · Segurança e privacidade de software

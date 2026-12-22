@@ -10,8 +10,8 @@
  */
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, readlinkSync } from 'node:fs'
-import { resolve, sep } from 'node:path'
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync } from 'node:fs'
+import { join, relative, resolve, sep } from 'node:path'
 
 const git = (cwd: string, ...args: string[]) => {
   const r = spawnSync('git', args, { cwd, encoding: 'utf8' })
@@ -194,11 +194,106 @@ export function encerrarProcessosDaPasta(pasta: string): number[] {
   return alvos
 }
 
+/** O que um comando refaz sozinho: dependencias, caches de ferramenta e os logs do proprio mentor. */
+const REFAZIVEIS = ['node_modules', '__pycache__', '.mentor-saidas', '.DS_Store', 'Thumbs.db', '*.tsbuildinfo']
+
+/** Acima disso a pasta nao e' percorrida ate' o fim: o tamanho vira "mais de", e a comparacao, "diferente". */
+const LIMITE_DE_ARQUIVOS = 20_000
+
+export interface IgnoradoEmRisco { caminho: string; arquivos: number; bytes: number; parcial: boolean }
+export interface OpcoesDeIgnorados { descartar?: boolean; descartaveis?: string[] }
+
+/** `dist` casa a pasta com esse nome em qualquer nivel; `a/b` casa o caminho e o que ha dentro; `*.log`, o final. */
+const casaPadrao = (caminho: string, padrao: string): boolean => {
+  const p = padrao.trim().replace(/\\/g, '/').replace(/^\/|\/$/g, '')
+  if (!p) return false
+  if (p.startsWith('*.')) return caminho.endsWith(p.slice(1))
+  return p.includes('/') ? caminho === p || caminho.startsWith(`${p}/`) : caminho.split('/').includes(p)
+}
+
+/** Arquivos comuns da pasta. Atalho (link ou juncao) fica de fora: o git apaga o atalho, nunca o destino. */
+function arquivosDe(caminho: string): { arquivos: string[]; parcial: boolean } {
+  const arquivos: string[] = []
+  const fila = [caminho]
+  while (fila.length) {
+    const atual = fila.pop()!
+    const st = lstatSync(atual)
+    if (st.isSymbolicLink()) continue
+    if (st.isDirectory()) { for (const nome of readdirSync(atual)) fila.push(join(atual, nome)) }
+    else if (arquivos.push(atual) >= LIMITE_DE_ARQUIVOS) return { arquivos, parcial: true }
+  }
+  return { arquivos, parcial: false }
+}
+
+const mesmoConteudo = (a: string, b: string): boolean => {
+  if (!existsSync(b)) return false
+  const [sa, sb] = [lstatSync(a), lstatSync(b)]
+  return sb.isFile() && sa.size === sb.size && readFileSync(a).equals(readFileSync(b))
+}
+
+/**
+ * O que o git ignora e so' existe neste worktree. O `git worktree remove` protege arquivo nao
+ * rastreado, mas apaga o ignorado sem dizer nada: exportacao de engine, medicao, `.env`
+ * (campo do motor_fisica_bolas, TASK-SPIKE-028, 20/12/26). Fora da lista: o que um comando refaz
+ * (REFAZIVEIS, pasta com CACHEDIR.TAG e `versionamento.ignorados_descartaveis`) e o que ja' esta'
+ * igual na pasta principal.
+ */
+export function ignoradosEmRisco(arvore: string, pasta: string, descartaveis: string[] = []): IgnoradoEmRisco[] {
+  const r = spawnSync('git', ['status', '--porcelain', '--ignored=matching', '--untracked-files=all', '-z'], { cwd: pasta, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
+  if (r.status !== 0) throw new Error(`git status --ignored: ${(r.stderr ?? '').trim() || r.error?.message}`)
+  const padroes = [...REFAZIVEIS, ...descartaveis]
+  const achados: IgnoradoEmRisco[] = []
+  for (const linha of r.stdout.split('\0')) {
+    if (!linha.startsWith('!! ')) continue
+    const caminho = linha.slice(3).replace(/\/$/, '')
+    const local = join(pasta, caminho)
+    if (padroes.some((p) => casaPadrao(caminho, p)) || existsSync(join(local, 'CACHEDIR.TAG'))) continue
+    const { arquivos, parcial } = arquivosDe(local)
+    const soAqui = parcial ? arquivos : arquivos.filter((a) => !mesmoConteudo(a, join(arvore, relative(pasta, a))))
+    if (!soAqui.length) continue
+    achados.push({ caminho, arquivos: soAqui.length, bytes: soAqui.reduce((t, a) => t + lstatSync(a).size, 0), parcial })
+  }
+  return achados.sort((a, b) => b.bytes - a.bytes)
+}
+
+const tamanho = (bytes: number): string =>
+  bytes < 1024 ? `${bytes} B` : bytes < 1024 ** 2 ? `${(bytes / 1024).toFixed(1)} KB` : bytes < 1024 ** 3 ? `${(bytes / 1024 ** 2).toFixed(1)} MB` : `${(bytes / 1024 ** 3).toFixed(1)} GB`
+
+const listar = (itens: IgnoradoEmRisco[]): string => {
+  const linhas = itens.slice(0, 15).map((i) => `    ${i.caminho} (${i.parcial ? 'mais de ' : ''}${i.arquivos} arquivo(s), ${tamanho(i.bytes)})`)
+  if (itens.length > 15) linhas.push(`    e mais ${itens.length - 15} item(ns)`)
+  return linhas.join('\n')
+}
+
+/** Decisao pendente do mantenedor, nao defeito da tarefa: fica fora do registro de recusas. */
+export class IgnoradosPendentes extends Error {}
+
+/** Barra antes de apagar o worktree. Com `descartar`, devolve o que vai se perder, para o comando mostrar. */
+export function conferirIgnorados(arvore: string, pasta: string, opcoes: OpcoesDeIgnorados = {}): string | null {
+  const itens = ignoradosEmRisco(arvore, pasta, opcoes.descartaveis)
+  if (!itens.length) return null
+  if (opcoes.descartar) return listar(itens)
+  throw new IgnoradosPendentes(
+    `o worktree será apagado, e o git ignora arquivos que só existem nele:\n${listar(itens)}\n` +
+    `  Nada foi apagado. Escolha com o mantenedor:\n` +
+    `    guardar: mova para a pasta principal (${arvore}) ou para fora do repositório, e rode de novo\n` +
+    `    apagar desta vez: rode de novo com --descartar-ignorados\n` +
+    `    apagar sempre, se um comando refaz: acrescente em versionamento.ignorados_descartaveis do contexto.json`,
+  )
+}
+
+/** O ramo principal com esta tarefa ja' esta' no remoto: alguem enviou depois de um fechamento sem push. */
+export function jaEnviado(arvore: string, ramo: string, ramoPrincipal: string): boolean {
+  if (!temRemoto(arvore)) return false
+  git(arvore, 'fetch', '-q', 'origin')
+  return git(arvore, 'merge-base', '--is-ancestor', ramo, `origin/${ramoPrincipal}`).ok
+}
+
 /**
  * Apaga worktree e ramo so' se o ramo estiver na main (e na origin, se `exigirRemoto`). E' o unico
  * ato irreversivel do fechamento, e a conferencia vem antes dele.
  */
-export function removerWorktreeIntegrado(arvore: string, pasta: string, ramo: string, ramoPrincipal: string, exigirRemoto: boolean): void {
+export function removerWorktreeIntegrado(arvore: string, pasta: string, ramo: string, ramoPrincipal: string, exigirRemoto: boolean, ignorados: OpcoesDeIgnorados = {}): void {
   if (!git(arvore, 'merge-base', '--is-ancestor', ramo, ramoPrincipal).ok) {
     throw new Error(`O ramo ${ramo} não está em ${ramoPrincipal}: worktree e ramo não foram apagados.`)
   }
@@ -208,6 +303,7 @@ export function removerWorktreeIntegrado(arvore: string, pasta: string, ramo: st
       throw new Error(`O ramo ${ramo} não está em origin/${ramoPrincipal}: worktree e ramo não foram apagados.`)
     }
   }
+  conferirIgnorados(arvore, pasta, ignorados)
   exigir(arvore, 'worktree', 'remove', pasta)
   exigir(arvore, 'branch', '-d', ramo)
 }

@@ -1,6 +1,11 @@
 ---
 name: mermaid
 description: Padrões e sintaxe robusta para diagramas Mermaid (fluxos, sequência, estados, ERD, C4) em rascunhos e documentação.
+metadata:
+  grupo: interface e diagramas
+  carga: sempre
+  serve-para: Desenhar fluxo, sequência, estados ou banco em texto, sem erro de sintaxe.
+  diferenca: Só o desenho. O que o diagrama deve dizer vem de `planejamento`, `contratos-de-api` ou `data-modeling`.
 ---
 
 # Habilidade · Diagramação com Mermaid

@@ -1,6 +1,11 @@
 ---
 name: github-ci
 description: Esteira de CI (GitHub Actions) e matriz completa de seguranca e protecao de repositorio do GitHub.
+metadata:
+  grupo: código
+  carga: sempre
+  serve-para: Montar a esteira do GitHub Actions e ligar as proteções do repositório.
+  diferenca: Trata da esteira. O que cada teste deve provar é `test-design`; gerar o executável de um jogo é `build-e-exportacao-de-jogos`.
 ---
 
 # Habilidade · GitHub CI e Seguranca

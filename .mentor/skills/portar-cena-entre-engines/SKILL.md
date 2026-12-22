@@ -1,6 +1,11 @@
 ---
 name: portar-cena-entre-engines
 description: Levar a mesma cena 3D (modelo, materiais, luzes, câmeras, pós-processamento, painel de opções) para várias engines (Bevy, Godot, Unity, Unreal, Babylon.js, Three.js) e conseguir imagens equivalentes. Use ao portar jogo ou cena entre engines, criar contrato neutro de cena/opções, calibrar luz e exposição por engine ou comparar capturas.
+metadata:
+  grupo: jogos
+  carga: sob-demanda
+  serve-para: Levar a mesma cena para outra engine com imagem equivalente.
+  diferenca: Compartilha o visual. Compartilhar regras e física é `nucleo-de-simulacao-compartilhado`; montar a luz numa engine só é `iluminacao-e-pos-pbr`.
 ---
 
 # Habilidade · Portar uma cena entre engines

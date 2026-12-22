@@ -1,6 +1,11 @@
 ---
 name: diagnostico-de-bugs-em-jogos
 description: Diagnóstico de defeitos em jogos e simulações (física, render, desempenho, captura, testes) a partir dos erros reais que a IA cometeu e corrigiu. Use antes de afirmar a causa de um bug, de culpar a engine, de declarar um teste ou gate como prova, ou de comparar duas execuções.
+metadata:
+  grupo: jogos
+  carga: sob-demanda
+  serve-para: Achar a causa real de um defeito em jogo ou simulação antes de afirmar qual é.
+  diferenca: Comece por ela quando a causa é desconhecida. Só FPS baixo é `medicao-de-desempenho-em-jogos`; só quebra fora do editor é `build-e-exportacao-de-jogos`; bug fora de jogo é `spike-e-investigacao`.
 ---
 
 # Habilidade · Diagnóstico de bugs em jogos
