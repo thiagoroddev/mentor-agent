@@ -10,8 +10,9 @@
  */
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync } from 'node:fs'
-import { join, relative, resolve, sep } from 'node:path'
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, rmdirSync, unlinkSync } from 'node:fs'
+import { basename, join, relative, resolve, sep } from 'node:path'
+import { type ProcessoDoWindows, processosDoWindows } from './processos-windows.ts'
 
 const git = (cwd: string, ...args: string[]) => {
   const r = spawnSync('git', args, { cwd, encoding: 'utf8' })
@@ -34,14 +35,14 @@ export function conferirMensagemDeCommit(id: string, mensagem: string | undefine
   return mensagem
 }
 
-/** Pasta do worktree que esta no ramo principal: a arvore de integracao. */
+/** Pasta do worktree que esta no ramo principal: a arvore de integracao. `resolve`: o git do Windows escreve `C:/x`. */
 export function arvoreDeIntegracao(raiz: string, ramoPrincipal: string): string | null {
   const lista = git(raiz, 'worktree', 'list', '--porcelain')
   if (!lista.ok) return null
   let atual: string | null = null
   for (const linha of lista.saida.split('\n')) {
     if (linha.startsWith('worktree ')) atual = linha.slice('worktree '.length)
-    else if (linha === `branch refs/heads/${ramoPrincipal}` && atual) return atual
+    else if (linha === `branch refs/heads/${ramoPrincipal}` && atual) return resolve(atual)
   }
   return null
 }
@@ -161,6 +162,30 @@ export function processosDaPasta(pasta: string): number[] {
   return [...achados]
 }
 
+const esperar = (ms: number): void => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) }
+
+/** Rodam o arquivo que recebem. Editor e IDE ficam de fora: tambem recebem caminho, e o Windows os mataria sem deixar salvar. */
+const INTERPRETADORES = new Set(['node', 'bun', 'deno', 'python', 'pythonw', 'py', 'ruby', 'java', 'php'])
+
+/**
+ * No Windows nao da' para ler a pasta atual de outro processo, e encerrar e' na hora, sem aviso ao programa.
+ * Por isso so' conta o que com certeza roda de dentro da pasta: executavel dela, ou interpretador com arquivo dela.
+ * Ficam a propria sessao (ancestrais) e quem divide a linha de comando com ela (mesmo pai, como o `| tail`).
+ */
+export function alvosNoWindows(tabela: ProcessoDoWindows[], pasta: string, eu: number): number[] {
+  const normal = (caminho: string) => caminho.replace(/[\\/]+/g, '\\').toLowerCase()
+  const dentro = (caminho: string) => normal(caminho).startsWith(`${normal(pasta)}\\`)
+  const paiDe = new Map(tabela.map((p) => [p.pid, p.pai]))
+  const preservar = new Set<number>()
+  for (let pid: number | undefined = eu; pid && !preservar.has(pid); pid = paiDe.get(pid)) preservar.add(pid)
+  return tabela.filter((p) => {
+    if (preservar.has(p.pid) || p.pai === paiDe.get(eu)) return false
+    if (dentro(p.executavel)) return true
+    const programa = normal(p.executavel).split('\\').at(-1)!.replace(/\.exe$/, '')
+    return INTERPRETADORES.has(programa) && [...p.linha.matchAll(/"([^"]*)"|(\S+)/g)].some((m) => dentro(m[1] ?? m[2]!))
+  }).map((p) => p.pid)
+}
+
 /** Grupo de processos (pgrp): os processos de uma mesma linha de comando compartilham o grupo. */
 const grupoDe = (pid: number): number | null => {
   try {
@@ -173,21 +198,25 @@ const grupoDe = (pid: number): number | null => {
   }
 }
 
+const alvosPorGrupo = (pasta: string): number[] => {
+  const preservar = ancestrais()
+  const meuGrupo = grupoDe(process.pid)
+  return processosDaPasta(pasta).filter((pid) => !preservar.has(pid) && (meuGrupo === null || grupoDe(pid) !== meuGrupo))
+}
+
 /**
  * Encerra o que roda da pasta (laboratorio, servidor de desenvolvimento), nunca a propria sessao: nem
  * os ancestrais nem o grupo de processos de quem chamou. Sem o grupo, o `| tail` da propria chamada
  * do finalizar foi encerrado e a linha final se perdeu (TASK-CHORE-070).
  */
 export function encerrarProcessosDaPasta(pasta: string): number[] {
-  const preservar = ancestrais()
-  const meuGrupo = grupoDe(process.pid)
-  const alvos = processosDaPasta(pasta).filter((pid) => !preservar.has(pid) && (meuGrupo === null || grupoDe(pid) !== meuGrupo))
+  const alvos = process.platform === 'win32' ? alvosNoWindows(processosDoWindows(), resolve(pasta), process.pid) : alvosPorGrupo(pasta)
   for (const pid of alvos) {
     try { process.kill(pid, 'SIGTERM') } catch { /* ja encerrado */ }
   }
   const limite = Date.now() + 2000
   const vivo = (pid: number) => { try { process.kill(pid, 0); return true } catch { return false } }
-  while (Date.now() < limite && alvos.some(vivo)) spawnSync('sleep', ['0.1'])
+  while (Date.now() < limite && alvos.some(vivo)) esperar(100)
   for (const pid of alvos.filter(vivo)) {
     try { process.kill(pid, 'SIGKILL') } catch { /* ja encerrado */ }
   }
@@ -290,10 +319,54 @@ export function jaEnviado(arvore: string, ramo: string, ramoPrincipal: string): 
 }
 
 /**
+ * O git para no primeiro arquivo preso por outro programa, e a essa altura ja' esqueceu o worktree. Aqui ja' foi
+ * conferido que nada se perde: termina o que der e devolve o que ficou preso. Atalho e' apagado, nunca o destino.
+ */
+function apagarSobra(pasta: string): string[] {
+  const presos: string[] = []
+  const apagar = (caminho: string): void => {
+    for (const entrada of readdirSync(caminho, { withFileTypes: true })) {
+      const item = join(caminho, entrada.name)
+      if (entrada.isDirectory()) apagar(item)
+      else try { unlinkSync(item) } catch { presos.push(item) }
+    }
+    try { rmdirSync(caminho) } catch { /* algo la' dentro, ou alguem parado nela */ }
+  }
+  apagar(pasta)
+  // Programa recem-encerrado demora um instante para soltar a pasta.
+  for (let i = 0; i < 10 && !presos.length && existsSync(pasta); i++) {
+    esperar(100)
+    try { rmdirSync(pasta) } catch { /* ainda presa */ }
+  }
+  return presos
+}
+
+/**
+ * O git falhou depois de comecar a apagar, ou recusou antes? So' no primeiro caso o mentor pode terminar. Exige as
+ * duas provas: o worktree saiu da lista do git, e o `.git` dele nao abre mais. Na duvida, nada se apaga.
+ */
+export function comecouAApagar(arvore: string, pasta: string): boolean {
+  const lista = git(arvore, 'worktree', 'list', '--porcelain')
+  const naLista = lista.saida.split('\n').some((l) => l.startsWith('worktree ') && resolve(l.slice('worktree '.length)).toLowerCase() === resolve(pasta).toLowerCase())
+  return lista.ok && !naLista && !(existsSync(join(pasta, '.git')) && git(pasta, 'rev-parse', '--git-dir').ok)
+}
+
+/** O que dizer quando a pasta nao saiu inteira. A tarefa ja' esta' entregue: falta so' apagar o resto. */
+function avisoDaSobra(pasta: string): string | null {
+  if (!existsSync(pasta)) return null
+  const presos = apagarSobra(pasta)
+  if (!existsSync(pasta)) return null
+  return presos.length
+    ? `${presos.length} arquivo(s) em uso ficaram em ${pasta} (${presos.slice(0, 3).map((p) => basename(p)).join(', ')}). Está tudo entregue: feche o programa que os usa e apague a pasta.`
+    : `A pasta ${pasta} ficou vazia, porque um terminal ou programa está parado nela. Está tudo entregue: saia dela e apague-a.`
+}
+
+/**
  * Apaga worktree e ramo so' se o ramo estiver na main (e na origin, se `exigirRemoto`). E' o unico
  * ato irreversivel do fechamento, e a conferencia vem antes dele.
+ * @returns O que ficou por apagar, ou `null`. Nao e' erro: a tarefa ja' esta' entregue
  */
-export function removerWorktreeIntegrado(arvore: string, pasta: string, ramo: string, ramoPrincipal: string, exigirRemoto: boolean, ignorados: OpcoesDeIgnorados = {}): void {
+export function removerWorktreeIntegrado(arvore: string, pasta: string, ramo: string, ramoPrincipal: string, exigirRemoto: boolean, ignorados: OpcoesDeIgnorados = {}): string | null {
   if (!git(arvore, 'merge-base', '--is-ancestor', ramo, ramoPrincipal).ok) {
     throw new Error(`O ramo ${ramo} não está em ${ramoPrincipal}: worktree e ramo não foram apagados.`)
   }
@@ -304,6 +377,16 @@ export function removerWorktreeIntegrado(arvore: string, pasta: string, ramo: st
     }
   }
   conferirIgnorados(arvore, pasta, ignorados)
-  exigir(arvore, 'worktree', 'remove', pasta)
-  exigir(arvore, 'branch', '-d', ramo)
+  // O Windows nao apaga pasta com alguem parado nela, e o proprio mentor costuma estar.
+  const partida = process.cwd()
+  if (resolve(partida) === resolve(pasta) || resolve(partida).startsWith(resolve(pasta) + sep)) process.chdir(arvore)
+  const remocao = git(arvore, 'worktree', 'remove', pasta)
+  if (!remocao.ok && !comecouAApagar(arvore, pasta)) {
+    process.chdir(partida)
+    throw new Error(`git worktree remove: ${remocao.erro}`)
+  }
+  // Daqui em diante a tarefa esta' entregue e a pasta ja' foi: o que falhar e' aviso, nao recusa do fechamento.
+  const sobra = avisoDaSobra(pasta)
+  const semRamo = git(arvore, 'branch', '-d', ramo)
+  return [sobra, semRamo.ok ? null : `O ramo ${ramo} não foi apagado: ${semRamo.erro}`].filter(Boolean).join('\n! ') || null
 }

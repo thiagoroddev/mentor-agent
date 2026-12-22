@@ -1210,12 +1210,13 @@ function integrarELimpar(id: string, raiz: string, integ: Integracao): void {
   }
   const descartados = conferirIgnorados(integ.arvore, raiz, integ.ignorados)
   const encerrados = encerrarProcessosDaPasta(raiz)
-  removerWorktreeIntegrado(integ.arvore, raiz, integ.ramo, integ.ramoPrincipal, true, integ.ignorados)
+  const sobra = removerWorktreeIntegrado(integ.arvore, raiz, integ.ramo, integ.ramoPrincipal, true, integ.ignorados)
   if (descartados) console.log(`Ignorados apagados com o worktree (--descartar-ignorados):\n${descartados}`)
   console.log(
-    `${id} concluida, integrada em ${integ.ramoPrincipal} e enviada (${hash}); worktree e ramo ${integ.ramo} apagados` +
+    `${id} concluida, integrada em ${integ.ramoPrincipal} e enviada (${hash})${sobra ? '' : `; worktree e ramo ${integ.ramo} apagados`}` +
       (encerrados.length ? `; processo(s) encerrado(s) na pasta: ${encerrados.join(', ')}.` : '.'),
   )
+  if (sobra) console.log(`! ${sobra}`)
 }
 
 function falharIntegracao(id: string, e: unknown): void {

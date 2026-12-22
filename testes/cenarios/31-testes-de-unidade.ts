@@ -23,6 +23,7 @@ import '../catalogo-de-skills.test.ts'
 import '../passagem-entre-ias.test.ts'
 import '../plano-no-portao.test.ts'
 import '../autoria-e-achados.test.ts'
+import '../fechar-no-windows.test.ts'
 import { executarSuites } from '../vitest-local.ts'
 import type { Cenario } from '../apoio.ts'
 

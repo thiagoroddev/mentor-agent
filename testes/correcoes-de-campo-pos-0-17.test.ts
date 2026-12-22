@@ -7,7 +7,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "./vitest-local.ts";
 import { fatosDeCriterioSemTeste, linhasDoCriterioNoDossie } from "../.mentor/scripts/cmd-auditar.ts";
 import { digestDoCodigo, escopoDaTarefa, estadoDaRevisao } from "../.mentor/scripts/cmd-revisar.ts";
@@ -29,7 +29,7 @@ describe("TASK-DOC-006: validacao do catalogo de casos no fechamento", () => {
       caminhos.push(caminho);
       return true;
     });
-    expect(caminhos).toEqual(["/projeto/docs/casos.json"]);
+    expect(caminhos).toEqual([resolve("/projeto/docs/casos.json")]);
     expect(problemas).toEqual([]);
   });
 });
