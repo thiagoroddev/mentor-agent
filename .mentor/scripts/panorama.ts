@@ -45,7 +45,7 @@ const git = (cwd: string, ...args: string[]): string => {
 const linhas = (texto: string): string[] => texto.split('\n').map((l) => l.trim()).filter(Boolean)
 
 /** Ramo → pasta do worktree em que ele esta. */
-const worktreesPorRamo = (raiz: string): Map<string, string> => {
+export const worktreesPorRamo = (raiz: string): Map<string, string> => {
   const mapa = new Map<string, string>()
   let atual: string | null = null
   for (const linha of linhas(git(raiz, 'worktree', 'list', '--porcelain'))) {
@@ -95,6 +95,36 @@ export function lerPanorama(raiz: string, ramoPrincipal: string, docs = 'docs-me
   }
   const posse = diagnosticar(raiz)
   return { abertas, possesOrfas: posse ? posse.orfas.map((r) => r.tarefa) : [], temRemoto: temRemoto(raiz) }
+}
+
+export interface VersaoMaisNova {
+  readonly ref: string
+  readonly estado: string
+}
+
+/**
+ * Ramo (local ou remoto) em que esta tarefa andou alem do HEAD daqui, ou null. O JSON viaja por merge: sem
+ * esta conferencia, a copia velha `em-execucao` de uma tarefa ja' fechada pareceria largada. O principal
+ * vem primeiro, para nao culpar um ramo qualquer que so' herdou dele; e versao ainda `aberta` nao conta,
+ * porque e' so' a fila mudando no principal.
+ */
+export function versaoMaisNova(raiz: string, id: string, docs: string, ramoPrincipal: string): VersaoMaisNova | null {
+  // Fechada vai para concluidas/ com data antes do ID e, se cancelada ou absorvida, um sufixo depois dele.
+  const caminhosDaTarefa = [`${docs}/tarefas/abertas/${id}.json`, `${docs}/tarefas/concluidas/*${id}*.json`]
+  const daTarefa = new RegExp(`/(?:[^/]*--)?${id}(?:--[A-Z]+)?\\.json$`)
+  const comCommitNovo = (...refs: string[]) =>
+    [...new Set(linhas(git(raiz, 'log', ...refs, '--not', 'HEAD', '--source', '--format=%S', '--', ...caminhosDaTarefa)))]
+  const principais = [`origin/${ramoPrincipal}`, ramoPrincipal].filter((r) => git(raiz, 'rev-parse', '--verify', '--quiet', r))
+  for (const ref of [...(principais.length ? comCommitNovo(...principais) : []), ...comCommitNovo('--branches', '--remotes')]) {
+    const nome = ref.replace(/^refs\/(heads|remotes)\//, '')
+    const arquivo = linhas(git(raiz, 'ls-tree', '-r', '--name-only', ref, '--', `${docs}/tarefas/abertas/`, `${docs}/tarefas/concluidas/`)).find((f) => daTarefa.test(f))
+    if (!arquivo) continue
+    try {
+      const { estado } = JSON.parse(git(raiz, 'show', `${ref}:./${arquivo}`)) as { estado: string }
+      if (estado !== 'aberta') return { ref: nome, estado }
+    } catch { /* registro ilegivel em outro ramo (conflito commitado) nao pode calar a passagem desta pasta */ }
+  }
+  return null
 }
 
 const ROTULO: Record<SituacaoAberta, string> = { 'em-execucao': 'em execução', pausada: 'pausada', 'concluida-fora-da-main': 'concluída fora da main' }

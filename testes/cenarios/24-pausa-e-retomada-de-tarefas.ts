@@ -1,4 +1,6 @@
 import { spawnSync } from 'node:child_process'
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { abrirCenarioTemporario, confere, dizQue, escrever, fecharTemporario, ler, lerJson, mentor, revisarTask } from '../apoio.ts'
 import type { Cenario } from '../apoio.ts'
 
@@ -168,8 +170,19 @@ export function rodar(): Cenario {
 
   mentor(c, 'task', 'gate', 'TASK-SPIKE-001', 'testes')
   revisarTask(c, 'TASK-SPIKE-001')
+  // O que a passagem entre IAs grava nao atrapalha o fechamento, e a conta de arquivos dela e' a do finalizar.
+  mentor(c, 'task', 'autorizar', 'TASK-SPIKE-001', 'finalizar', '--frase', 'pode fechar')
+  mentor(c, 'task', 'proximo', 'TASK-SPIKE-001', 'fechar a tarefa')
+  const rPassagem = mentor(c, 'passagem')
+  dizQue(c, rPassagem, 'PLANO: 1 de 1 itens', 'passagem reconhece o arquivo do plano mudado')
+  confere(c, !rPassagem.saida.includes('Fora do plano'), 'passagem nao acusa os arquivos das tarefas intermediarias')
   const rFinSpike = mentor(c, 'task', 'finalizar', 'TASK-SPIKE-001')
   dizQue(c, rFinSpike, 'concluida', 'finaliza spike retomado sem falsos positivos de arquivos modificados nas tarefas intermediarias')
+
+  const pastaConcluidas = join(c.pasta, 'docs-mentor/tarefas/concluidas')
+  const fechada = readdirSync(pastaConcluidas).find((n) => n.endsWith('TASK-SPIKE-001.json'))
+  const autorizacoes = fechada ? lerJson<Record<string, any>>(c, `docs-mentor/tarefas/concluidas/${fechada}`).autorizacoes : null
+  confere(c, autorizacoes?.[0]?.frase === 'pode fechar', 'o registro fechado guarda quem autorizou, com a frase')
 
   commit('fecha TASK-SPIKE-001')
   confere(c, mentor(c, 'verificar').codigo === 0, 'projeto passa no verificar apos conclusao de tarefas pausadas e retomadas')

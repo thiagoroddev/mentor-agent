@@ -34,7 +34,8 @@ explícita**. Nunca deduza intenção. **Termina, apresenta, aguarda.**
 
 - A tarefa termina aberta e espera ali. Escrever o registro de conclusão antes do portão 2
   transforma a pergunta em aviso: o humano recebe fato consumado com aparência de consulta.
-- **Autorização vale por ato, nunca por sessão.** Aprovar o plano não autoriza fechar.
+- **Autorização vale por ato, nunca por sessão.** Aprovar o plano não autoriza fechar. Recebida, grave na
+  hora: `task autorizar <ID> <executar|finalizar|push> --frase "<palavras do humano>"`, sem dado pessoal. A que não está gravada não passa para a próxima IA, que pergunta de novo.
 - **Mérito técnico proporcional ao risco no Portão 1:** O plano avalia forma e substância. Exige alternativas profissionais (`alternativas_profissionais`), nome canônico e impacto quando há decisão arquitetural real, novas dependências ou esforço G/XG; dispensa ensaios teatrais de mercado para correções localizadas com causa e solução demonstradas. Solução sugerida pelo humano, longa ou curta, é hipótese a avaliar antes de planejar ou agir. Pedido curto não dispensa esse crivo. Pedido de implementação de plano aprovado ou identificado autoriza o escopo indicado sem confirmação redundante; nova evidência ou mudança material exige apresentar a objeção antes de prosseguir.
 - **Validação manual proporcional antes do fechamento:** O contexto define quando a validação bloqueia. Em perfil estrito, tarefas de produto que alteram UI/Telas, Persistência/Esquema, Cálculos/Algoritmos ou Spikes exigem roteiro e confirmação humana. Em protótipo pessoal, trabalho rotineiro pode seguir com aviso; risco concreto mantém a exigência.
 - **Sugestões de Validação Manual em Protótipo (Sem Bloqueio):** Em projetos com maturidade de protótipo, onde recursos, telas e regras são novos e suscetíveis a ajustes e bugs de integração, o Mentor e a IA devem formular e orientar ativamente sugestões práticas de testes manuais ("o que já está pronto para testar", passos recomendados, pontos de atenção e **o comando exato de inicialização pronto para cópia com `--prefix` apontando para o worktree da tarefa**, ex.: `npm --prefix <caminho-do-worktree> run dev:lab` ou `dev`). Essas orientações apoiam o operador a verificar visual e funcionalmente a entrega como usuário, com caráter estritamente consultivo e sem bloquear o fechamento da tarefa quando a validação humana formal não for exigida ou for dispensada.
@@ -63,7 +64,8 @@ uma mudança lógica, revertível sozinha, que deixa o gate verde.
    conta como mistura.
 5. **Cerimônia proporcional ao risco.** Corrigir typo não exige ADR; mudar estrutura de pastas, sim.
 6. **Avisar é obrigatório, agir exige aprovação.**
-7. **Postura ativa do mentor.** Em toda saudação ou início de sessão sem tarefa em andamento,
+7. **Postura ativa do mentor.** Início de sessão ou troca de IA com tarefa em andamento: rode
+   `node mentor.mjs passagem` antes de ler ou mudar código. Em toda saudação ou início de sessão sem tarefa em andamento,
    inspecione `docs-mentor/contexto.json` e o `doctor`, e apresente o diagnóstico do projeto com os
    próximos passos recomendados em opções numeradas.
 8. **O dever de ponderar tudo.** Você é um mentor, não um executor complacente. Antes de planejar ou

@@ -6,9 +6,13 @@ O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0
 
 ## [Não publicado]
 
-Correção de campo do `motor_fisica_bolas` (nota de 20/12/2026, TASK-SPIKE-028 de lá) e skills sob demanda. Esta versão aparece no ATENCAO, porque `nucleo.md`, `processos/entrega.md` e `processos/planejamento.md` mudam.
+Troca de IA no meio da tarefa, correção de campo do `motor_fisica_bolas` (nota de 20/12/2026, TASK-SPIKE-028 de lá) e skills sob demanda. Esta versão aparece no ATENCAO, porque `nucleo.md`, `processos/tarefa.md`, `processos/trabalho-paralelo.md`, `processos/entrega.md` e `processos/planejamento.md` mudam.
 
 ### Adicionado
+- **`node mentor.mjs passagem [<ID>]`: troca de IA no meio da tarefa.** Quem chega roda, e não depende de quem saiu, que pode ter ficado sem tokens. Mostra o que está sem commit, o que o humano autorizou, itens do plano sem mudança e arquivos fora dele (a mesma conta do `finalizar`), critérios que faltam, gates vencidos por código mudado depois, skills do plano e próximo passo. Da pasta principal, diz em que worktree cada tarefa está, inclusive a que nunca foi commitada. `task retomar` já imprime a passagem, e o `doctor` aponta para ela.
+- **`task autorizar <ID> <executar|finalizar|push> --frase "..."`** grava a autorização com as palavras do humano. A passagem avisa se o plano ou o código mudou depois dela, e mostra como `NÃO GRAVADA` a que falta. `task criterio` e `task gate` lembram quando a aprovação do plano não está gravada; nada é barrado.
+- **`task proximo <ID> "..."`**, ou `--proximo "..."` em `task criterio`, `gate`, `gates` e `pausar`: o que fazer primeiro ao continuar. Sem ele, a passagem deduz e diz que deduziu.
+- **`task retomar` assume tarefa largada em execução.** Antes recusava com "não está pausada". Recusa a cópia velha quando a tarefa andou, fechou ou foi cancelada em outro ramo.
 - **Catálogo de skills e carga sob demanda.** Nenhuma skill sai do pacote. Cada `SKILL.md` ganha uma ficha em `metadata` (`grupo`, `serve-para`, `diferenca`, `carga`), e o `gerar` escreve a skill `catalogo-de-skills` a partir delas, com a diferença entre as parecidas. As 12 de jogos passam a `carga: sob-demanda`: saem da lista das ferramentas e se abrem pelo catálogo. `contexto.skills_sempre_visiveis` traz de volta uma skill ou um grupo inteiro (ex.: `["jogos"]`). Skill do projeto sem ficha continua visível, e o `verificar` avisa sem reprovar.
 - **`node mentor.mjs skills [termo]`** mostra o catálogo no terminal.
 

@@ -207,6 +207,10 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
   linhas.push({ estado: noCiclo.length > ctx.limites.ciclo_tarefas ? 'atencao' : 'neutro',
     texto: `${noCiclo.length} de ${ctx.limites.ciclo_tarefas} no ciclo, ${tarefas.filter((t) => viva(t) && t.fila === 'reserva').length} na reserva` })
 
+  const aquiNoWorktree = posse?.iniciado ? identidadeDoWorktree(caminhos().raiz)?.gitDir : null
+  for (const t of emExecucao.filter((x) => !aquiNoWorktree || posse!.reservas.some((r) => r.tarefa === x.id && r.worktree === aquiNoWorktree))) {
+    linhas.push({ estado: 'neutro', texto: `${t.id} em execucao nesta pasta. Para continuar de onde parou: node mentor.mjs passagem` })
+  }
   const pausadas = tarefas.filter((t) => t.estado === 'pausada')
   for (const p of pausadas) {
     const bloqueadores = p.bloqueada_por ?? []

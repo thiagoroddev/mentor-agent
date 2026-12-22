@@ -358,6 +358,26 @@ export interface PausaTarefa {
   commit_retomada: string | null
 }
 
+/** Os tres portoes do nucleo §2, pelo que cada um autoriza. */
+export const ATOS_AUTORIZAVEIS = ['executar', 'finalizar', 'push'] as const
+export type AtoAutorizavel = (typeof ATOS_AUTORIZAVEIS)[number]
+
+/** O que o humano autorizou na conversa, com as palavras dele. So' o que foi dito: ausencia e' "nao gravado". */
+export interface Autorizacao {
+  ato: AtoAutorizavel
+  em: string
+  frase: string
+  /** Digest do plano (executar) ou arvore do codigo (finalizar e push) na hora: diz se o que ele viu mudou. */
+  sobre: string | null
+}
+
+/** O que a proxima sessao faz primeiro, escrito por quem estava executando. */
+export interface ProximoPasso {
+  texto: string
+  em: string
+  arvore_hash: string | null
+}
+
 export interface PlanoRef {
   arquivo: string
   sha256: string
@@ -421,6 +441,9 @@ export interface Tarefa {
   pausa_motivo?: string | null
   bloqueada_por?: string[]
   pausas?: PausaTarefa[]
+  /** Gravadas por 'task autorizar'; a passagem entre IAs le' daqui. */
+  autorizacoes?: Autorizacao[]
+  proximo_passo?: ProximoPasso | null
   /** SPIKE que fechou mudando arquivo fora de `contexto.laboratorio.caminhos`, e por que (0.10.0). */
   produto_tocado_motivo?: string | null
   plano_ref?: PlanoRef | null
