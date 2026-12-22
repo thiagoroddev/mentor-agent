@@ -8,7 +8,7 @@ import {
 import { proximoIdDeTarefa } from './ids.ts'
 import { carregarContexto, carregarRequisitos, carregarTarefas, fixar, regenerarTudo, registrarRecusa, soltar } from './vistas.ts'
 import {
-  DESTINOS_DE_ACHADO, ESCALA, MARCADOR, ROTULOS, ROTULOS_DE_EXECUCAO,
+  ESCALA, MARCADOR, ROTULOS, ROTULOS_DE_EXECUCAO,
   ROTULOS_QUE_EXIGEM_MOTIVO, ROTULOS_QUE_NAO_FECHAM, TIPOS_TAREFA,
 } from './tipos.ts'
 import type {
@@ -16,6 +16,8 @@ import type {
 } from './tipos.ts'
 import { estadoDaRevisaoGeral, lembreteDaRevisaoGeral } from './revisao-geral.ts'
 import { arquivoIntactoDoPacote } from './cmd-pacote.ts'
+import { avisoDosAchados, problemasDosAchados } from './achados.ts'
+import { marcarAutoria, pedirModelo } from './autoria.ts'
 import { categoriasSensiveis, MOTIVO_MINIMO_DE_DISPENSA } from './sensivel.ts'
 import { foraDoLaboratorio, laboratorioDe } from './laboratorio.ts'
 import { lerCasosDeValidacao } from './casos.ts'
@@ -697,6 +699,7 @@ export function iniciar(id: string, flags: Flags = {}): void {
   // Reserva antes de gravar: se parar entre os dois, a reserva sem execucao aparece no diagnostico
   // e rodar o iniciar de novo neste worktree a reaproveita.
   ocuparVaga(id, 'iniciar')
+  const autoriaNova = marcarAutoria(tarefa)
   escreverJson(caminho, tarefa)
 
   const narrativa = narrativaDe(caminho)
@@ -765,6 +768,9 @@ export function iniciar(id: string, flags: Flags = {}): void {
     }
   }
   regenerarTudo()
+  if (autoriaNova) pedirModelo(tarefa)
+  const achados = avisoDosAchados(tarefa)
+  if (achados) console.log(`! ${achados}`)
   if (tarefa.plano_ref || planoPreenchido) {
     console.log(`${id} em execucao.`)
     for (const linha of linhasDaConferencia(tarefa).linhas) console.log(linha)
@@ -837,6 +843,8 @@ export function pausar(id: string, flags: Flags = {}): void {
   tarefa.pausa_motivo = motivo
   tarefa.bloqueada_por = bloqueadaPor
 
+  // Aqui, e nao antes: gravar no comeco sujaria a pasta limpa, e a pausa sem --commit a recusaria.
+  marcarAutoria(tarefa)
   escreverJson(caminho, tarefa)
   liberarVaga(id)
   regenerarTudo()
@@ -945,9 +953,11 @@ export function retomar(id: string, flags: Flags = {}): void {
 
   tarefa.estado = 'em-execucao'
   ocuparVaga(id, 'retomar')
+  const autoriaNova = marcarAutoria(tarefa)
   escreverJson(caminho, tarefa)
   regenerarTudo()
   console.log(`Tarefa ${id} retomada em execucao.`)
+  if (autoriaNova) pedirModelo(tarefa)
 }
 
 // ---------------------------------------------------------------- gate
@@ -1110,22 +1120,10 @@ function problemasDoDesfecho(conteudoNarrativa: string): string[] {
   return []
 }
 
-function problemasDosAchados(tarefa: Tarefa): string[] {
-  const problemas: string[] = []
-  tarefa.achados.forEach((a, i) => {
-    if (!DESTINOS_DE_ACHADO.includes(a.destino)) {
-      problemas.push(`achado[${i}] com destino invalido "${a.destino}". Aceitos: ${DESTINOS_DE_ACHADO.join(' | ')}`)
-    }
-    if (!a.ref || !a.ref.trim()) {
-      problemas.push(`achado[${i}] sem "ref": o ID criado, ou o motivo do descarte`)
-    }
-  })
-  return problemas
-}
-
 /** Move para concluidas, promove a narrativa e grava o vinculo com requisitos. Comum a tarefa e coordenadora. */
 function concluir(tarefa: Tarefa, caminho: string, narrativa: string): void {
   const c = caminhos()
+  marcarAutoria(tarefa)
   tarefa.estado = 'concluida'
   tarefa.concluida_em = agora().log
 

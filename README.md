@@ -135,6 +135,10 @@ node mentor.mjs passagem
 # O que so existe na conversa se grava na hora, para a proxima IA saber
 node mentor.mjs task autorizar TASK-RF-001 executar --frase "pode comecar"
 node mentor.mjs task criterio TASK-RF-001 0 --comando "npm test" --proximo "ligar a soma na tela"
+# Ferramenta, modelo e effort ficam gravados na tarefa sozinhos. O que o mentor nao le, a IA diz:
+node mentor.mjs task ia TASK-RF-001 --modelo "gemini-3-pro" --effort high
+# Achado fora do escopo (nucleo §6), ja na forma que o fechamento aceita
+node mentor.mjs task achado TASK-RF-001 --classe 3 --descricao "consulta sem indice" --destino tarefa --ref TASK-RNF-004
 
 # Gates automatizados (Tipos, Lint, Testes, Build) - grava hash da árvore e commit
 node mentor.mjs task gate TASK-RF-001 testes
