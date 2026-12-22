@@ -18,6 +18,8 @@ import '../correcoes-de-campo-0-17.test.ts'
 import '../correcoes-de-campo-pos-0-17.test.ts'
 import '../correcoes-de-campo-pos-0-18.test.ts'
 import '../mapa-da-documentacao.test.ts'
+import '../ignorados-no-fechamento.test.ts'
+import '../catalogo-de-skills.test.ts'
 import { executarSuites } from '../vitest-local.ts'
 import type { Cenario } from '../apoio.ts'
 

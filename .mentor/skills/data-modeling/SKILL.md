@@ -1,6 +1,11 @@
 ---
 name: data-modeling
 description: Modelagem relacional e documental de dados, persistência local-first no navegador, índices estratégicos, invariantes de banco e migrações seguras (Expand-Contract).
+metadata:
+  grupo: código
+  carga: sempre
+  serve-para: Modelar banco, índices, persistência no navegador e migração sem perder dado.
+  diferenca: Trata do que fica guardado. O formato que trafega entre as partes é `contratos-de-api`; dado pessoal e permissão são `seguranca-privacidade`.
 ---
 
 # Habilidade · Modelagem de Dados e Persistência Segura

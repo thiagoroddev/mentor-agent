@@ -1,6 +1,11 @@
 ---
 name: revisao-de-documentacao
 description: Revisar a documentação do projeto contra o código e propor só o necessário. Use depois da revisão de código na revisão geral, quando pedirem para revisar ou organizar a documentação, quando suspeitar de documento desatualizado ou ao chegar num projeto que já tem README e pasta de documentação.
+metadata:
+  grupo: processo
+  carga: sempre
+  serve-para: Conferir a documentação contra o código e propor só o necessário.
+  diferenca: Olha os documentos. Para dar parecer sobre código, use `revisao`.
 ---
 
 # Revisão de documentação

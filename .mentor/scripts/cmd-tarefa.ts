@@ -30,7 +30,7 @@ import { pastaDeLogs, recortarResumo } from './executor-gates.ts'
 import { estadoDaRevisao, faltasDaRevisao } from './cmd-revisar.ts'
 import { conferirVaga, identidadeDoWorktree, liberar, reservar, temPosseNesteWorktree } from './posse-de-execucao.ts'
 import type { OperacaoDePosse } from './posse-de-execucao.ts'
-import { arvoreDeIntegracao, conferirArvoreDeIntegracao, conferirMensagemDeCommit, encerrarProcessosDaPasta, integrarEEnviar, removerWorktreeIntegrado, temRemoto, trazerPrincipal } from './integracao.ts'
+import { arvoreDeIntegracao, conferirArvoreDeIntegracao, conferirIgnorados, conferirMensagemDeCommit, encerrarProcessosDaPasta, IgnoradosPendentes, integrarEEnviar, jaEnviado, type OpcoesDeIgnorados, removerWorktreeIntegrado, temRemoto, trazerPrincipal } from './integracao.ts'
 import { resolverGerados } from './cmd-resolver.ts'
 import { bloqueiosParaAbrir, bloqueiosParaPausar, exigirPastaPrincipal, lerPanorama, textoDoPanorama, type LimitesDeAbertas } from './panorama.ts'
 
@@ -1166,6 +1166,14 @@ interface Integracao {
   readonly ramo: string
   readonly ramoPrincipal: string
   readonly push: boolean
+  readonly ignorados: OpcoesDeIgnorados
+}
+
+/** Texto solto no lugar da lista seria lido letra por letra, e a pasta `d` viraria descartavel por causa de "dist". */
+function listaDeTextos(valor: unknown, campo: string): string[] {
+  if (valor === undefined || valor === null) return []
+  if (!Array.isArray(valor) || valor.some((x) => typeof x !== 'string')) throw new Error(`${campo} precisa ser uma lista de textos, ex.: ["dist"].`)
+  return valor as string[]
 }
 
 /**
@@ -1173,8 +1181,8 @@ interface Integracao {
  * finalizar leva a tarefa a main, envia e limpa. Fora disso (projeto sem worktree por tarefa ou na
  * propria pasta principal) devolve null e o fechamento segue como antes.
  */
-function integracaoDaTarefa(raiz: string, ctx: Contexto): Integracao | null {
-  const v = (ctx['versionamento'] ?? {}) as { worktree_por_tarefa?: boolean; ramo_principal?: string; fechar_inclui_push?: boolean }
+function integracaoDaTarefa(raiz: string, ctx: Contexto, flags: Flags): Integracao | null {
+  const v = (ctx['versionamento'] ?? {}) as { worktree_por_tarefa?: boolean; ramo_principal?: string; fechar_inclui_push?: boolean; ignorados_descartaveis?: unknown }
   if (v.worktree_por_tarefa !== true) return null
   const identidade = identidadeDoWorktree(raiz)
   if (!identidade || identidade.integracao) return null
@@ -1182,7 +1190,8 @@ function integracaoDaTarefa(raiz: string, ctx: Contexto): Integracao | null {
   const arvore = arvoreDeIntegracao(raiz, ramoPrincipal)
   if (!arvore) throw new Error(`Nenhuma pasta do repositório está em ${ramoPrincipal}: sem a pasta principal, a tarefa não tem onde ser integrada.`)
   const ramo = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: raiz, encoding: 'utf8' }).stdout.trim()
-  return { arvore, ramo, ramoPrincipal, push: v.fechar_inclui_push === true }
+  const ignorados = { descartar: flags['descartar-ignorados'] === 'true', descartaveis: listaDeTextos(v.ignorados_descartaveis, 'versionamento.ignorados_descartaveis') }
+  return { arvore, ramo, ramoPrincipal, push: v.fechar_inclui_push === true, ignorados }
 }
 
 const gitNaPasta = (cwd: string, ...args: string[]) => spawnSync('git', args, { cwd, encoding: 'utf8' })
@@ -1199,12 +1208,14 @@ function commitarPendente(raiz: string, mensagem: string): boolean {
 /** Passos 4 e 5 do fechamento: levar a main, enviar, encerrar processos e apagar worktree e ramo. */
 function integrarELimpar(id: string, raiz: string, integ: Integracao): void {
   const { hash, enviado } = integrarEEnviar(raiz, integ.arvore, integ.ramo, integ.ramoPrincipal, { push: integ.push, resolverGerados: () => { resolverGerados(raiz) } })
-  if (!enviado) {
-    console.log(`${id} concluida e integrada em ${integ.ramoPrincipal} (${hash}), sem envio: ${integ.push ? 'o repositório não tem remoto' : 'versionamento.fechar_inclui_push não está ligado'}. Worktree e ramo ficam até o envio.`)
+  if (!enviado && !jaEnviado(integ.arvore, integ.ramo, integ.ramoPrincipal)) {
+    console.log(`${id} concluida e integrada em ${integ.ramoPrincipal} (${hash}), sem envio: ${integ.push ? 'o repositório não tem remoto' : 'versionamento.fechar_inclui_push não está ligado'}. Worktree e ramo ficam até o envio; depois dele, rode este comando de novo para limpar.`)
     return
   }
+  const descartados = conferirIgnorados(integ.arvore, raiz, integ.ignorados)
   const encerrados = encerrarProcessosDaPasta(raiz)
-  removerWorktreeIntegrado(integ.arvore, raiz, integ.ramo, integ.ramoPrincipal, true)
+  removerWorktreeIntegrado(integ.arvore, raiz, integ.ramo, integ.ramoPrincipal, true, integ.ignorados)
+  if (descartados) console.log(`Ignorados apagados com o worktree (--descartar-ignorados):\n${descartados}`)
   console.log(
     `${id} concluida, integrada em ${integ.ramoPrincipal} e enviada (${hash}); worktree e ramo ${integ.ramo} apagados` +
       (encerrados.length ? `; processo(s) encerrado(s) na pasta: ${encerrados.join(', ')}.` : '.'),
@@ -1213,7 +1224,8 @@ function integrarELimpar(id: string, raiz: string, integ: Integracao): void {
 
 function falharIntegracao(id: string, e: unknown): void {
   const motivo = e instanceof Error ? e.message : String(e)
-  registrarRecusa('task finalizar', id, [motivo])
+  // Registrar sujaria o worktree: numa tarefa ja' enviada, viraria commit novo e pediria outro envio.
+  if (!(e instanceof IgnoradosPendentes)) registrarRecusa('task finalizar', id, [motivo])
   console.error(`Nao da para fechar ${id}: ${motivo}`)
   process.exitCode = 1
 }
@@ -1302,8 +1314,10 @@ export function finalizar(id: string, flags: Flags = {}): void {
 
   let integ: Integracao | null = null
   try {
-    integ = integracaoDaTarefa(c.raiz, ctx)
+    integ = integracaoDaTarefa(c.raiz, ctx, flags)
     if (integ) {
+      // Com envio, o fechamento apaga o worktree: o que o git ignora se confere antes de mudar qualquer coisa.
+      if (integ.push && temRemoto(c.raiz)) conferirIgnorados(integ.arvore, c.raiz, integ.ignorados)
       // Concluida e ainda fora da main: retoma a integracao de onde parou.
       if (tarefa.estado === 'concluida') {
         if (gitNaPasta(c.raiz, 'status', '--porcelain').stdout.trim()) commitarPendente(c.raiz, conferirMensagemDeCommit(id, flags['commit']))

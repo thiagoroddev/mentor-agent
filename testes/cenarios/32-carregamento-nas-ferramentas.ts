@@ -28,6 +28,8 @@ export function rodar(): Cenario {
   const vezes = (texto: string, trecho: string) => texto.split(trecho).length - 1
   const skillsDoPacote = readdirSync(join(RAIZ_REPO, '.mentor', 'skills'))
     .filter((n) => existsSync(join(RAIZ_REPO, '.mentor', 'skills', n, 'SKILL.md')))
+  // As de carga sob demanda nao viram copia: chegam pelo catalogo (testes/catalogo-de-skills.test.ts).
+  const visiveis = [...skillsDoPacote.filter((n) => !/^  carga: sob-demanda$/m.test(readFileSync(join(RAIZ_REPO, '.mentor', 'skills', n, 'SKILL.md'), 'utf8'))), 'catalogo-de-skills']
   const nucleo = readFileSync(join(RAIZ_REPO, '.mentor', 'nucleo.md'), 'utf8')
   sh('git', 'init', '-q')
   sh('git', 'branch', '-M', 'main')
@@ -47,7 +49,7 @@ export function rodar(): Cenario {
     'B2: o GEMINI.md aponta para o AGENTS.md, sem import (o Antigravity carrega os dois)')
   confere(c, skillsDoPacote.length === 24 && skillsDoPacote.includes('revisao') && skillsDoPacote.includes('planejamento') && skillsDoPacote.includes('seguranca-privacidade') && skillsDoPacote.includes('revisao-de-documentacao') && skillsDoPacote.includes('diagnostico-de-bugs-em-jogos'), 'B4: o catalogo do pacote tem 24 skills, com revisao, planejamento, seguranca-privacidade, revisao-de-documentacao e as de jogos (TASK-DOC-001)')
   for (const destino of ['.agents/skills', '.claude/skills']) {
-    confere(c, skillsDoPacote.every((s) => existe(`${destino}/${s}/SKILL.md`)), `B3: as ${skillsDoPacote.length} skills foram copiadas para ${destino}`)
+    confere(c, visiveis.every((s) => existe(`${destino}/${s}/SKILL.md`)), `B3: as ${visiveis.length} skills visiveis foram copiadas para ${destino}`)
     confere(c, existe(`${destino}/${REGISTRO_DE_SKILLS}`), `B3: ${destino} guarda o registro das copias do mentor`)
   }
   dizQue(c, mentor(c, 'verificar'), 'APROVADO', 'instalado e inicializado, passa no verificar')
@@ -177,7 +179,7 @@ export function rodar(): Cenario {
   spawnSync('git', ['-c', 'core.longpaths=true', 'clone', '-q', c.pasta, clone], { encoding: 'utf8' })
   const doClone = { ...c, pasta: clone }
   for (const destino of ['.agents/skills', '.claude/skills']) {
-    confere(c, skillsDoPacote.every((s) => existsSync(join(clone, destino, s, 'SKILL.md'))), `clone: as ${skillsDoPacote.length} skills chegaram em ${destino} sem gerar`)
+    confere(c, visiveis.every((s) => existsSync(join(clone, destino, s, 'SKILL.md'))), `clone: as ${visiveis.length} skills visiveis chegaram em ${destino} sem gerar`)
   }
   confere(c, ler(doClone, 'AGENTS.md').includes(blocoDoNucleo(nucleo)), 'clone: o nucleo chegou dentro do AGENTS.md')
   dizQue(c, mentor(doClone, 'verificar'), 'APROVADO', 'clone: o verificar aprova sem gerar nem script de instalacao')

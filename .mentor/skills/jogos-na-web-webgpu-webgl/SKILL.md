@@ -1,6 +1,11 @@
 ---
 name: jogos-na-web-webgpu-webgl
 description: Jogos 3D no navegador (WebGPU e WebGL2) com Babylon.js, Three.js, Bevy web ou Godot web, desktop e celular: escolha de engine, física em Web Worker, contexto seguro, fallback WebGPU→WebGL2, tamanho do pacote, bundler, medida e servidor local. Use ao criar ou portar jogo para web, testar no celular ou investigar tela preta, FPS baixo ou WebGPU ausente.
+metadata:
+  grupo: jogos
+  carga: sob-demanda
+  serve-para: Fazer jogo 3D rodar no navegador e no celular, com WebGPU ou WebGL2.
+  diferenca: Trata do navegador. Exportar para desktop ou Android é `build-e-exportacao-de-jogos`; só medir FPS é `medicao-de-desempenho-em-jogos`.
 ---
 
 # Habilidade · Jogos na web (WebGPU e WebGL2)

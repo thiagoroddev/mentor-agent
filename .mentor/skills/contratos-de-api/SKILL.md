@@ -1,6 +1,11 @@
 ---
 name: contratos-de-api
 description: Metodologia de contratos tipados para APIs e fronteiras internas, com validação adequada ao contexto e mocks determinísticos quando úteis.
+metadata:
+  grupo: código
+  carga: sempre
+  serve-para: Definir o contrato tipado entre partes do sistema antes de implementar.
+  diferenca: Trata do que trafega entre as partes. O que fica guardado no banco é `data-modeling`; fronteira entre um núcleo e uma engine de jogo é `nucleo-de-simulacao-compartilhado`.
 ---
 
 # Habilidade · Contratos de API e Fronteiras de Módulos

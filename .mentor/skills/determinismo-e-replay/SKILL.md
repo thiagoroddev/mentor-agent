@@ -1,6 +1,11 @@
 ---
 name: determinismo-e-replay
 description: Simulação determinística bit a bit, replay e reprodução de partidas/sorteios entre máquinas, plataformas (x86_64, wasm32, Android) e engines. Use ao criar passo fixo de física, sementes, gravação de replay, lockstep, comparação nativo × web, ou ao investigar "o replay divergiu".
+metadata:
+  grupo: jogos
+  carga: sob-demanda
+  serve-para: Fazer a simulação dar o mesmo resultado em qualquer máquina, com semente, passo fixo e replay.
+  diferenca: Trata de repetir o resultado. Como os corpos batem e quicam é `fisica-de-contato-na-pratica`; ligar o núcleo a uma engine é `nucleo-de-simulacao-compartilhado`.
 ---
 
 # Habilidade · Determinismo e replay na prática

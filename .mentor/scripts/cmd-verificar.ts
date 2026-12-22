@@ -6,7 +6,7 @@ import { conferirIntegridadePatches } from './cmd-patches.ts'
 import { carregarContexto, carregarInvariantes, carregarReferencias, carregarRequisitos, carregarTarefas } from './vistas.ts'
 import { MARCADOR, SISTEMA_MAPA_DA_DOCUMENTACAO } from './tipos.ts'
 import { problemasDoInventario } from './laboratorio.ts'
-import { AVISO_AGENTES, LIMITE_AGENTES, estadoDasSkills, estadoDoBloco, problemasDasSkills } from './instalar.mjs'
+import { AVISO_AGENTES, LIMITE_AGENTES, avisosDoCatalogo, estadoDasSkills, estadoDoBloco, problemasDasSkills } from './instalar.mjs'
 import { verificarConsistenciaAdrs } from './adrs.ts'
 import { problemasDeFormaDoPlano } from './cmd-plano.ts'
 import type { Tetos } from './tipos.ts'
@@ -356,10 +356,14 @@ export function carregamento(): Achado[] {
 
 function avisosDeCarregamento(): string[] {
   const c = caminhos()
-  const bloco = estadoDoBloco({ raiz: c.raiz, pacote: c.pacote, docs: c.docs })
-  return bloco.bytes > AVISO_AGENTES && bloco.bytes <= LIMITE_AGENTES
-    ? [`AGENTS.md com ${bloco.bytes} bytes, perto do limite de ${LIMITE_AGENTES} do Antigravity: enxugue as regras do projeto.`]
-    : []
+  const l = { raiz: c.raiz, pacote: c.pacote, docs: c.docs }
+  const bloco = estadoDoBloco(l)
+  return [
+    ...(bloco.bytes > AVISO_AGENTES && bloco.bytes <= LIMITE_AGENTES
+      ? [`AGENTS.md com ${bloco.bytes} bytes, perto do limite de ${LIMITE_AGENTES} do Antigravity: enxugue as regras do projeto.`]
+      : []),
+    ...avisosDoCatalogo(l),
+  ]
 }
 
 export function coletarAchados(): Achado[] {

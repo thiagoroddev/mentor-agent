@@ -1,6 +1,6 @@
 import { caminhos, relativo } from './arquivos.ts'
 import {
-  diagnosticoDosPontosDeEntrada, estadoDasSkills as retratoDasSkills, migrarPontosDeEntrada, relatorioDeSkills,
+  diagnosticoDosPontosDeEntrada, estadoDasSkills as retratoDasSkills, itensDoCatalogo, migrarPontosDeEntrada, relatorioDeSkills,
   sincronizarAgentes, sincronizarSkills,
 } from './instalar.mjs'
 import { gerarHabilidadeConsistencia } from './adrs.ts'
@@ -55,6 +55,27 @@ export function gerarCarregamento(): number {
     if (r.recusas.length) codigo = 1
   }
   return codigo
+}
+
+const semAcento = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+/** `skills [termo]`: o catalogo no terminal, com para que serve cada uma e a diferenca entre as parecidas. */
+export function listarSkills(termo?: string): number {
+  const itens = itensDoCatalogo(locaisDoProjeto())
+  const achados = termo ? itens.filter((i) => semAcento([i.nome, i.grupo, i.servePara, i.descricao].join(' ')).includes(semAcento(termo))) : itens
+  if (!achados.length) {
+    console.log(termo ? `Nenhuma das ${itens.length} skills fala de "${termo}".` : 'Nenhuma skill no pacote nem no projeto.')
+    return 0
+  }
+  let grupo = ''
+  for (const i of achados) {
+    if (i.grupo !== grupo) { grupo = i.grupo; console.log(`\n${grupo}`) }
+    console.log(`  ${i.nome}${i.guardada ? ' (guardada)' : ''}: ${i.servePara}`)
+    if (i.diferenca) console.log(`      diferenca: ${i.diferenca}`)
+    console.log(`      ${i.caminho}`)
+  }
+  console.log(`\n${achados.length} de ${itens.length} skills; ${itens.filter((i) => i.guardada).length} guardada(s), que se abrem pelo catalogo.`)
+  return 0
 }
 
 /** `entrada migrar`: leva os pontos de entrada e as skills de instalacao antiga ao modelo novo. */

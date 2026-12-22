@@ -1,6 +1,11 @@
 ---
 name: pipeline-blender-gltf
 description: Pipeline de assets 3D de jogo por script no Blender (bpy/bmesh) até glTF/GLB para várias engines e para a web: gerador idempotente, normais, z-fighting, colisor × malha, compressão (meshopt, quantização, brotli) e validação. Use ao gerar ou corrigir modelos por script, exportar glTF, comprimir para web ou investigar sombreamento errado, faces piscando e peças desalinhadas.
+metadata:
+  grupo: jogos
+  carga: sob-demanda
+  serve-para: Gerar, corrigir e comprimir modelos 3D por script no Blender até o glTF.
+  diferenca: Trata do modelo. Imagem escura, lavada ou borrada na cena é `iluminacao-e-pos-pbr`; levar a cena a outra engine é `portar-cena-entre-engines`.
 ---
 
 # Habilidade · Pipeline Blender → glTF por script

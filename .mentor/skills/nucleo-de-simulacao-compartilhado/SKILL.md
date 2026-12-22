@@ -1,6 +1,11 @@
 ---
 name: nucleo-de-simulacao-compartilhado
 description: Um núcleo de simulação/regras de jogo (Rust ou C/C++) usado por várias engines e plataformas via ABI C, GDExtension, P/Invoke, plugin do Unreal, wasm num Web Worker e Android, com as armadilhas reais de abortar a engine, travas, slots, threads, ordem de ponto flutuante e build desatualizado. Use ao expor lógica de jogo por FFI, ligar um núcleo a uma engine ou à web, ou depurar crash/travamento na fronteira.
+metadata:
+  grupo: jogos
+  carga: sob-demanda
+  serve-para: Usar as mesmas regras e a mesma física em várias engines, por FFI ou wasm.
+  diferenca: Compartilha o código da simulação. Igualar a imagem entre engines é `portar-cena-entre-engines`; contrato de API comum é `contratos-de-api`.
 ---
 
 # Habilidade · Núcleo de simulação compartilhado entre engines

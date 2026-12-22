@@ -1,6 +1,11 @@
 ---
 name: iluminacao-e-pos-pbr
 description: Iluminação PBR, IBL, luzes de área, neblina volumétrica e pós-processamento (tonemapping, AA, SSR, SSAO, bloom, lens flare) em jogos, com as armadilhas reais de imagem preta, véu, metal preto, borrão temporal e efeitos que dependem de outros. Use ao montar luz de cena, presets gráficos, tema claro/escuro ou depurar imagem lavada, escura ou borrada.
+metadata:
+  grupo: jogos
+  carga: sob-demanda
+  serve-para: Montar luz, reflexo, neblina e pós-processamento, e corrigir imagem preta, lavada ou borrada.
+  diferenca: Trata da imagem numa engine. Igualar a luz entre engines é `portar-cena-entre-engines`; TV, retrovisor ou minimapa é `cameras-secundarias-e-render-to-texture`.
 ---
 
 # Habilidade · Iluminação e pós-processamento PBR

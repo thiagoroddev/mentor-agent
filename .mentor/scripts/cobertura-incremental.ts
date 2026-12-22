@@ -116,7 +116,7 @@ export function escopoExclusivoDoMentor(caminhos: string[]): boolean {
   )
   const copiaGeradaDeSkill = (p: string): boolean => {
     const copia = p.match(/^(?:\.agents|\.claude)\/skills\/([^/]+)\/SKILL\.md$/)
-    if (copia) return fontesDeSkillsAlteradas.has(copia[1]!)
+    if (copia) return fontesDeSkillsAlteradas.has(copia[1]!) || (copia[1] === 'catalogo-de-skills' && fontesDeSkillsAlteradas.size > 0)
     return /^(?:\.agents|\.claude)\/skills\/\.mentor-skills\.json$/.test(p) && fontesDeSkillsAlteradas.size > 0
   }
   return arquivos.some((p) => p.startsWith('.mentor/')) &&

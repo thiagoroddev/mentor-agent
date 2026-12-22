@@ -6,6 +6,18 @@ O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0
 
 ## [Não publicado]
 
+Correção de campo do `motor_fisica_bolas` (nota de 20/12/2026, TASK-SPIKE-028 de lá) e skills sob demanda. Esta versão aparece no ATENCAO, porque `nucleo.md`, `processos/entrega.md` e `processos/planejamento.md` mudam.
+
+### Adicionado
+- **Catálogo de skills e carga sob demanda.** Nenhuma skill sai do pacote. Cada `SKILL.md` ganha uma ficha em `metadata` (`grupo`, `serve-para`, `diferenca`, `carga`), e o `gerar` escreve a skill `catalogo-de-skills` a partir delas, com a diferença entre as parecidas. As 12 de jogos passam a `carga: sob-demanda`: saem da lista das ferramentas e se abrem pelo catálogo. `contexto.skills_sempre_visiveis` traz de volta uma skill ou um grupo inteiro (ex.: `["jogos"]`). Skill do projeto sem ficha continua visível, e o `verificar` avisa sem reprovar.
+- **`node mentor.mjs skills [termo]`** mostra o catálogo no terminal.
+
+### Corrigido
+- **`task finalizar` não apaga calado o que o git ignora.** O `git worktree remove` protege arquivo não rastreado, mas apaga o ignorado (exportação de engine, medição, `.env`). Agora o fechamento para antes de mudar qualquer coisa e lista o que só existe no worktree, com tamanho. `--descartar-ignorados` apaga mesmo assim e mostra o que foi. Não contam: dependências e caches (`node_modules`, `__pycache__`, pasta com `CACHEDIR.TAG`), `.mentor-saidas`, o que está igual na pasta principal e o que o projeto declara em `versionamento.ignorados_descartaveis`.
+- **Limpeza depois do envio manual.** Com `fechar_inclui_push: false`, nenhum comando apagava worktree e ramo depois do push. Agora o mesmo `task finalizar`, rodado de novo, confere que o ramo está em `origin` e limpa, com a mesma proteção.
+
+**Ao atualizar:** o `gerar` tira as cópias das 12 skills de jogos de `.agents/skills` e `.claude/skills`; a fonte continua em `.mentor/skills`, e cópia editada é preservada. Projeto com `dist/` ignorado e `fechar_inclui_push: true` vai parar no primeiro fechamento até declarar `"ignorados_descartaveis": ["dist"]`.
+
 ## [0.19.3] - 2026-12-20
 
 12 habilidades genéricas de desenvolvimento de jogos (`TASK-DOC-001`) e a suíte de testes isolada (`TASK-TEST-001`). Nenhuma lei do pacote muda: `nucleo.md` e `processos/` ficam iguais aos da 0.19.2.

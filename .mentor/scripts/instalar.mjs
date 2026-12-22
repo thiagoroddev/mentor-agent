@@ -660,6 +660,10 @@ export function diagnosticoDosPontosDeEntrada(opcoes) {
 export const DESTINOS_DE_SKILLS = ['.agents/skills', '.claude/skills']
 export const REGISTRO_DE_SKILLS = '.mentor-skills.json'
 
+/** A unica skill que o mentor escreve sozinho: o indice das outras. Nao tem pasta de origem. */
+export const CATALOGO_DE_SKILLS = 'catalogo-de-skills'
+const LIMITE_DA_DESCRICAO = 1000
+
 function arquivosDaPasta(pasta, base = pasta) {
   return readdirSync(pasta).sort().flatMap((nome) => {
     const caminho = join(pasta, nome)
@@ -673,13 +677,64 @@ function arquivosDaPasta(pasta, base = pasta) {
  * nao pode virar "editada" so' por isso.
  */
 export function hashDaPasta(pasta) {
+  return hashDosArquivos(arquivosDaPasta(pasta).map((rel) => [rel, readFileSync(join(pasta, rel))]))
+}
+
+function hashDosArquivos(arquivos) {
   const total = createHash('sha256')
-  for (const rel of arquivosDaPasta(pasta)) {
-    const bruto = readFileSync(join(pasta, rel))
+  for (const [rel, bruto] of arquivos) {
     const conteudo = bruto.includes(0) ? bruto : Buffer.from(lf(bruto.toString('utf8')), 'utf8')
     total.update(rel).update('\0').update(createHash('sha256').update(conteudo).digest('hex')).update('\n')
   }
   return total.digest('hex')
+}
+
+/**
+ * A ficha de catalogo, lida do frontmatter do `SKILL.md`. Mora em `metadata`, o campo livre do formato
+ * de skills, para viajar junto quando a skill vai do projeto para o pacote:
+ *
+ *     metadata:
+ *       grupo: jogos
+ *       carga: sob-demanda        (ausente ou `sempre`: aparece na lista de cada ferramenta)
+ *       serve-para: uma frase
+ *       diferenca: quando usar `outra-skill` no lugar desta
+ */
+export function fichaDaSkill(texto) {
+  const bloco = /^\uFEFF?---\n([\s\S]*?)\n---/.exec(lf(texto))?.[1] ?? ''
+  const campos = {}
+  const extras = {}
+  let topo = null
+  let aberto = null
+  for (const linha of bloco.split('\n')) {
+    if (!linha.trim()) continue
+    const recuo = linha.length - linha.trimStart().length
+    // Linha mais recuada que a chave continua o valor dela: texto dobrado (`>-`) ou quebrado.
+    if (aberto && recuo > aberto.recuo) { aberto.alvo[aberto.chave] = `${aberto.alvo[aberto.chave]} ${linha.trim()}`.trim(); continue }
+    const m = /^\s*([\w-]+):\s*(.*)$/.exec(linha)
+    if (!m) continue
+    if (recuo === 0) topo = m[1]
+    if (recuo === 0 && topo === 'metadata') { aberto = null; continue }
+    const alvo = recuo === 0 ? campos : topo === 'metadata' ? extras : {}
+    alvo[m[1]] = /^[>|][+-]?$/.test(m[2]) ? '' : m[2].trim().replace(/^(["'])(.*)\1$/, '$2')
+    aberto = { alvo, chave: m[1], recuo }
+  }
+  return {
+    descricao: campos.description ?? '',
+    grupo: extras.grupo ?? '',
+    guardada: (extras.carga ?? '').replace(/[\s_]+/g, '-') === 'sob-demanda',
+    servePara: extras['serve-para'] ?? '',
+    diferenca: extras.diferenca ?? '',
+  }
+}
+
+/** `skills_sempre_visiveis` do contexto: skills guardadas, ou grupos inteiros, que este projeto quer na lista. */
+function sempreVisiveis(docs) {
+  try {
+    const lista = JSON.parse(readFileSync(join(docs, 'contexto.json'), 'utf8')).skills_sempre_visiveis
+    return new Set(Array.isArray(lista) ? lista : [])
+  } catch {
+    return new Set()
+  }
 }
 
 /** Pastas com `SKILL.md`. Nome repetido entre pacote e projeto e' conflito: nenhum dos dois vence sozinho. */
@@ -687,6 +742,7 @@ export function fontesDeSkills(opcoes) {
   const { pacote, docs } = locais(opcoes)
   const fontes = new Map()
   const conflitos = []
+  const visiveis = sempreVisiveis(docs)
   for (const [origem, base] of [['pacote', join(pacote, 'skills')], ['projeto', join(docs, 'skills')]]) {
     if (!existsSync(base)) continue
     for (const nome of readdirSync(base).sort()) {
@@ -694,12 +750,86 @@ export function fontesDeSkills(opcoes) {
       if (!statSync(pasta).isDirectory() || !existsSync(join(pasta, 'SKILL.md'))) continue
       const ja = fontes.get(nome)
       if (ja) { conflitos.push({ nome, caminhos: [ja.pasta, pasta] }); continue }
-      fontes.set(nome, { pasta, origem })
+      if (nome === CATALOGO_DE_SKILLS) { conflitos.push({ nome, caminhos: [pasta] }); continue }
+      const ficha = fichaDaSkill(readFileSync(join(pasta, 'SKILL.md'), 'utf8'))
+      if (visiveis.has(nome) || visiveis.has(ficha.grupo)) ficha.guardada = false
+      fontes.set(nome, { pasta, origem, ficha })
     }
   }
   for (const c of conflitos) fontes.delete(c.nome)
   return { fontes, conflitos }
 }
+
+/** Todas as skills, por grupo e nome, com o que o catalogo mostra. Sem ficha, vale o comeco da descricao. */
+export function itensDoCatalogo(opcoes) {
+  const l = locais(opcoes)
+  return [...fontesDeSkills(l).fontes].map(([nome, { pasta, origem, ficha }]) => ({
+    nome,
+    origem,
+    ...ficha,
+    grupo: ficha.grupo || 'sem grupo',
+    servePara: ficha.servePara || (ficha.descricao.length > 160 ? `${ficha.descricao.slice(0, 157)}...` : ficha.descricao),
+    caminho: posix(relative(l.raiz, join(pasta, 'SKILL.md'))),
+  })).sort((a, b) => a.grupo.localeCompare(b.grupo) || a.nome.localeCompare(b.nome))
+}
+
+const porGrupo = (itens) => {
+  const grupos = new Map()
+  for (const i of itens) grupos.set(i.grupo, [...(grupos.get(i.grupo) ?? []), i])
+  return [...grupos]
+}
+
+/**
+ * O `SKILL.md` do catalogo. A descricao e' tudo o que a ferramenta le' antes de decidir abrir, e por
+ * isso nomeia as skills guardadas; sem dois-pontos seguido de espaco, que quebraria o YAML.
+ */
+function textoDoCatalogo(itens) {
+  const guardadas = porGrupo(itens.filter((i) => i.guardada))
+  const descricao = (detalhe) => [
+    'Índice de todas as skills deste projeto, com para que serve cada uma e a diferença entre as parecidas.',
+    guardadas.length ? `As guardadas não aparecem na lista da ferramenta e só se abrem por aqui. Assuntos guardados e suas skills são ${guardadas.map(detalhe).join('; ')}.` : '',
+    'Use antes de planejar, investigar ou programar nesses assuntos, na dúvida entre duas skills, ou para saber quais existem.',
+  ].filter(Boolean).join(' ')
+  const comNomes = descricao(([grupo, lista]) => `${grupo} (${lista.map((i) => i.nome).join(', ')})`)
+  const linhas = [
+    '---',
+    `name: ${CATALOGO_DE_SKILLS}`,
+    `description: ${comNomes.length <= LIMITE_DA_DESCRICAO ? comNomes : descricao(([grupo, lista]) => `${grupo} (${lista.length} skills)`)}`,
+    '---',
+    '',
+    '# Catálogo de skills',
+    '',
+    '<!-- Gerado por `node mentor.mjs gerar`. Não edite: mude a ficha (metadata) no SKILL.md da skill e rode gerar. -->',
+    '',
+    '1. Ache o assunto e leia a **diferença** antes de escolher.',
+    '2. Abra o arquivo indicado e siga a skill. A marcada como **guardada** não aparece na lista da ferramenta: abra pelo caminho.',
+    '3. Registre a escolha no plano (`plano.habilidades`). Carregue só o que a tarefa pede.',
+  ]
+  for (const [grupo, lista] of porGrupo(itens)) {
+    linhas.push('', `## ${grupo}`, '')
+    for (const i of lista) {
+      linhas.push(`- **${i.nome}**${i.guardada ? ' (guardada)' : ''}: ${i.servePara}`)
+      if (i.diferenca) linhas.push(`  - Diferença: ${i.diferenca}`)
+      linhas.push(`  - Arquivo: \`${i.caminho}\``)
+    }
+  }
+  return linhas.join('\n') + '\n'
+}
+
+/** Ficha faltando ou citando skill que nao existe: o catalogo sai, mas deixa de separar as parecidas. */
+export function avisosDoCatalogo(opcoes) {
+  const { fontes } = fontesDeSkills(opcoes)
+  const incompletas = [...fontes].filter(([, { ficha: f }]) => !f.grupo || !f.servePara || !f.diferenca).map(([nome]) => nome)
+  const avisos = []
+  if (incompletas.length) avisos.push(`${incompletas.length} skill(s) sem ficha completa no catalogo (metadata com grupo, serve-para e diferenca no SKILL.md): ${incompletas.join(', ')}.`)
+  for (const [nome, { ficha }] of fontes) {
+    const sumidas = [...ficha.diferenca.matchAll(/`([a-z0-9-]+)`/g)].map((m) => m[1]).filter((n) => !fontes.has(n))
+    if (sumidas.length) avisos.push(`a ficha da skill ${nome} cita ${sumidas.join(', ')}, que nao existe.`)
+  }
+  return avisos
+}
+
+const origemDaCopia = (raiz, fonte) => (fonte.pasta ? posix(relative(raiz, fonte.pasta)) : '(gerado das fichas)')
 
 function lerRegistro(pastaDestino) {
   const arquivo = join(pastaDestino, REGISTRO_DE_SKILLS)
@@ -729,8 +859,11 @@ function escreverRegistro(pastaDestino, copias) {
  */
 export function estadoDasSkills(opcoes) {
   const l = locais(opcoes)
-  const { fontes, conflitos } = fontesDeSkills(l)
-  const hashDaFonte = new Map([...fontes].map(([nome, f]) => [nome, hashDaPasta(f.pasta)]))
+  const { fontes: todas, conflitos } = fontesDeSkills(l)
+  // So' vira copia o que cada ferramenta deve listar: as visiveis e o catalogo, que leva as guardadas.
+  const fontes = new Map([...todas].filter(([, f]) => !f.ficha.guardada))
+  if (todas.size && !conflitos.some((c) => c.nome === CATALOGO_DE_SKILLS)) fontes.set(CATALOGO_DE_SKILLS, { origem: 'gerada', texto: textoDoCatalogo(itensDoCatalogo(l)) })
+  const hashDaFonte = new Map([...fontes].map(([nome, f]) => [nome, f.pasta ? hashDaPasta(f.pasta) : hashDosArquivos([['SKILL.md', Buffer.from(f.texto, 'utf8')]])]))
   const destinos = DESTINOS_DE_SKILLS.map((rel) => {
     const pasta = join(l.raiz, rel)
     const registro = lerRegistro(pasta)
@@ -748,8 +881,11 @@ export function estadoDasSkills(opcoes) {
     for (const [nome, registrada] of Object.entries(registro.copias)) {
       if (fontes.has(nome) || conflitos.some((c) => c.nome === nome)) continue
       const copia = join(pasta, nome)
+      const guardada = todas.get(nome)
+      const intacta = existsSync(copia) && hashDaPasta(copia) === registrada.hash
       if (!existsSync(copia)) itens.push({ nome, estado: 'orfa-sumida' })
-      else itens.push({ nome, estado: hashDaPasta(copia) === registrada.hash ? 'orfa' : 'orfa-editada' })
+      else if (guardada) itens.push({ nome, estado: intacta ? 'guardada' : 'guardada-editada', fonte: guardada })
+      else itens.push({ nome, estado: intacta ? 'orfa' : 'orfa-editada' })
     }
     return { rel, pasta, registro, itens }
   })
@@ -760,6 +896,7 @@ export function estadoDasSkills(opcoes) {
 export function problemasDasSkills(estado) {
   const problemas = []
   for (const c of estado.conflitos) {
+    if (c.nome === CATALOGO_DE_SKILLS) { problemas.push({ onde: `skills/${c.nome}`, problema: `nome reservado ao catalogo que o gerar escreve (${c.caminhos.map(posix).join(' e ')}). Renomeie a pasta` }); continue }
     problemas.push({ onde: `skills/${c.nome}`, problema: `existe no pacote e no projeto (${c.caminhos.map(posix).join(' e ')}): nenhuma das duas e copiada. Renomeie a do projeto` })
   }
   for (const d of estado.destinos) {
@@ -772,7 +909,9 @@ export function problemasDasSkills(estado) {
       if (i.estado === 'ausente') problemas.push({ onde, problema: 'copia ausente. Rode: node mentor.mjs gerar' })
       else if (i.estado === 'desatualizada') problemas.push({ onde, problema: 'copia diferente da fonte. Rode: node mentor.mjs gerar' })
       else if (i.estado === 'conflito') problemas.push({ onde, problema: 'pasta que o mentor nao criou, com o nome de uma skill dele: nada foi sobrescrito. Mova a skill do projeto para docs-mentor/skills/ ou renomeie' })
-      else if (i.estado === 'editada') problemas.push({ onde, problema: `copia editada depois de gerada: leve a mudanca para ${posix(relative(estado.raiz, i.fonte.pasta))} (a fonte) e apague a copia para gerar de novo` })
+      else if (i.estado === 'editada') problemas.push({ onde, problema: `copia editada depois de gerada: leve a mudanca para ${i.fonte.pasta ? `${origemDaCopia(estado.raiz, i.fonte)} (a fonte)` : 'a ficha da skill'} e apague a copia para gerar de novo` })
+      else if (i.estado === 'guardada') problemas.push({ onde, problema: `a skill agora se abre pelo catalogo (a fonte continua em ${origemDaCopia(estado.raiz, i.fonte)}). Rode: node mentor.mjs gerar` })
+      else if (i.estado === 'guardada-editada') problemas.push({ onde, problema: `a skill agora se abre pelo catalogo, mas esta copia foi editada: preservada. Leve a mudanca para ${origemDaCopia(estado.raiz, i.fonte)} e apague a copia` })
       else if (i.estado === 'orfa') problemas.push({ onde, problema: 'a fonte saiu e a copia ficou. Rode: node mentor.mjs gerar' })
       else if (i.estado === 'orfa-editada') problemas.push({ onde, problema: 'a fonte saiu e a copia foi editada: preservada. Apague a pasta se nao for mais usada' })
       else if (i.estado === 'orfa-sumida') problemas.push({ onde, problema: 'registrada e apagada a mao. Rode: node mentor.mjs gerar' })
@@ -788,8 +927,9 @@ export function problemasDasSkills(estado) {
 export function sincronizarSkills(opcoes) {
   const l = locais(opcoes)
   const estado = estadoDasSkills(l)
-  const r = { copiadas: [], atualizadas: [], removidas: [], avisos: [], recusas: [] }
+  const r = { copiadas: [], atualizadas: [], removidas: [], guardadas: [], avisos: [], recusas: [] }
   for (const c of estado.conflitos) {
+    if (c.nome === CATALOGO_DE_SKILLS) { r.recusas.push(`${c.caminhos.map((p) => posix(relative(l.raiz, p))).join(' e ')} usa o nome reservado ao catalogo de skills: o catalogo nao foi gerado. Renomeie a pasta.`); continue }
     r.recusas.push(`skill "${c.nome}" existe no pacote e no projeto (${c.caminhos.map((p) => posix(relative(l.raiz, p))).join(' e ')}): nenhuma das duas foi copiada. Renomeie a do projeto.`)
   }
   for (const d of estado.destinos) {
@@ -804,24 +944,27 @@ export function sincronizarSkills(opcoes) {
       if (i.estado === 'ausente' || i.estado === 'desatualizada') {
         if (i.estado === 'desatualizada') rmSync(copia, { recursive: true, force: true })
         mkdirSync(d.pasta, { recursive: true })
-        cpSync(i.fonte.pasta, copia, { recursive: true })
-        copias[i.nome] = { fonte: posix(relative(l.raiz, i.fonte.pasta)), hash: hashDaPasta(copia) }
+        if (i.fonte.pasta) cpSync(i.fonte.pasta, copia, { recursive: true })
+        else { mkdirSync(copia, { recursive: true }); writeFileSync(join(copia, 'SKILL.md'), i.fonte.texto, 'utf8') }
+        copias[i.nome] = { fonte: origemDaCopia(l.raiz, i.fonte), hash: hashDaPasta(copia) }
         ;(i.estado === 'ausente' ? r.copiadas : r.atualizadas).push(`${d.rel}/${i.nome}`)
         mudou = true
-      } else if (i.estado === 'ok' && copias[i.nome]?.fonte !== posix(relative(l.raiz, i.fonte.pasta))) {
+      } else if (i.estado === 'ok' && copias[i.nome]?.fonte !== origemDaCopia(l.raiz, i.fonte)) {
         // Fonte mudou de pasta com o mesmo conteudo (ex.: do pacote para o projeto): o registro passa a apontar
         // para a fonte atual, senao o indice mente sobre a origem da copia (TASK-CHORE-060).
-        copias[i.nome] = { ...copias[i.nome], fonte: posix(relative(l.raiz, i.fonte.pasta)) }
+        copias[i.nome] = { ...copias[i.nome], fonte: origemDaCopia(l.raiz, i.fonte) }
         r.atualizadas.push(`${d.rel}/${i.nome} (fonte)`)
         mudou = true
       } else if (i.estado === 'conflito') {
         r.recusas.push(`${d.rel}/${i.nome} ja existe e nao foi criada pelo mentor: nada foi sobrescrito. Mova a skill do projeto para docs-mentor/skills/ ou renomeie.`)
       } else if (i.estado === 'editada') {
         r.avisos.push(`${d.rel}/${i.nome} foi editada depois de gerada: preservada. Leve a mudanca para a fonte e apague a copia para gerar de novo.`)
-      } else if (i.estado === 'orfa') {
+      } else if (i.estado === 'guardada-editada') {
+        r.avisos.push(`${d.rel}/${i.nome}: a skill agora se abre pelo catalogo, mas a copia foi editada; preservada. Leve a mudanca para ${origemDaCopia(l.raiz, i.fonte)} e apague a copia.`)
+      } else if (i.estado === 'orfa' || i.estado === 'guardada') {
         rmSync(copia, { recursive: true, force: true })
         delete copias[i.nome]
-        r.removidas.push(`${d.rel}/${i.nome}`)
+        ;(i.estado === 'orfa' ? r.removidas : r.guardadas).push(`${d.rel}/${i.nome}`)
         mudou = true
       } else if (i.estado === 'orfa-sumida') {
         delete copias[i.nome]
@@ -839,6 +982,7 @@ export function relatorioDeSkills(r) {
   const linhas = []
   if (r.copiadas.length) linhas.push(`Skills copiadas: ${r.copiadas.join(', ')}.`)
   if (r.atualizadas.length) linhas.push(`Skills atualizadas: ${r.atualizadas.join(', ')}.`)
+  if (r.guardadas.length) linhas.push(`Skills que agora se abrem pelo catalogo (nada foi apagado da fonte): ${[...new Set(r.guardadas.map((g) => g.split('/').pop()))].join(', ')}.`)
   if (r.removidas.length) linhas.push(`Copias sem fonte removidas: ${r.removidas.join(', ')}.`)
   for (const a of r.avisos) linhas.push(`AVISO: ${a}`)
   for (const a of r.recusas) linhas.push(`RECUSA: ${a}`)

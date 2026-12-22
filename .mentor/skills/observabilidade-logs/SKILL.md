@@ -1,6 +1,11 @@
 ---
 name: observabilidade-logs
 description: Projete logs, métricas, traces e diagnósticos que respondam perguntas operacionais; use ao instrumentar, monitorar ou investigar comportamento de software.
+metadata:
+  grupo: código
+  carga: sempre
+  serve-para: Escolher logs, métricas e traces que expliquem o sistema em execução.
+  diferenca: Trata de sistema em operação. FPS e tempo de quadro de jogo são `medicao-de-desempenho-em-jogos`.
 ---
 
 # Habilidade · Observabilidade e logs
