@@ -60,6 +60,8 @@ Avalie separadamente a carga de trabalho do planejamento e a da execução nos s
   - *Muito alta complexidade:* modelo avançado, effort alto/máximo.
 - Registre a dimensão dominante e justificativa em `plano.avaliacao`.
 
+Com o plano escrito, e antes de mostrá-lo ao humano, rode `node mentor.mjs plano conferir <ID>`: lista o que o fechamento vai cobrar dele.
+
 ---
 
 ## 3. Planejamento em Ondas (*Rolling Wave Planning*)

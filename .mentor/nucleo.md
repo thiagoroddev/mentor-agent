@@ -34,6 +34,7 @@ explícita**. Nunca deduza intenção. **Termina, apresenta, aguarda.**
 
 - A tarefa termina aberta e espera ali. Escrever o registro de conclusão antes do portão 2
   transforma a pergunta em aviso: o humano recebe fato consumado com aparência de consulta.
+- **Plano se confere antes de mostrar.** `node mentor.mjs plano conferir <ID>` lista o que o fechamento vai cobrar do plano. Complete, só então apresente: `task autorizar <ID> executar` recusa plano incompleto.
 - **Autorização vale por ato, nunca por sessão.** Aprovar o plano não autoriza fechar. Recebida, grave na
   hora: `task autorizar <ID> <executar|finalizar|push> --frase "<palavras do humano>"`, sem dado pessoal. A que não está gravada não passa para a próxima IA, que pergunta de novo.
 - **Mérito técnico proporcional ao risco no Portão 1:** O plano avalia forma e substância. Exige alternativas profissionais (`alternativas_profissionais`), nome canônico e impacto quando há decisão arquitetural real, novas dependências ou esforço G/XG; dispensa ensaios teatrais de mercado para correções localizadas com causa e solução demonstradas. Solução sugerida pelo humano, longa ou curta, é hipótese a avaliar antes de planejar ou agir. Pedido curto não dispensa esse crivo. Pedido de implementação de plano aprovado ou identificado autoriza o escopo indicado sem confirmação redundante; nova evidência ou mudança material exige apresentar a objeção antes de prosseguir.

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { inicializar } from './cmd-init.ts'
-import { anexar, criterio, fila, finalizar, iniciar, nova, pausar, retomar, validar } from './cmd-tarefa.ts'
+import { anexar, criterio, fila, finalizar, iniciar, localizar, nova, pausar, retomar, validar } from './cmd-tarefa.ts'
+import { linhasDaConferencia } from './conferir-plano.ts'
 import { absorver, cancelar, desvincular, fatiar, guardar, listarReserva, puxar } from './cmd-fila.ts'
 import { adicionarFerramenta } from './cmd-stack.ts'
 import { verificar } from './cmd-verificar.ts'
@@ -16,7 +17,7 @@ import { relatorioDeCampo } from './cmd-campo.ts'
 import { gerarManifesto, instalar } from './cmd-pacote.ts'
 import { anotar } from './cmd-anotar.ts'
 import { revisar } from './cmd-revisar.ts'
-import { autorizar, gravarProximoPasso, lembrarDaAprovacao, passagem } from './cmd-passagem.ts'
+import { autorizar, gravarProximoPasso, lembrarDoPortao1, passagem } from './cmd-passagem.ts'
 import { liberarManualmente, migrar as migrarPosse, relatarPosse } from './posse-de-execucao.ts'
 import { caminhos } from './arquivos.ts'
 import { contextoIncremental, preparar as prepararAuditoria, registrar as registrarAuditoria, relatar as relatarAuditorias, resolver as resolverPendencia } from './cmd-auditar.ts'
@@ -85,6 +86,8 @@ mentor <comando>
        [--produto-tocado "..."]        spike que mudou arquivo fora do laboratorio, e por que
        [--descartar-ignorados]         o worktree sai com o que o git ignora e so existe nele; sem a flag, o
                                        fechamento para e lista (so com autorizacao do mantenedor)
+  plano conferir <ID>                  o que o fechamento vai cobrar do plano, antes do codigo. Rode antes de
+                                       mostrar o plano ao humano; sai 1 se falta algo
   plano [registrar|importar|listar|status] plano portatil (versao, revisao SHA-256 e contrato)
        registrar --arquivo <caminho> [--secao <id>] [--titulo <titulo>]
        importar --arquivo <origem> --destino <destino> [--forcar]
@@ -148,7 +151,7 @@ function lerArgumentos(args: string[]): {
 /** Criterio e gate sao os pontos em que a tarefa anda: e' onde se grava o que a proxima IA precisa. */
 function registrarAndamento(id: string, flags: Record<string, string | undefined>): number {
   if (flags.proximo) gravarProximoPasso(id, flags.proximo)
-  lembrarDaAprovacao(id)
+  lembrarDoPortao1(id)
   return 0
 }
 
@@ -187,7 +190,13 @@ function principal(argv: string[]): number {
       if (sub === 'registrar') { registrarPlano(flags); return 0 }
       if (sub === 'importar') { importarPlano(flags); return 0 }
       if (sub === 'status') { statusPlano(posicionais[1], flags); return 0 }
-      throw new Error(`Subcomando de plano desconhecido: "${sub}". Use: mentor plano [registrar|importar|listar|status]`)
+      if (sub === 'conferir') {
+        if (!posicionais[1]) throw new Error('Falta o ID. Use: mentor plano conferir <ID>')
+        const { pronto, linhas } = linhasDaConferencia(localizar(posicionais[1]).tarefa)
+        console.log(linhas.join('\n'))
+        return pronto ? 0 : 1
+      }
+      throw new Error(`Subcomando de plano desconhecido: "${sub}". Use: mentor plano [conferir|registrar|importar|listar|status]`)
     }
     case 'planos': {
       listarPlanos(); return 0

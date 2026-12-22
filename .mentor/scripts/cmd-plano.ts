@@ -210,7 +210,7 @@ export function validarReferenciasDoContrato(plano: Partial<Plano> | null | unde
       : plano.decisoes_aplicaveis.itens ?? []
 
     for (const item of itens) {
-      if (!item.adr) continue
+      if (typeof item?.adr !== 'string') continue
       const idOuNome = item.adr.trim()
       if (!idOuNome) continue
       const nomeComMd = idOuNome.endsWith('.md') ? idOuNome : `${idOuNome}.md`

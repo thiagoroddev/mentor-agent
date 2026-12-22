@@ -121,6 +121,9 @@ node mentor.mjs task puxar TASK-RF-001
 node mentor.mjs task iniciar TASK-RF-001
 # (spikes consecutivos inconclusivos exigem: --estrategia-revisada)
 
+# Conferir o plano antes de mostrar ao humano: lista o que o fechamento vai cobrar dele
+node mentor.mjs plano conferir TASK-RF-001
+
 # Pausar para executar trabalho bloqueador urgente (auto-commit de WIP e libera slot)
 node mentor.mjs task pausar TASK-RF-001 --motivo "aguarda ajuste de UI" --bloqueada-por TASK-RF-002 --commit
 

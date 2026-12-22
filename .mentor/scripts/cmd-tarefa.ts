@@ -8,19 +8,20 @@ import {
 import { proximoIdDeTarefa } from './ids.ts'
 import { carregarContexto, carregarRequisitos, carregarTarefas, fixar, regenerarTudo, registrarRecusa, soltar } from './vistas.ts'
 import {
-  DESTINOS_DE_ACHADO, ESCALA, MARCADOR, METODOS_COM_VERMELHO, ROTULOS, ROTULOS_DE_EXECUCAO,
+  DESTINOS_DE_ACHADO, ESCALA, MARCADOR, ROTULOS, ROTULOS_DE_EXECUCAO,
   ROTULOS_QUE_EXIGEM_MOTIVO, ROTULOS_QUE_NAO_FECHAM, TIPOS_TAREFA,
 } from './tipos.ts'
 import type {
-  Cerimonia, Contexto, RestricaoReavaliada, ContratoEntreFatias, Escala, MetodoDeTeste, PerfilTarefa, Requisito, Rotulo, Tarefa, TipoTarefa, Urgencia, ValorTarefa,
+  Cerimonia, Contexto, RestricaoReavaliada, ContratoEntreFatias, Escala, PerfilTarefa, Requisito, Rotulo, Tarefa, TipoTarefa, Urgencia, ValorTarefa,
 } from './tipos.ts'
 import { estadoDaRevisaoGeral, lembreteDaRevisaoGeral } from './revisao-geral.ts'
 import { arquivoIntactoDoPacote } from './cmd-pacote.ts'
 import { categoriasSensiveis, MOTIVO_MINIMO_DE_DISPENSA } from './sensivel.ts'
-import { foraDoLaboratorio, laboratorioDe, problemasDaSaidaDoSpike } from './laboratorio.ts'
+import { foraDoLaboratorio, laboratorioDe } from './laboratorio.ts'
 import { lerCasosDeValidacao } from './casos.ts'
-import { lembreteDeRestricoes, validarRestricoesNoFechamento } from './restricoes.ts'
-import { problemasDeFormaDoPlano, resolverPlano } from './cmd-plano.ts'
+import { lembreteDeRestricoes } from './restricoes.ts'
+import { resolverPlano } from './cmd-plano.ts'
+import { conferirPlano, fatiasDiretas, linhasDaConferencia, marcadoresEm, metodoQuePedeVermelho, problemasDaComposicao } from './conferir-plano.ts'
 import { calcularFingerprintDosInsumos } from './fingerprint.ts'
 import { baseDoEscopoDaTarefa, caminhosAuditaveisEntre, escopoExclusivoDoMentor, fonteLocal, lightApenasFormatacao, nomesAlteradosLocais, verificarCobertura } from './cobertura-incremental.ts'
 import { politicaDaTarefa } from './politica-rigor.ts'
@@ -128,44 +129,6 @@ export function localizar(id: string): { caminho: string; tarefa: Tarefa } {
 }
 
 const narrativaDe = (caminhoJson: string) => caminhoJson.replace(/\.json$/, '.md')
-
-/** Confere o tipo e a existencia do catalogo de casos sem passar dado invalido ao path.resolve. */
-export function problemasDoCatalogoDeCasos(
-  casos: unknown,
-  raiz: string,
-  arquivoExiste: (caminho: string) => boolean = existe,
-): string[] {
-  if (casos == null || casos === '') return []
-  if (typeof casos !== 'string') {
-    const forma = Array.isArray(casos) ? 'lista de cenarios' : typeof casos
-    return [`meio_de_validacao.casos invalido: esperado caminho textual do catalogo; recebido ${forma}`]
-  }
-  const caminho = isAbsolute(casos) ? casos : resolve(raiz, casos)
-  return arquivoExiste(caminho)
-    ? []
-    : [`meio_de_validacao: catalogo de casos declarado nao encontrado no disco: ${casos}`]
-}
-
-const CAMPOS_DA_DISCORDANCIA = [
-  'o_que_faria_diferente',
-  'o_que_preocupa',
-  'o_que_existe_pronto_80_porcento',
-] as const
-
-/** Valida a secao obrigatoria do plano e aponta chaves ausentes ou vazias pelo nome do contrato. */
-export function problemasDaDiscordancia(perfil: PerfilTarefa | null | undefined, discordancia: unknown): string[] {
-  if (perfil === 'compacto') return []
-
-  const valores = discordancia && typeof discordancia === 'object' && !Array.isArray(discordancia)
-    ? discordancia as Record<string, unknown>
-    : {}
-  const ausentes = CAMPOS_DA_DISCORDANCIA.filter((campo) => {
-    const valor = valores[campo]
-    return typeof valor !== 'string' || !valor.trim()
-  })
-  if (!ausentes.length) return []
-  return [`plano sem secao "discordancia" completa; campos ausentes ou vazios: ${ausentes.join(', ')}`]
-}
 
 /** O commit atual, ou `null` se o projeto ainda nao tem git. Nunca lanca: git ausente nao trava tarefa. */
 function cabecaDoGit(): string | null {
@@ -802,7 +765,12 @@ export function iniciar(id: string, flags: Flags = {}): void {
     }
   }
   regenerarTudo()
-  console.log(`${id} em execucao. Preencha o plano e apresente ao humano antes de executar (nucleo, portao 1).`)
+  if (tarefa.plano_ref || planoPreenchido) {
+    console.log(`${id} em execucao.`)
+    for (const linha of linhasDaConferencia(tarefa).linhas) console.log(linha)
+  } else {
+    console.log(`${id} em execucao. Preencha o plano, rode "node mentor.mjs plano conferir ${id}" e apresente ao humano antes de executar (nucleo, portao 1).`)
+  }
 }
 
 // ---------------------------------------------------------------- pausar
@@ -1129,14 +1097,6 @@ function exigirMotivoDeDispensa(tarefa: Tarefa, motivo: string): void {
   }
 }
 
-function marcadoresEm(valor: unknown, onde: string, achados: string[]): void {
-  if (typeof valor === 'string') { if (valor.includes(MARCADOR)) achados.push(onde); return }
-  if (Array.isArray(valor)) { valor.forEach((v, i) => marcadoresEm(v, `${onde}[${i}]`, achados)); return }
-  if (valor && typeof valor === 'object') {
-    for (const [k, v] of Object.entries(valor as Record<string, unknown>)) marcadoresEm(v, `${onde}.${k}`, achados)
-  }
-}
-
 const DESFECHO = /(?:^|\n)#{1,3}\s*(?:\d+\.\s*)?Desfecho[^\n]*(?:\n([\s\S]*?))?(?=\n##?\s|$)/i
 
 function problemasDoDesfecho(conteudoNarrativa: string): string[] {
@@ -1160,23 +1120,6 @@ function problemasDosAchados(tarefa: Tarefa): string[] {
       problemas.push(`achado[${i}] sem "ref": o ID criado, ou o motivo do descarte`)
     }
   })
-  return problemas
-}
-
-function problemasDaComposicao(tarefa: Tarefa): string[] {
-  if (!tarefa.fatia_de) return []
-  const comp = tarefa.plano.composicao
-  if (!comp) return [`tarefa e' fatia do epico ${tarefa.fatia_de} mas plano nao contem secao "composicao"`]
-  const problemas: string[] = []
-  if (typeof comp.a_direcao_se_mantem !== 'boolean') {
-    problemas.push('plano.composicao.a_direcao_se_mantem deve ser booleano (true ou false)')
-  }
-  if (!comp.o_que_esta_fatia_entrega || !comp.o_que_esta_fatia_entrega.trim() || comp.o_que_esta_fatia_entrega.includes(MARCADOR)) {
-    problemas.push('plano.composicao.o_que_esta_fatia_entrega deve ser preenchido sem marcador')
-  }
-  if (!comp.porque || !comp.porque.trim() || comp.porque.includes(MARCADOR)) {
-    problemas.push('plano.composicao.porque deve ser preenchido sem marcador')
-  }
   return problemas
 }
 
@@ -1214,17 +1157,6 @@ function concluir(tarefa: Tarefa, caminho: string, narrativa: string): void {
     }
     escreverJson(c.requisitos, reqs)
   }
-}
-
-/**
- * Coordenadora e' o pai fatiado: tem plano_do_epico e ao menos uma fatia direta. Nao se executa,
- * entao nao tem estado em execucao, gates, commit_base nem diff proprios: a evidencia vive nas fatias.
- * Sem as duas condicoes, a tarefa segue o fechamento normal e nao ganha dispensa por engano.
- */
-export function fatiasDiretas(tarefa: Tarefa, todas: Tarefa[]): Tarefa[] | null {
-  if (!tarefa.plano_do_epico) return null
-  const fatias = todas.filter((t) => t.fatia_de === tarefa.id)
-  return fatias.length ? fatias : null
 }
 
 interface Integracao {
@@ -1438,24 +1370,6 @@ export function finalizar(id: string, flags: Flags = {}): void {
 
   const ehSpike = tarefa.tipo === 'SPIKE'
   const planoResolvido = resolverPlano(tarefa)
-  const temCriterioDeMedicao = planoResolvido.criterios_aceite.some((c) =>
-    /\b(melhor|ganh|otimiz|reduz|desempenho|latenci|taxa|bench|med)/i.test(c.texto || ''),
-  )
-
-  if (tarefa.plano_ref) {
-    if (!planoResolvido.revisao_valida) {
-      impedimentos.push(`plano referenciado com revisao divergente: ${planoResolvido.diagnosticos.join(', ')}`)
-    }
-  } else {
-    const planoParaVerificar = { ...tarefa.plano }
-    if (ehSpike && !temCriterioDeMedicao) {
-      delete (planoParaVerificar as Record<string, unknown>).reguas_de_medicao
-    }
-
-    const marcadores: string[] = []
-    marcadoresEm(planoParaVerificar, 'plano', marcadores)
-    if (marcadores.length) impedimentos.push(`marcador ${MARCADOR} nao preenchido em ${marcadores.join(', ')}`)
-  }
 
   // Validação manual: atalho direto na finalização
   if (flags['validado-por-humano']) {
@@ -1508,158 +1422,16 @@ export function finalizar(id: string, flags: Flags = {}): void {
     impedimentos.push('gate "validacao_manual" pendente sem aprovacao humana ou motivo de dispensa')
   }
 
-  // Meio de validacao alternativo (quando testes automatizados nao alcancam o comportamento)
-  if (tarefa.plano.meio_de_validacao && tarefa.plano.meio_de_validacao.tipo !== 'testes_automatizados') {
-    const mv = tarefa.plano.meio_de_validacao
-    if (!mv.porque_nao_automatizado || !mv.porque_nao_automatizado.trim() || mv.porque_nao_automatizado.includes(MARCADOR)) {
-      impedimentos.push('meio_de_validacao nao automatizado exige "porque_nao_automatizado" preenchido sem marcador')
-    }
-    if (mv.artefato) {
-      const camArtefato = isAbsolute(mv.artefato) ? mv.artefato : resolve(c.raiz, mv.artefato)
-      if (!existe(camArtefato)) {
-        impedimentos.push(`meio_de_validacao: artefato declarado nao encontrado no disco: ${mv.artefato}`)
-      }
-    }
-    impedimentos.push(...problemasDoCatalogoDeCasos(mv.casos, c.raiz))
-  }
+  // As regras do plano vivem em conferir-plano.ts, que tambem as mostra antes do codigo.
+  const doPlano = conferirPlano(tarefa, ctx, carregarTarefas())
+  impedimentos.push(...doPlano.faltas, ...doPlano.ateFechar)
 
-  // Frente B: Composicao de fatia de epico
-  impedimentos.push(...problemasDaComposicao(tarefa))
-
-  // M3: Governanca de restricoes fundadoras
-  const probsRestricoes = validarRestricoesNoFechamento(tarefa, carregarTarefas(), c)
-  impedimentos.push(...probsRestricoes)
-
-  // Todo criterio de aceite nomeia um teste. Vale em qualquer metodo, ate' em `teste-depois`.
-  if (tarefa.tipo !== 'SPIKE') {
-    tarefa.plano.criterios_aceite.forEach((cr, i) => {
-      if (!cr.teste || !cr.teste.trim()) {
-        impedimentos.push(`criterio[${i}] sem teste nomeado. Saida honesta: "nao se aplica: <motivo>"`)
-      }
-    })
-  }
-
-  // M2: Problema canônico obrigatório no plano (dispensado em perfil compacto)
-  if (tarefa.perfil !== 'compacto' && tarefa.plano.problema_canonico !== undefined) {
-    if (!tarefa.plano.problema_canonico || !tarefa.plano.problema_canonico.trim()) {
-      impedimentos.push('plano sem "problema_canonico": declare o nome canonico na literatura (ex: TSP, VRP, CRDT) ou "sem nome canonico"')
-    }
-  }
-
-  // M7: Discordancia obrigatoria nos perfis completos; diagnostica as chaves do contrato que faltam.
-  impedimentos.push(...problemasDaDiscordancia(tarefa.perfil, tarefa.plano.discordancia))
-
-  // 0.10.0: a sugestao do humano e' hipotese. Em perfil compacto, dispensa comparar 2 alternativas de mercado
-  if (tarefa.perfil !== 'compacto' && tarefa.plano.pedido_original !== undefined && !tarefa.plano.pedido_original?.trim()) {
-    impedimentos.push('plano sem "pedido_original": registre as palavras do humano antes da reformulacao')
-  }
-  if (tarefa.perfil !== 'compacto' && tarefa.plano.solucao_sugerida?.trim()) {
-    const completas = (tarefa.plano.alternativas_profissionais ?? []).filter((a) =>
-      Boolean(a?.pratica?.trim() && a?.pegaria_o_caso?.trim() && a?.custo?.trim()))
-    if (completas.length < 2) {
-      impedimentos.push(
-        `o humano sugeriu uma solucao e o plano compara ${completas.length} alternativa(s) profissional(is): a sugestao e' hipotese, e exige pelo menos duas praticas consolidadas com pratica, pegaria_o_caso e custo`,
-      )
-    }
-  }
-  if (ehSpike) impedimentos.push(...problemasDaSaidaDoSpike(tarefa, ctx))
-
-  // M4: Três réguas para spike de medição
-  if (ehSpike && temCriterioDeMedicao) {
-    const r = tarefa.plano.reguas_de_medicao
-    if (!r || !r.piso || !r.piso.trim() || !r.teto || !r.teto.trim() || !r.padrao || !r.padrao.trim()) {
-      impedimentos.push('spike de medicao sem as tres reguas obrigatorias em reguas_de_medicao (piso, teto e padrao)')
-    }
-  }
-
-  // M1 & M8: Estado da arte e custo de oportunidade em G/XG
-  const ehGrande = tarefa.esforco.ia === 'G' || tarefa.esforco.ia === 'XG'
-  impedimentos.push(...problemasDeFormaDoPlano(tarefa.plano, ehGrande))
-
-  // Contratos versão >= 2: validação estruturada dos novos campos
-  if (tarefa.plano?.versao && tarefa.plano.versao >= 2) {
-    // 1. decisoes_aplicaveis
-    const dec = tarefa.plano.decisoes_aplicaveis
-    if (!dec) {
-      impedimentos.push('plano versao 2 exige "decisoes_aplicaveis" preenchido (ou justificativa explicita de ausencia)')
-    } else if (Array.isArray(dec)) {
-      if (dec.length === 0) {
-        impedimentos.push('plano versao 2 exige "decisoes_aplicaveis" com pelo menos uma decisao ou justificativa explicita de ausencia')
-      } else {
-        const algumInvalido = dec.some((d) => !d.adr || !d.adr.trim() || !d.aplicacao || !d.aplicacao.trim())
-        if (algumInvalido) {
-          impedimentos.push('itens em "decisoes_aplicaveis" exigem "adr" e "aplicacao" preenchidos')
-        }
-      }
-    } else if (typeof dec === 'object') {
-      if (!dec.motivo_ausencia || !dec.motivo_ausencia.trim()) {
-        impedimentos.push('objeto "decisoes_aplicaveis" exige "motivo_ausencia" preenchido quando nao ha diretrizes aplicaveis')
-      }
-    }
-
-    // 2. reuso
-    const reu = tarefa.plano.reuso
-    if (!reu) {
-      impedimentos.push('plano versao 2 exige secao "reuso" preenchida (existentes, novos ou motivo_sem_reuso)')
-    } else {
-      const temExistentes = Array.isArray(reu.existentes) && reu.existentes.length > 0
-      const temNovos = Array.isArray(reu.novos) && reu.novos.length > 0
-      const temMotivo = Boolean(reu.motivo_sem_reuso && reu.motivo_sem_reuso.trim())
-      if (!temExistentes && !temNovos && !temMotivo) {
-        impedimentos.push('secao "reuso" exige lista de existentes, lista de novos ou "motivo_sem_reuso"')
-      }
-      if (Array.isArray(reu.novos)) {
-        const novoInvalido = reu.novos.some((n) => !n.artefato || !n.artefato.trim() || !n.local || !n.local.trim() || !n.motivo || !n.motivo.trim())
-        if (novoInvalido) {
-          impedimentos.push('cada item em "reuso.novos" exige artefato, local e motivo preenchidos')
-        }
-      }
-    }
-
-    // 3. habilidades
-    const hab = tarefa.plano.habilidades
-    if (!hab) {
-      impedimentos.push('plano versao 2 exige secao "habilidades" preenchida (planejamento e/ou execucao)')
-    } else {
-      const temPlan = Array.isArray(hab.planejamento) && hab.planejamento.length > 0
-      const temExec = Array.isArray(hab.execucao) && hab.execucao.length > 0
-      if (!temPlan && !temExec) {
-        impedimentos.push('secao "habilidades" exige itens em planejamento ou execucao')
-      }
-    }
-
-    // 4. avaliacao
-    const av = tarefa.plano.avaliacao
-    if (!av) {
-      impedimentos.push('plano versao 2 exige secao "avaliacao" preenchida (planejamento e/ou execucao)')
-    } else {
-      const temPlan = Boolean(av.planejamento)
-      const temExec = Boolean(av.execucao)
-      if (!temPlan && !temExec) {
-        impedimentos.push('secao "avaliacao" exige dados em planejamento ou execucao')
-      }
-      for (const [fase, dados] of Object.entries(av)) {
-        if (!dados) continue
-        if (!dados.complexidade || !dados.dimensao_dominante || !dados.justificativa || !dados.perfil_modelo || !dados.effort) {
-          impedimentos.push(`avaliacao.${fase} exige complexidade, dimensao_dominante, justificativa, perfil_modelo e effort`)
-        }
-      }
-    }
-  }
-
-  // Com metodo tdd ou bdd, o gate de testes precisa ter sido visto vermelho antes do verde.
-  const metodo = (ctx['qualidade'] as { metodo_de_teste?: MetodoDeTeste } | undefined)?.metodo_de_teste
-  if (!melhoriaDoMentor && politica.gates_obrigatorios.includes('testes') && metodo && METODOS_COM_VERMELHO.includes(metodo) && tarefa.tipo !== 'SPIKE') {
-    const gateTestes = tarefa.gates['testes']
-    const foiDispensado = Boolean(
-      gateTestes?.vermelho_dispensado?.dispensado_em ||
-      (gateTestes as any)?.vermelho_dispensado_em,
+  // Com metodo tdd ou bdd, o gate de testes precisa ter sido visto vermelho antes do verde. Gate ausente e' cobrado adiante.
+  const metodo = melhoriaDoMentor || !tarefa.gates['testes'] ? null : metodoQuePedeVermelho(ctx, tarefa, politica.gates_obrigatorios)
+  if (metodo) {
+    impedimentos.push(
+      `metodo "${metodo}" exige o gate "testes" visto vermelho antes do verde (ou dispensado com: task gate ${id} testes --vermelho-dispensado --motivo "<mutacao>"). Registre com: task gate ${id} testes --esperando-vermelho`,
     )
-    if (ctx.gates['testes']?.comando && gateTestes && !gateTestes.vermelho_em && !foiDispensado) {
-      impedimentos.push(
-        `metodo "${metodo}" exige o gate "testes" visto vermelho antes do verde (ou dispensado com: task gate ${id} testes --vermelho-dispensado --motivo "<mutacao>"). Registre com: task gate ${id} testes --esperando-vermelho`,
-      )
-    }
   }
 
   // Achado nao sobrevive ao fechamento: ou tem destino, ou o fechamento para.
