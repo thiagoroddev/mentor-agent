@@ -11,6 +11,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "./vitest-local.ts";
 import { problemasDeFormaDoPlano, validarReferenciasDoContrato } from "../.mentor/scripts/cmd-plano.ts";
 import { baseDoEscopoDaTarefa, descreverContrato, exigirVaga } from "../.mentor/scripts/cmd-tarefa.ts";
@@ -228,7 +229,7 @@ describe("TASK-CHORE-049: posse da vaga de execucao fora dos arquivos versionado
     const modulo = join(process.cwd(), ".mentor", "scripts", "posse-de-execucao.ts");
     const tentar = (raiz: string, id: string, porWorktree: boolean) =>
       new Promise<string>((ok) => {
-        const codigo = `import { reservar } from ${JSON.stringify(modulo)};
+        const codigo = `import { reservar } from ${JSON.stringify(pathToFileURL(modulo).href)};
           try { reservar(${JSON.stringify(raiz)}, ${JSON.stringify(id)}, { limite: 1, porWorktree: ${porWorktree}, operacao: "iniciar" }); console.log("ok") }
           catch { console.log("recusa") }`;
         const p = spawn("node", ["--input-type=module", "-e", codigo], { encoding: "utf8" } as never);
@@ -1359,8 +1360,10 @@ describe("TASK-CHORE-069: finalizar integra a tarefa (worktree, main, origin)", 
 
   it("C069-5: encerra o processo que roda na pasta do worktree, nunca o próprio", async () => {
     const c = cenario();
-    // Outro grupo de processos, como um laboratório aberto em outro terminal (TASK-CHORE-070).
-    const filho = spawn("sleep", ["30"], { cwd: c.pasta, stdio: "ignore", detached: true });
+    // Outro grupo de processos, como um laboratório aberto em outro terminal (TASK-CHORE-070). Node com arquivo da
+    // pasta, e não `sleep`: no Windows a pasta atual de outro processo não se lê.
+    writeFileSync(join(c.pasta, "servidor.mjs"), "setInterval(() => {}, 1000)\n");
+    const filho = spawn(process.execPath, [join(c.pasta, "servidor.mjs")], { cwd: c.pasta, stdio: "ignore", detached: true });
     try {
       await new Promise((ok) => setTimeout(ok, 200));
       const encerrados = encerrarProcessosDaPasta(c.pasta);
@@ -1510,7 +1513,20 @@ describe("TASK-CHORE-070: tarefas abertas listadas ao abrir, com limites", () =>
     }
   });
 
+  it("C070-7: o limite por worktree vale com o caminho que o próprio worktree informa", () => {
+    const c = cenario();
+    try {
+      const p = lerPanorama(c.principal, "main");
+      const aqui = (pasta: string) => identidadeDoWorktree(pasta)!.caminho;
+      expect(bloqueiosParaAbrir(p, "TASK-BG-904", aqui(c.wtA), "iniciar", limites).join()).toMatch(/este worktree já tem TASK-BG-901/);
+      expect(bloqueiosParaPausar(p, "TASK-BG-904", aqui(c.wtB), limites).join()).toMatch(/este worktree já tem TASK-BG-902/);
+    } finally {
+      c.limpar();
+    }
+  });
+
   it("C070-6: o grupo de processos de quem chamou é preservado; outro grupo é encerrado", async () => {
+    if (process.platform === "win32") return; // não há grupo de processos: a regra de lá é a WIN-4 (fechar-no-windows.test.ts)
     const pasta = mkdtempSync(join(tmpdir(), "chore-070-proc-"));
     const mesmoGrupo = spawn("sleep", ["30"], { cwd: pasta, stdio: "ignore" });
     const outroGrupo = spawn("sleep", ["30"], { cwd: pasta, stdio: "ignore", detached: true });

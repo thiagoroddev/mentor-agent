@@ -7,6 +7,7 @@
  */
 
 import { spawnSync } from 'node:child_process'
+import { resolve } from 'node:path'
 import { diagnosticar, identidadeDoWorktree } from './posse-de-execucao.ts'
 import { temRemoto } from './integracao.ts'
 
@@ -49,7 +50,7 @@ export const worktreesPorRamo = (raiz: string): Map<string, string> => {
   const mapa = new Map<string, string>()
   let atual: string | null = null
   for (const linha of linhas(git(raiz, 'worktree', 'list', '--porcelain'))) {
-    if (linha.startsWith('worktree ')) atual = linha.slice('worktree '.length)
+    if (linha.startsWith('worktree ')) atual = resolve(linha.slice('worktree '.length)) // o git do Windows escreve C:/x
     else if (linha.startsWith('branch refs/heads/') && atual) mapa.set(linha.slice('branch refs/heads/'.length), atual)
   }
   return mapa
